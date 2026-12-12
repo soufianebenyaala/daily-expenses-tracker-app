@@ -78,3 +78,8 @@ app.*.map.json
 *.lcov
 
 # Note: generated Dart code (*.g.dart, l10n output) is committed on purpose.
+
+# Platforms not targeted (Android and iOS only; web kept for quick checks)
+/linux/
+/macos/
+/windows/

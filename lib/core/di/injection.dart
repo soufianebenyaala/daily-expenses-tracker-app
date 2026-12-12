@@ -1,6 +1,18 @@
 import 'package:daily_expenses_tracker/app/router/app_router.dart';
 import 'package:daily_expenses_tracker/core/auth/auth_status.dart';
+import 'package:daily_expenses_tracker/core/auth/current_user.dart';
 import 'package:daily_expenses_tracker/core/config/app_config.dart';
+import 'package:daily_expenses_tracker/core/database/app_database.dart';
+import 'package:daily_expenses_tracker/features/budgets/data/repositories/local_budget_repository.dart';
+import 'package:daily_expenses_tracker/features/budgets/domain/repositories/budget_repository.dart';
+import 'package:daily_expenses_tracker/features/categories/data/repositories/local_category_repository.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/repositories/category_repository.dart';
+import 'package:daily_expenses_tracker/features/dashboard/data/repositories/local_dashboard_repository.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:daily_expenses_tracker/features/transactions/data/repositories/local_transaction_repository.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/repositories/transaction_repository.dart';
+import 'package:daily_expenses_tracker/features/wallets/data/repositories/local_wallet_repository.dart';
+import 'package:daily_expenses_tracker/features/wallets/domain/repositories/wallet_repository.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,8 +33,35 @@ Future<void> configureDependencies(
   // 1. Configuration
   getIt.registerSingleton<AppConfig>(config);
 
-  // 2-7. Added by later tasks (Supabase client, Drift database, data sources,
-  // repositories, use cases, blocs).
+  // 2. External clients: Supabase (T21).
+
+  // 3. Local database. Opened lazily on first use.
+  getIt.registerLazySingleton<AppDatabase>(
+    AppDatabase.new,
+    dispose: (db) => db.close(),
+  );
+
+  // 4-5. Session scope and repositories (local-first, ADR 0001).
+  getIt
+    ..registerSingleton<SessionUser>(SessionUser())
+    ..registerSingleton<CurrentUser>(getIt<SessionUser>())
+    ..registerLazySingleton<TransactionRepository>(
+      () => LocalTransactionRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton<CategoryRepository>(
+      () => LocalCategoryRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton<WalletRepository>(
+      () => LocalWalletRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton<BudgetRepository>(
+      () => LocalBudgetRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton<DashboardRepository>(
+      () => LocalDashboardRepository(getIt(), getIt()),
+    );
+
+  // 6-7. Use cases and blocs: added with their features.
 
   // 8. App-level services
   getIt

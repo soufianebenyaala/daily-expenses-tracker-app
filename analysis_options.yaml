@@ -22,6 +22,7 @@ analyzer:
     - lib/**/*.freezed.dart
     - lib/**/*.drift.dart
     - lib/l10n/generated/**
+    - test/core/database/schemas/**
     - macos/**
     - linux/**
 
