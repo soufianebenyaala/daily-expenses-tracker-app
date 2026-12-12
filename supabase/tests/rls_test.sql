@@ -1,0 +1,175 @@
+-- Backend tests for T06-T10: schema constraints, profile provisioning,
+-- RLS (two users + anon), integrity checks and idempotent seed.
+-- Runs as a superuser; switches to the authenticated/anon roles per check.
+-- Every check raises an exception on failure, so a clean run = all passed.
+\set ON_ERROR_STOP on
+
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'a@test.local'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'b@test.local');
+
+-- T07: signup trigger created exactly one profile per user.
+do $$ begin
+  assert (select count(*) from public.profiles) = 2, 'profiles not created';
+  assert (select count(*) from public.profiles
+          where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 1, 'duplicate profile';
+end $$;
+
+-- T07: if profile creation fails, the auth user insert is rolled back too.
+begin;
+create or replace function public.handle_new_user() returns trigger
+  language plpgsql security definer set search_path = '' as $$
+  begin raise exception 'simulated profile failure'; end $$;
+do $$ begin
+  begin
+    insert into auth.users (id, email) values ('cccccccc-0000-0000-0000-000000000003', 'c@test.local');
+    raise exception 'FAIL: signup succeeded although profile creation failed';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  assert not exists (select 1 from auth.users where id = 'cccccccc-0000-0000-0000-000000000003'),
+    'FAIL: orphan auth user left behind';
+end $$;
+rollback;
+
+-- T10: seed is idempotent (re-run the seed file) and categories are distinct.
+\ir ../migrations/20261212000400_seed_system_categories.sql
+do $$ begin
+  assert (select count(*) from public.categories where user_id is null) = 12, 'FAIL: seed not idempotent';
+  assert (select count(*) from public.categories where user_id is null and type = 'expense') = 8, 'expense set';
+  assert (select count(*) from public.categories where user_id is null and type = 'income') = 4, 'income set';
+end $$;
+
+-- Each user gets a Cash wallet (created by the app in T25; inserted here for the tests).
+insert into public.wallets (user_id, name)
+  select id, 'Cash' from auth.users;
+
+create function pg_temp.as_user(uid text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid, false);
+  execute 'set role authenticated';
+end $$;
+
+-- User A adds an expense.
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001') \gset ignored_
+insert into public.transactions (user_id, wallet_id, category_id, amount_minor, currency, type, occurred_at)
+select auth.uid(), w.id, '1453d32b-bcc0-5c64-b44d-474ec117d6f8', 4500, 'TND', 'expense', now()
+from public.wallets w;
+do $$ begin
+  assert (select count(*) from public.wallets) = 1, 'A should see only own wallet';
+  assert (select count(*) from public.profiles) = 1, 'A should see only own profile';
+  assert (select count(*) from public.categories) = 12, 'A should see system categories';
+end $$;
+
+-- Category type must match transaction type.
+do $$ begin
+  begin
+    insert into public.transactions (user_id, wallet_id, category_id, amount_minor, currency, type, occurred_at)
+    select auth.uid(), id, '72cb9899-ec67-5d77-be49-99bd3b11e79e', 100, 'TND', 'expense', now() from public.wallets;
+    raise exception 'FAIL: mismatched category type accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- System categories are read-only.
+do $$ declare n int; begin
+  update public.categories set name = 'Hacked' where user_id is null;
+  get diagnostics n = row_count;
+  assert n = 0, 'FAIL: system category updated';
+  begin
+    insert into public.categories (user_id, name, type) values (null, 'Fake', 'expense');
+    raise exception 'FAIL: system category inserted';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- User B cannot see or touch A's rows.
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002') \gset ignored_
+do $$ declare n int; begin
+  assert (select count(*) from public.transactions) = 0, 'FAIL: B sees A transactions';
+  update public.transactions set amount_minor = 1;
+  get diagnostics n = row_count;
+  assert n = 0, 'FAIL: B updated A transaction';
+  delete from public.transactions;
+  get diagnostics n = row_count;
+  assert n = 0, 'FAIL: B deleted A transaction';
+  -- B cannot write a row owned by A.
+  begin
+    insert into public.wallets (user_id, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Evil');
+    raise exception 'FAIL: B inserted wallet for A';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Custom categories: owner-only writes, invisible to others.
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001') \gset ignored_
+insert into public.categories (id, user_id, name, type)
+  values ('dddddddd-0000-0000-0000-000000000001', auth.uid(), 'Coffee', 'expense');
+reset role;
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002') \gset ignored_
+do $$ declare n int; begin
+  assert not exists (select 1 from public.categories where id = 'dddddddd-0000-0000-0000-000000000001'),
+    'FAIL: B sees A custom category';
+  update public.categories set name = 'Hacked' where id = 'dddddddd-0000-0000-0000-000000000001';
+  get diagnostics n = row_count;
+  assert n = 0, 'FAIL: B updated A custom category';
+  -- B cannot attach A's custom category to its own transaction.
+  begin
+    insert into public.transactions (user_id, wallet_id, category_id, amount_minor, currency, type, occurred_at)
+    select auth.uid(), id, 'dddddddd-0000-0000-0000-000000000001', 100, 'TND', 'expense', now() from public.wallets;
+    raise exception 'FAIL: B used A custom category';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- B cannot use A's wallet even with own user_id (integrity trigger).
+do $$ declare a_wallet uuid; begin
+  select id into a_wallet from public.wallets where user_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  perform set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+  set local role authenticated;
+  begin
+    insert into public.transactions (user_id, wallet_id, category_id, amount_minor, currency, type, occurred_at)
+    values (auth.uid(), a_wallet, '1453d32b-bcc0-5c64-b44d-474ec117d6f8', 100, 'TND', 'expense', now());
+    raise exception 'FAIL: B used A wallet';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Anonymous clients see nothing.
+set role anon;
+do $$ begin
+  begin
+    perform count(*) from public.transactions;
+    raise exception 'FAIL: anon read transactions';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- T06: one overall budget per user and month.
+insert into public.budgets (user_id, amount_minor, currency, month, year)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 500000, 'TND', 12, 2026);
+do $$ begin
+  begin
+    insert into public.budgets (user_id, amount_minor, currency, month, year)
+      values ('aaaaaaaa-0000-0000-0000-000000000001', 1000, 'TND', 12, 2026);
+    raise exception 'FAIL: duplicate monthly budget accepted';
+  exception when unique_violation then null;
+  end;
+end $$;
+
+-- updated_at is maintained by the server.
+alter table public.transactions disable trigger transactions_set_updated_at;
+update public.transactions set updated_at = '2000-01-01';
+alter table public.transactions enable trigger transactions_set_updated_at;
+update public.transactions set title = 'Lunch';
+do $$ begin
+  assert (select bool_and(updated_at > '2001-01-01') from public.transactions),
+    'FAIL: updated_at not maintained';
+end $$;
+
+\echo 'All RLS and integrity tests passed.'
