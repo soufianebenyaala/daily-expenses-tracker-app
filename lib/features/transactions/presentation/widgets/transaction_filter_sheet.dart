@@ -2,6 +2,8 @@ import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/utils/formatters.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/entities/user_preferences.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/widgets/preferences_section.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
@@ -131,6 +133,23 @@ class _FilterSheetState extends State<_FilterSheet> {
                 () => _filter = _filter.copyWith(
                   start: () => days.start,
                   end: () => days.end,
+                ),
+              );
+            },
+          ),
+          TextButton.icon(
+            key: const Key('filters.thisWeek'),
+            icon: const Icon(Icons.calendar_view_week_outlined),
+            label: Text(l10n.thisWeek),
+            onPressed: () {
+              final start = startOfWeek(
+                DateTime.now(),
+                firstDayOfWeekOf(context),
+              );
+              setState(
+                () => _filter = _filter.copyWith(
+                  start: () => start,
+                  end: () => DateTime(start.year, start.month, start.day + 7),
                 ),
               );
             },

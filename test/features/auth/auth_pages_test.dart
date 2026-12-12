@@ -127,6 +127,9 @@ void main() {
   testWidgets('settings warns before deleting unsynced changes', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final userData = MockUserDataRepository();
     when(() => userData.pendingChangeCount(any())).thenAnswer((_) async => 2);
     when(() => userData.clearLocalData(any())).thenAnswer((_) async {});
@@ -144,6 +147,7 @@ void main() {
           providers: [
             BlocProvider.value(value: bloc),
             BlocProvider(create: (_) => SyncCubit(FakeSyncController())),
+            BlocProvider(create: (_) => fakeSettingsCubit()),
           ],
           child: const SettingsPage(),
         ),

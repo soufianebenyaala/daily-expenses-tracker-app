@@ -1,6 +1,7 @@
 import 'package:daily_expenses_tracker/core/database/app_database.dart';
 import 'package:daily_expenses_tracker/features/auth/data/datasources/user_remote_data_source.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
+import 'package:daily_expenses_tracker/features/sync/data/sync_tables.dart';
 import 'package:drift/drift.dart';
 
 /// Default implementation of [UserDataRepository].
@@ -17,15 +18,21 @@ class UserDataRepositoryImpl implements UserDataRepository {
     final wallets = await _remote.fetchWallets(userId);
 
     await _db.transaction(() async {
-      if (profile != null) {
-        await _db
-            .into(_db.profiles)
-            .insertOnConflictUpdate(_profileFromJson(profile));
-      }
+      if (profile != null) await _upsertProfileIfNotPending(profile);
       for (final w in wallets) {
         await _upsertWalletIfNotPending(_walletFromJson(w));
       }
     });
+  }
+
+  Future<void> _upsertProfileIfNotPending(Map<String, dynamic> json) async {
+    final existing = await (_db.select(
+      _db.profiles,
+    )..where((p) => p.id.equals(json['id'] as String))).getSingleOrNull();
+    if (existing != null && existing.syncStatus != SyncStatus.synced) return;
+    await _db
+        .into(_db.profiles)
+        .insertOnConflictUpdate(profileFromRemote(json));
   }
 
   /// Server rows replace cached ones, except rows with local changes that
@@ -55,7 +62,12 @@ class UserDataRepositoryImpl implements UserDataRepository {
       return rows.read<int>('c');
     }
 
-    var total = 0;
+    final profile = await (_db.select(
+      _db.profiles,
+    )..where((p) => p.id.equals(userId))).getSingleOrNull();
+    var total = profile != null && profile.syncStatus != SyncStatus.synced
+        ? 1
+        : 0;
     for (final table in <TableInfo<Table, dynamic>>[
       _db.transactions,
       _db.budgets,
@@ -71,22 +83,6 @@ class UserDataRepositoryImpl implements UserDataRepository {
   Future<void> clearLocalData(String userId) => _db.clearUserData(userId);
 
   static DateTime _time(Object? v) => DateTime.parse(v! as String).toUtc();
-
-  static ProfilesCompanion _profileFromJson(Map<String, dynamic> j) {
-    final updatedAt = _time(j['updated_at']);
-    return ProfilesCompanion.insert(
-      id: j['id'] as String,
-      displayName: Value(j['display_name'] as String?),
-      preferredCurrency: Value(j['preferred_currency'] as String),
-      language: Value(j['language'] as String),
-      theme: Value(j['theme'] as String),
-      firstDayOfWeek: Value((j['first_day_of_week'] as num).toInt()),
-      createdAt: _time(j['created_at']),
-      updatedAt: updatedAt,
-      serverUpdatedAt: Value(updatedAt),
-      syncStatus: const Value(SyncStatus.synced),
-    );
-  }
 
   static WalletsCompanion _walletFromJson(Map<String, dynamic> j) {
     final updatedAt = _time(j['updated_at']);

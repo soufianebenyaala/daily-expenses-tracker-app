@@ -5,14 +5,15 @@ import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/widgets/app_card.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/widgets/auth_error_text.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/widgets/preferences_section.dart';
 import 'package:daily_expenses_tracker/features/sync/presentation/widgets/sync_status.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings: categories (T27) and the account section with sign-out (T24).
-/// The preferences arrive in T60.
+/// Settings: sync status, preferences (T60), categories (T27) and the
+/// account section with sign-out (T24).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -67,6 +68,13 @@ class SettingsPage extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             const AppCard(padding: EdgeInsets.zero, child: SyncSettingsTile()),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.preferencesSection,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const PreferencesSection(),
             const SizedBox(height: AppSpacing.md),
             AppCard(
               padding: EdgeInsets.zero,

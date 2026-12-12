@@ -24,7 +24,7 @@ class CategoryPie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final money = MoneyFormatter.of(context);
     final total = breakdown.fold<int>(0, (sum, c) => sum + c.amount.minor);
     final currency = breakdown.first.amount.currency;
     final totalMoney = Money(total, currency);

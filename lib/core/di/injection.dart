@@ -17,6 +17,10 @@ import 'package:daily_expenses_tracker/features/categories/data/repositories/loc
 import 'package:daily_expenses_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:daily_expenses_tracker/features/dashboard/data/repositories/local_dashboard_repository.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/data/repositories/local_preferences_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/repositories/preferences_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/usecases/preferences_usecases.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:daily_expenses_tracker/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:daily_expenses_tracker/features/sync/data/sync_coordinator.dart';
 import 'package:daily_expenses_tracker/features/sync/data/sync_engine.dart';
@@ -89,6 +93,9 @@ Future<void> configureDependencies(
     )
     ..registerLazySingleton<DashboardRepository>(
       () => LocalDashboardRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton<PreferencesRepository>(
+      () => LocalPreferencesRepository(getIt(), getIt()),
     );
 
   // 6-7. App-wide blocs, auth status and router
@@ -105,6 +112,16 @@ Future<void> configureDependencies(
         statusNotifier: getIt(),
       ),
       dispose: (b) => b.close(),
+    )
+    ..registerLazySingleton<SettingsCubit>(
+      () => SettingsCubit(
+        watch: WatchPreferences(getIt()),
+        save: SavePreferences(getIt()),
+        changeCurrency: ChangeCurrency(getIt()),
+        userIds: getIt<AuthBloc>().stream.map((s) => s.user?.id),
+        initialUserId: getIt<AuthBloc>().state.user?.id,
+      ),
+      dispose: (c) => c.close(),
     )
     // Sync (T52-T58): local-first, uploads and pulls in the background.
     ..registerLazySingleton<ConnectivitySource>(PlatformConnectivitySource.new)

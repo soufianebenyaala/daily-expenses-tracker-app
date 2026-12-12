@@ -19,10 +19,17 @@ abstract class SyncTable<T extends Table, R extends DataClass> {
 
   String get remoteTable => table.actualTableName;
 
+  /// Column holding the owner's user id, locally and on the server.
+  String get ownerColumn => 'user_id';
+
+  /// False for tables clients may only update (profiles: the server
+  /// creates the row at sign-up and RLS has no insert policy).
+  bool get insertable => true;
+
   GeneratedColumn<String> get _id =>
       table.columnsByName['id']! as GeneratedColumn<String>;
   GeneratedColumn<String> get _userId =>
-      table.columnsByName['user_id']! as GeneratedColumn<String>;
+      table.columnsByName[ownerColumn]! as GeneratedColumn<String>;
   GeneratedColumn<int> get _status =>
       table.columnsByName['sync_status']! as GeneratedColumn<int>;
   GeneratedColumn<int> get _attempts =>
@@ -138,6 +145,58 @@ DateTime parseServerTime(Object? v) => DateTime.parse(v! as String).toUtc();
 DateTime? parseServerTimeOrNull(Object? v) =>
     v == null ? null : parseServerTime(v);
 String toServerTime(DateTime t) => t.toUtc().toIso8601String();
+
+class ProfileSyncTable extends SyncTable<$ProfilesTable, ProfileRow> {
+  ProfileSyncTable(AppDatabase db) : super(db, db.profiles);
+
+  @override
+  String get ownerColumn => 'id';
+  @override
+  bool get insertable => false;
+
+  @override
+  String idOf(ProfileRow row) => row.id;
+  @override
+  SyncStatus statusOf(ProfileRow row) => row.syncStatus;
+  @override
+  DateTime localUpdatedAtOf(ProfileRow row) => row.localUpdatedAt;
+  @override
+  DateTime? serverUpdatedAtOf(ProfileRow row) => row.serverUpdatedAt;
+
+  @override
+  Map<String, Object?> toRemote(ProfileRow r) => {
+    'id': r.id,
+    'display_name': r.displayName,
+    'preferred_currency': r.preferredCurrency,
+    'language': r.language,
+    'theme': r.theme,
+    'first_day_of_week': r.firstDayOfWeek,
+  };
+
+  @override
+  Insertable<ProfileRow> fromRemote(Map<String, dynamic> j) =>
+      profileFromRemote(j);
+}
+
+/// Local profile row for a server profile, marked synced.
+ProfilesCompanion profileFromRemote(Map<String, dynamic> j) {
+  final updatedAt = parseServerTime(j['updated_at']);
+  return ProfilesCompanion.insert(
+    id: j['id'] as String,
+    displayName: Value(j['display_name'] as String?),
+    preferredCurrency: Value(j['preferred_currency'] as String),
+    language: Value(j['language'] as String),
+    theme: Value(j['theme'] as String),
+    firstDayOfWeek: Value((j['first_day_of_week'] as num).toInt()),
+    createdAt: parseServerTime(j['created_at']),
+    updatedAt: updatedAt,
+    serverUpdatedAt: Value(updatedAt),
+    localUpdatedAt: Value(updatedAt),
+    syncStatus: const Value(SyncStatus.synced),
+    syncAttempts: const Value(0),
+    lastSyncError: const Value(null),
+  );
+}
 
 class WalletSyncTable extends SyncTable<$WalletsTable, WalletRow> {
   WalletSyncTable(AppDatabase db) : super(db, db.wallets);

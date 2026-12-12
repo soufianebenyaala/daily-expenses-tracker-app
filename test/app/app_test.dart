@@ -4,11 +4,16 @@ import 'package:daily_expenses_tracker/core/database/app_database.dart';
 import 'package:daily_expenses_tracker/core/di/injection.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/entities/user_preferences.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
+
+const frHome = 'Accueil';
+const arHome = 'الرئيسية';
 
 void main() {
   setUp(
@@ -75,6 +80,32 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('language and theme follow the saved preferences', (
+    tester,
+  ) async {
+    final repo = FakePreferencesRepository()
+      ..current = const UserPreferences(
+        language: AppLanguage.fr,
+        theme: ThemePreference.dark,
+      );
+    await getIt.unregister<SettingsCubit>();
+    getIt.registerSingleton<SettingsCubit>(fakeSettingsCubit(repo));
+    getIt<AuthStatusNotifier>().value = AuthStatus.authenticated;
+    await tester.pumpWidget(const ExpensesApp());
+    await tester.pumpAndSettle();
+    expect(find.text(frHome), findsWidgets);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+
+    await repo.save(repo.current.copyWith(language: AppLanguage.ar));
+    await tester.pumpAndSettle();
+    expect(find.text(arHome), findsWidgets);
+    expect(
+      Directionality.of(tester.element(find.byType(NavigationBar))),
+      TextDirection.rtl,
+    );
   });
 
   testWidgets('tabs keep their state and switch pages', (tester) async {

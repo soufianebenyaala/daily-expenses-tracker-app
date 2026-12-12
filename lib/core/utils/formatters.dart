@@ -1,11 +1,20 @@
 import 'package:daily_expenses_tracker/core/money/money.dart';
+import 'package:flutter/widgets.dart' show BuildContext, Localizations;
 import 'package:intl/intl.dart';
 
 /// Locale-aware money formatting that respects each currency's precision
 /// (TND shows 3 decimals). Formats from exact minor units; the conversion to
 /// a decimal string never goes through floating point.
+///
+/// This is the only place that turns money into text (T61): widgets never
+/// add currency symbols themselves. The ISO code is shown rather than a
+/// symbol, so TND, EUR and USD are never confused.
 class MoneyFormatter {
   MoneyFormatter(this.locale);
+
+  /// Formatter for the current app locale.
+  factory MoneyFormatter.of(BuildContext context) =>
+      MoneyFormatter(Localizations.localeOf(context).toString());
 
   final String locale;
 

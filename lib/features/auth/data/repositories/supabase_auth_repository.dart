@@ -28,10 +28,12 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<SignUpResult> signUp({
     required String email,
     required String password,
+    String? language,
   }) => _guard(() async {
     final response = await _auth.signUp(
       email: email,
       password: password,
+      data: language == null ? null : {'language': language},
       emailRedirectTo: authRedirectUrl,
     );
     // With email confirmation on, Supabase returns a user but no session.

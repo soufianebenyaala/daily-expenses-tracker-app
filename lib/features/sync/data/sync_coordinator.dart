@@ -170,6 +170,10 @@ class SyncCoordinator implements SyncController {
               'SELECT sync_attempts FROM ${t.actualTableName} '
               'WHERE user_id = ?1 AND sync_status != ?2',
         )
+        .followedBy([
+          'SELECT sync_attempts FROM profiles '
+              'WHERE id = ?1 AND sync_status != ?2',
+        ])
         .join(' UNION ALL ');
     return _db
         .customSelect(
@@ -181,7 +185,7 @@ class SyncCoordinator implements SyncController {
             Variable.withInt(SyncStatus.synced.index),
             Variable.withInt(_engine.maxAttempts),
           ],
-          readsFrom: tables.toSet(),
+          readsFrom: {...tables, _db.profiles},
         )
         .watchSingle()
         .map((r) => (r.read<int>('pending'), r.read<int>('failed')));

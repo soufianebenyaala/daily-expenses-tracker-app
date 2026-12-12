@@ -218,4 +218,63 @@ do $$ begin
     'FAIL: updated_at not maintained';
 end $$;
 
+-- T60: sign-up language comes from metadata, invalid values fall back.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('dddddddd-0000-0000-0000-000000000004', 'd@test.local', '{"language":"ar"}'),
+  ('eeeeeeee-0000-0000-0000-000000000005', 'e@test.local', '{"language":"xx"}');
+do $$ begin
+  assert (select language from public.profiles
+          where id = 'dddddddd-0000-0000-0000-000000000004') = 'ar',
+    'FAIL: sign-up language ignored';
+  assert (select language from public.profiles
+          where id = 'eeeeeeee-0000-0000-0000-000000000005') = 'en',
+    'FAIL: invalid sign-up language accepted';
+end $$;
+
+-- T60: profiles can be updated by their owner only, never inserted.
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004') \gset ignored_
+do $$ declare n int; begin
+  update public.profiles set theme = 'dark', first_day_of_week = 7;
+  get diagnostics n = row_count;
+  assert n = 1, 'FAIL: owner could not update profile';
+  begin
+    insert into public.profiles (id) values ('dddddddd-0000-0000-0000-000000000004');
+    raise exception 'FAIL: client inserted a profile';
+  exception when insufficient_privilege or unique_violation then null;
+  end;
+end $$;
+reset role;
+
+-- T65: anon cannot delete accounts; a user deletes only their own account
+-- and all of its rows.
+set role anon;
+do $$ begin
+  begin
+    perform public.delete_my_account();
+    raise exception 'FAIL: anon called delete_my_account';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+insert into public.transactions (user_id, wallet_id, category_id, amount_minor, currency, type, occurred_at)
+  select 'dddddddd-0000-0000-0000-000000000004', w.id, c.id, 1500, 'TND', 'expense', now()
+  from public.wallets w, public.categories c
+  where w.user_id = 'dddddddd-0000-0000-0000-000000000004' and c.user_id is null and c.type = 'expense'
+  limit 1;
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004') \gset ignored_
+select public.delete_my_account();
+reset role;
+do $$ begin
+  assert not exists (select 1 from auth.users where id = 'dddddddd-0000-0000-0000-000000000004'),
+    'FAIL: account not deleted';
+  assert not exists (select 1 from public.profiles where id = 'dddddddd-0000-0000-0000-000000000004'),
+    'FAIL: profile left behind';
+  assert not exists (select 1 from public.wallets where user_id = 'dddddddd-0000-0000-0000-000000000004'),
+    'FAIL: wallets left behind';
+  assert not exists (select 1 from public.transactions where user_id = 'dddddddd-0000-0000-0000-000000000004'),
+    'FAIL: transactions left behind';
+  assert exists (select 1 from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+    'FAIL: another account was deleted';
+end $$;
+
 \echo 'All RLS and integrity tests passed.'
