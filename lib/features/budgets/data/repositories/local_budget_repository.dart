@@ -4,6 +4,7 @@ import 'package:daily_expenses_tracker/core/errors/failures.dart';
 import 'package:daily_expenses_tracker/core/money/currency.dart';
 import 'package:daily_expenses_tracker/core/money/money.dart';
 import 'package:daily_expenses_tracker/core/utils/clock.dart';
+import 'package:daily_expenses_tracker/features/budgets/domain/budget_rules.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/repositories/budget_repository.dart';
 import 'package:drift/drift.dart';
@@ -36,15 +37,21 @@ class LocalBudgetRepository implements BudgetRepository {
     required int month,
     required Money amount,
   }) async {
-    if (amount.minor <= 0) {
-      throw const ValidationFailure('Budget must be greater than zero.');
-    }
-    if (month < 1 || month > 12) {
-      throw const ValidationFailure('Month must be between 1 and 12.');
-    }
+    final errors = BudgetRules.validate(
+      amount: amount,
+      year: year,
+      month: month,
+    );
+    if (errors.isNotEmpty) throw BudgetFailure(errors);
     final userId = _userId;
     final now = _clock();
     return _db.transaction(() async {
+      final wallets = await _db.walletsDao.watchWallets(userId).first;
+      final wallet =
+          wallets.where((w) => w.isDefault).firstOrNull ?? wallets.firstOrNull;
+      if (wallet != null && wallet.currency != amount.currency.code) {
+        throw BudgetFailure({BudgetError.currencyMismatch});
+      }
       final existing = await _db.budgetsDao.getBudget(
         userId,
         year: year,
@@ -89,6 +96,38 @@ class LocalBudgetRepository implements BudgetRepository {
         month: month,
       );
       return _toEntity(saved!);
+    });
+  }
+
+  @override
+  Future<void> deleteMonthlyBudget({
+    required int year,
+    required int month,
+  }) async {
+    final userId = _userId;
+    final now = _clock();
+    await _db.transaction(() async {
+      final existing = await _db.budgetsDao.getBudget(
+        userId,
+        year: year,
+        month: month,
+      );
+      if (existing == null) return;
+      if (existing.syncStatus == SyncStatus.pendingCreate) {
+        // Never reached the server: nothing to propagate.
+        await _db.budgetsDao.deleteBudgetRow(userId, existing.id);
+        return;
+      }
+      await _db.budgetsDao.updateBudget(
+        userId,
+        existing.id,
+        BudgetsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          localUpdatedAt: Value(now),
+          syncStatus: const Value(SyncStatus.pendingDelete),
+        ),
+      );
     });
   }
 

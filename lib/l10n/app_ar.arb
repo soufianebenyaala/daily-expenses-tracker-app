@@ -142,5 +142,20 @@
   "noWalletMessage": "سجّل الخروج ثم الدخول مجددًا لاستعادة محفظة النقد.",
   "budgetRemaining": "متبقٍ {amount} من {limit}",
   "budgetOver": "تجاوز الميزانية بمقدار {amount}",
-  "budgetUsedPercent": "تم استخدام {percent}٪"
+  "budgetUsedPercent": "تم استخدام {percent}٪",
+  "budgetSpent": "المصروف",
+  "budgetRemainingLabel": "المتبقي",
+  "budgetLimit": "الحد",
+  "overBudgetBy": "تجاوز بمقدار",
+  "editBudget": "تعديل الميزانية",
+  "removeBudget": "حذف الميزانية",
+  "remove": "حذف",
+  "budgetAmountLabel": "حد الإنفاق الشهري",
+  "noBudgetTitle": "لا توجد ميزانية لهذا الشهر",
+  "noBudgetMessage": "حدد سقفًا للإنفاق لترى ما تبقى. تُحتسب المصاريف فقط.",
+  "budgetSaved": "تم حفظ الميزانية",
+  "budgetRemoved": "تم حذف الميزانية",
+  "removeBudgetMessage": "تبقى مصاريفك كما هي. يُحذف الحد فقط.",
+  "budgetForMonth": "ميزانية {month}",
+  "spentThisMonth": "المصروف هذا الشهر: {amount}"
 }

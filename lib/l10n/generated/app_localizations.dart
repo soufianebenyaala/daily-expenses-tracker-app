@@ -954,6 +954,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% used'**
   String budgetUsedPercent(String percent);
+
+  /// budgetSpent
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get budgetSpent;
+
+  /// budgetRemainingLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get budgetRemainingLabel;
+
+  /// budgetLimit
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get budgetLimit;
+
+  /// overBudgetBy
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget by'**
+  String get overBudgetBy;
+
+  /// editBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Edit budget'**
+  String get editBudget;
+
+  /// removeBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove budget'**
+  String get removeBudget;
+
+  /// remove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// budgetAmountLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly spending limit'**
+  String get budgetAmountLabel;
+
+  /// noBudgetTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No budget for this month'**
+  String get noBudgetTitle;
+
+  /// noBudgetMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Set a spending limit to see how much is left. Only expenses count.'**
+  String get noBudgetMessage;
+
+  /// budgetSaved
+  ///
+  /// In en, this message translates to:
+  /// **'Budget saved'**
+  String get budgetSaved;
+
+  /// budgetRemoved
+  ///
+  /// In en, this message translates to:
+  /// **'Budget removed'**
+  String get budgetRemoved;
+
+  /// removeBudgetMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Your expenses are kept. Only the limit is removed.'**
+  String get removeBudgetMessage;
+
+  /// budgetForMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for {month}'**
+  String budgetForMonth(String month);
+
+  /// spentThisMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month: {amount}'**
+  String spentThisMonth(String amount);
 }
 
 class _AppLocalizationsDelegate

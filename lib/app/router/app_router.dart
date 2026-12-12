@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:daily_expenses_tracker/app/router/app_routes.dart';
 import 'package:daily_expenses_tracker/app/router/auth_redirect.dart';
 import 'package:daily_expenses_tracker/app/shell/app_shell.dart';
@@ -13,6 +15,8 @@ import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_in_
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/splash_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/update_password_page.dart';
+import 'package:daily_expenses_tracker/features/budgets/domain/usecases/budget_usecases.dart';
+import 'package:daily_expenses_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/pages/budgets_page.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/create_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/get_category.dart';
@@ -193,7 +197,19 @@ GoRouter createAppRouter({
               GoRoute(
                 path: AppRoutes.budgets,
                 name: AppRouteNames.budgets,
-                builder: (_, _) => const BudgetsPage(),
+                builder: (_, _) => BlocProvider(
+                  create: (_) {
+                    final cubit = BudgetsCubit(
+                      watchWallets: WatchWallets(getIt()),
+                      watchOverview: WatchBudgetOverview(getIt(), getIt()),
+                      save: SaveMonthlyBudget(getIt()),
+                      delete: DeleteMonthlyBudget(getIt()),
+                    );
+                    unawaited(cubit.start());
+                    return cubit;
+                  },
+                  child: const BudgetsPage(),
+                ),
               ),
             ],
           ),
