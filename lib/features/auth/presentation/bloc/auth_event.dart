@@ -31,6 +31,11 @@ final class AuthSignOutRequested extends AuthEvent {
   List<Object?> get props => [confirmed];
 }
 
+/// Permanently delete the account (already confirmed in the UI).
+final class AuthDeleteAccountRequested extends AuthEvent {
+  const AuthDeleteAccountRequested();
+}
+
 /// The user dismissed the unsynced-changes warning.
 final class AuthSignOutCancelled extends AuthEvent {
   const AuthSignOutCancelled();

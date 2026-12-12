@@ -669,4 +669,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisWeek => 'This week';
+
+  @override
+  String get privacyTitle => 'Privacy and data';
+
+  @override
+  String get privacyLocalTitle => 'On this phone';
+
+  @override
+  String get privacyLocalBody =>
+      'Your transactions, categories, budgets and settings are saved on this phone first, so the app works without a connection.';
+
+  @override
+  String get privacyCloudTitle => 'In your account';
+
+  @override
+  String get privacyCloudBody =>
+      'When you\'re online, the same data is copied to your account in the cloud (Supabase, in the EU) so it is backed up and available on your other devices. Only you can read it: every record is locked to your account.';
+
+  @override
+  String get privacySignOutTitle => 'When you sign out';
+
+  @override
+  String get privacySignOutBody =>
+      'The copy on this phone is removed, so the next person to sign in can\'t see your data. Changes that haven\'t synced yet would be lost, and the app warns you first.';
+
+  @override
+  String get privacyDeleteTitle => 'Delete your account';
+
+  @override
+  String get privacyDeleteBody =>
+      'Deleting your account permanently removes it and all its data from the cloud and from this phone. This can\'t be undone.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmCheck =>
+      'I understand that all my transactions, categories and budgets will be deleted for good.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete your account. Check your connection and try again. Nothing was deleted.';
 }

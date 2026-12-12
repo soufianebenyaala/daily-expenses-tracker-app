@@ -153,4 +153,55 @@ void main() {
     expect(s.signOutError, AuthErrorType.network);
     expect(const AuthChange().user, isNull);
   });
+
+  blocTest<AuthBloc, AuthState>(
+    'account deletion signs out and clears this device',
+    setUp: () => auth.currentUser = testUser,
+    build: build,
+    act: (b) async {
+      b.add(const AuthStarted());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const AuthDeleteAccountRequested());
+    },
+    skip: 1,
+    expect: () => [
+      const AuthState(
+        status: AuthStatus.authenticated,
+        user: testUser,
+        deletingAccount: true,
+      ),
+      const AuthState(status: AuthStatus.unauthenticated),
+    ],
+    verify: (_) {
+      expect(auth.deleteCalls, 1);
+      verify(() => userData.clearLocalData(testUser.id)).called(1);
+      expect(session.id, isNull);
+      expect(status.value, AuthStatus.unauthenticated);
+    },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'failed account deletion keeps the account and local data',
+    setUp: () => auth
+      ..currentUser = testUser
+      ..deleteError = const AuthFailure(AuthErrorType.network),
+    build: build,
+    act: (b) async {
+      b.add(const AuthStarted());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const AuthDeleteAccountRequested());
+    },
+    skip: 2,
+    expect: () => [
+      const AuthState(
+        status: AuthStatus.authenticated,
+        user: testUser,
+        deleteAccountError: AuthErrorType.network,
+      ),
+    ],
+    verify: (_) {
+      verifyNever(() => userData.clearLocalData(any()));
+      expect(session.id, testUser.id);
+    },
+  );
 }

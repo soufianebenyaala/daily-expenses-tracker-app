@@ -194,5 +194,18 @@
   "currencyWalletChanged": "Votre portefeuille utilise maintenant {currency}.",
   "changeAction": "Modifier",
   "settingsSaveFailed": "Impossible d'enregistrer ce réglage. Réessayez.",
-  "thisWeek": "Cette semaine"
+  "thisWeek": "Cette semaine",
+  "privacyTitle": "Confidentialité et données",
+  "privacyLocalTitle": "Sur ce téléphone",
+  "privacyLocalBody": "Vos transactions, catégories, budgets et réglages sont d'abord enregistrés sur ce téléphone, l'application fonctionne donc sans connexion.",
+  "privacyCloudTitle": "Dans votre compte",
+  "privacyCloudBody": "Lorsque vous êtes en ligne, ces données sont copiées dans votre compte en ligne (Supabase, dans l'UE) pour être sauvegardées et disponibles sur vos autres appareils. Vous seul pouvez les lire : chaque enregistrement est lié à votre compte.",
+  "privacySignOutTitle": "Quand vous vous déconnectez",
+  "privacySignOutBody": "La copie sur ce téléphone est supprimée, la personne suivante qui se connecte ne peut donc pas voir vos données. Les modifications pas encore synchronisées seraient perdues, et l'application vous prévient avant.",
+  "privacyDeleteTitle": "Supprimer votre compte",
+  "privacyDeleteBody": "La suppression de votre compte l'efface définitivement, avec toutes ses données, du cloud et de ce téléphone. C'est irréversible.",
+  "deleteAccount": "Supprimer le compte",
+  "deleteAccountConfirmTitle": "Supprimer votre compte ?",
+  "deleteAccountConfirmCheck": "Je comprends que toutes mes transactions, catégories et budgets seront supprimés définitivement.",
+  "deleteAccountFailed": "Impossible de supprimer votre compte. Vérifiez votre connexion et réessayez. Rien n'a été supprimé."
 }

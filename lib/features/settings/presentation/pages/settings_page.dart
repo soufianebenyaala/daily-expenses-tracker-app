@@ -102,6 +102,13 @@ class SettingsPage extends StatelessWidget {
                       title: Text(l10n.signedInAs(state.user!.email!)),
                     ),
                   ListTile(
+                    key: const Key('settings.privacy'),
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: Text(l10n.privacyTitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.goNamed(AppRouteNames.privacy),
+                  ),
+                  ListTile(
                     key: const Key('settings.signOut'),
                     leading: const Icon(Icons.logout),
                     title: Text(l10n.signOut),

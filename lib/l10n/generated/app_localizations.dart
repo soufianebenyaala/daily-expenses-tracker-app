@@ -1266,6 +1266,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This week'**
   String get thisWeek;
+
+  /// privacyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get privacyTitle;
+
+  /// privacyLocalTitle
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get privacyLocalTitle;
+
+  /// privacyLocalBody
+  ///
+  /// In en, this message translates to:
+  /// **'Your transactions, categories, budgets and settings are saved on this phone first, so the app works without a connection.'**
+  String get privacyLocalBody;
+
+  /// privacyCloudTitle
+  ///
+  /// In en, this message translates to:
+  /// **'In your account'**
+  String get privacyCloudTitle;
+
+  /// privacyCloudBody
+  ///
+  /// In en, this message translates to:
+  /// **'When you\'re online, the same data is copied to your account in the cloud (Supabase, in the EU) so it is backed up and available on your other devices. Only you can read it: every record is locked to your account.'**
+  String get privacyCloudBody;
+
+  /// privacySignOutTitle
+  ///
+  /// In en, this message translates to:
+  /// **'When you sign out'**
+  String get privacySignOutTitle;
+
+  /// privacySignOutBody
+  ///
+  /// In en, this message translates to:
+  /// **'The copy on this phone is removed, so the next person to sign in can\'t see your data. Changes that haven\'t synced yet would be lost, and the app warns you first.'**
+  String get privacySignOutBody;
+
+  /// privacyDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account'**
+  String get privacyDeleteTitle;
+
+  /// privacyDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account permanently removes it and all its data from the cloud and from this phone. This can\'t be undone.'**
+  String get privacyDeleteBody;
+
+  /// deleteAccount
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// deleteAccountConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// deleteAccountConfirmCheck
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that all my transactions, categories and budgets will be deleted for good.'**
+  String get deleteAccountConfirmCheck;
+
+  /// deleteAccountFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Check your connection and try again. Nothing was deleted.'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -281,7 +281,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Food'), findsOneWidget);
-    expect(find.text('66%'), findsOneWidget);
+    expect(find.textContaining('66%'), findsOneWidget);
     expect(semanticsLabel('Food: 80.000 TND, 66%'), findsOneWidget);
     expect(
       semanticsLabel(

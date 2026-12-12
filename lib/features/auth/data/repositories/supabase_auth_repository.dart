@@ -9,9 +9,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 /// [AuthRepository] backed by Supabase Auth.
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._auth);
+  SupabaseAuthRepository(this._auth, {this._deleteAccountRpc});
 
   final sb.GoTrueClient _auth;
+
+  /// Calls the `delete_my_account` database function (migration 0700).
+  final Future<void> Function()? _deleteAccountRpc;
 
   @override
   AuthUser? get currentUser => _toUser(_auth.currentUser);
@@ -61,6 +64,20 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _guard(_auth.signOut);
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    final rpc = _deleteAccountRpc;
+    if (rpc == null) throw const AuthFailure(AuthErrorType.unknown);
+    try {
+      await rpc();
+    } on sb.PostgrestException catch (e) {
+      AppLogger.info('Account deletion refused (code ${e.code})');
+      throw const AuthFailure(AuthErrorType.unknown);
+    }
+    // The user no longer exists on the server: end the session locally.
+    await _auth.signOut(scope: sb.SignOutScope.local);
+  });
 
   @override
   Future<void> sendPasswordReset(String email) => _guard(

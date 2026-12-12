@@ -888,5 +888,57 @@
   "thisWeek": "This week",
   "@thisWeek": {
     "description": "thisWeek"
+  },
+  "privacyTitle": "Privacy and data",
+  "@privacyTitle": {
+    "description": "privacyTitle"
+  },
+  "privacyLocalTitle": "On this phone",
+  "@privacyLocalTitle": {
+    "description": "privacyLocalTitle"
+  },
+  "privacyLocalBody": "Your transactions, categories, budgets and settings are saved on this phone first, so the app works without a connection.",
+  "@privacyLocalBody": {
+    "description": "privacyLocalBody"
+  },
+  "privacyCloudTitle": "In your account",
+  "@privacyCloudTitle": {
+    "description": "privacyCloudTitle"
+  },
+  "privacyCloudBody": "When you're online, the same data is copied to your account in the cloud (Supabase, in the EU) so it is backed up and available on your other devices. Only you can read it: every record is locked to your account.",
+  "@privacyCloudBody": {
+    "description": "privacyCloudBody"
+  },
+  "privacySignOutTitle": "When you sign out",
+  "@privacySignOutTitle": {
+    "description": "privacySignOutTitle"
+  },
+  "privacySignOutBody": "The copy on this phone is removed, so the next person to sign in can't see your data. Changes that haven't synced yet would be lost, and the app warns you first.",
+  "@privacySignOutBody": {
+    "description": "privacySignOutBody"
+  },
+  "privacyDeleteTitle": "Delete your account",
+  "@privacyDeleteTitle": {
+    "description": "privacyDeleteTitle"
+  },
+  "privacyDeleteBody": "Deleting your account permanently removes it and all its data from the cloud and from this phone. This can't be undone.",
+  "@privacyDeleteBody": {
+    "description": "privacyDeleteBody"
+  },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "deleteAccount"
+  },
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "@deleteAccountConfirmTitle": {
+    "description": "deleteAccountConfirmTitle"
+  },
+  "deleteAccountConfirmCheck": "I understand that all my transactions, categories and budgets will be deleted for good.",
+  "@deleteAccountConfirmCheck": {
+    "description": "deleteAccountConfirmCheck"
+  },
+  "deleteAccountFailed": "Couldn't delete your account. Check your connection and try again. Nothing was deleted.",
+  "@deleteAccountFailed": {
+    "description": "deleteAccountFailed"
   }
 }
