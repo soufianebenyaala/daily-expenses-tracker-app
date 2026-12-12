@@ -14,9 +14,19 @@ import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_up_
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/splash_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/update_password_page.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/pages/budgets_page.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/create_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/get_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/set_category_active.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/update_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/cubit/category_form_cubit.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/pages/categories_page.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/pages/category_form_page.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/pages/statistics_page.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transaction_form_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -142,6 +152,64 @@ GoRouter createAppRouter({
                 path: AppRoutes.settings,
                 name: AppRouteNames.settings,
                 builder: (_, _) => const SettingsPage(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.categories,
+                    name: AppRouteNames.categories,
+                    builder: (context, _) => BlocProvider(
+                      create: (_) => CategoriesCubit(
+                        WatchCategories(getIt()),
+                        SetCategoryActive(getIt()),
+                      ),
+                      child: CategoriesPage(
+                        onCreate: (type) => context.pushNamed(
+                          AppRouteNames.newCategory,
+                          queryParameters: {'type': type.name},
+                        ),
+                        onEdit: (c) => context.pushNamed(
+                          AppRouteNames.editCategory,
+                          pathParameters: {'id': c.id},
+                        ),
+                      ),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: AppRoutes.newCategory,
+                        name: AppRouteNames.newCategory,
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => BlocProvider(
+                          create: (_) => CategoryFormCubit(
+                            create: CreateCategory(getIt()),
+                            update: UpdateCategory(getIt()),
+                            initialType:
+                                state.uri.queryParameters['type'] ==
+                                    TransactionType.income.name
+                                ? TransactionType.income
+                                : TransactionType.expense,
+                          ),
+                          child: CategoryFormPage(onDone: context.pop),
+                        ),
+                      ),
+                      GoRoute(
+                        path: AppRoutes.editCategory,
+                        name: AppRouteNames.editCategory,
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => CategoryEditLoader(
+                          load: () =>
+                              GetCategory(getIt())(state.pathParameters['id']!),
+                          builder: (category) => BlocProvider(
+                            create: (_) => CategoryFormCubit(
+                              create: CreateCategory(getIt()),
+                              update: UpdateCategory(getIt()),
+                              existing: category,
+                            ),
+                            child: CategoryFormPage(onDone: context.pop),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

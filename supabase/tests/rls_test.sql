@@ -145,6 +145,32 @@ do $$ declare n int; begin
 end $$;
 reset role;
 
+-- T28-T29: duplicate names, type changes and deactivation.
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001') \gset ignored_
+do $$ begin
+  begin
+    insert into public.categories (user_id, name, type) values (auth.uid(), ' coffee ', 'expense');
+    raise exception 'FAIL: duplicate custom name accepted';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.categories (user_id, name, type) values (auth.uid(), 'FOOD', 'expense');
+    raise exception 'FAIL: system name reused';
+  exception when unique_violation then null;
+  end;
+  -- Same name with the other type is allowed.
+  insert into public.categories (user_id, name, type) values (auth.uid(), 'Coffee', 'income');
+  begin
+    update public.categories set type = 'income' where id = 'dddddddd-0000-0000-0000-000000000001';
+    raise exception 'FAIL: type change accepted';
+  exception when check_violation then null;
+  end;
+  -- Deactivating frees the name.
+  update public.categories set is_active = false where id = 'dddddddd-0000-0000-0000-000000000001';
+  insert into public.categories (user_id, name, type) values (auth.uid(), 'Coffee', 'expense');
+end $$;
+reset role;
+
 -- B cannot use A's wallet even with own user_id (integrity trigger).
 do $$ declare a_wallet uuid; begin
   select id into a_wallet from public.wallets where user_id = 'aaaaaaaa-0000-0000-0000-000000000001';

@@ -191,4 +191,104 @@ class AppLocalizationsFr extends AppLocalizations {
   String signedInAs(String email) {
     return 'Connecté en tant que $email';
   }
+
+  @override
+  String get categories => 'Catégories';
+
+  @override
+  String get newCategory => 'Nouvelle catégorie';
+
+  @override
+  String get editCategory => 'Modifier la catégorie';
+
+  @override
+  String get categoryName => 'Nom';
+
+  @override
+  String get categoryIcon => 'Icône';
+
+  @override
+  String get categoryColor => 'Couleur';
+
+  @override
+  String get expense => 'Dépense';
+
+  @override
+  String get income => 'Revenu';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get deactivate => 'Désactiver';
+
+  @override
+  String get reactivate => 'Réactiver';
+
+  @override
+  String get inactiveCategories => 'Inactives';
+
+  @override
+  String get defaultCategoryBadge => 'Par défaut';
+
+  @override
+  String get categoryDeactivated =>
+      'Catégorie désactivée. Les transactions passées la conservent.';
+
+  @override
+  String get categoryTypeLocked =>
+      'Le type ne peut plus être modifié après la création.';
+
+  @override
+  String get errorCategoryNameRequired => 'Saisissez un nom.';
+
+  @override
+  String get errorCategoryNameTooLong => 'Utilisez 30 caractères maximum.';
+
+  @override
+  String get errorCategoryDuplicate =>
+      'Vous avez déjà une catégorie active portant ce nom.';
+
+  @override
+  String get errorCategoryReadOnly =>
+      'Les catégories par défaut ne peuvent pas être modifiées.';
+
+  @override
+  String get noCategories => 'Aucune catégorie pour le moment.';
+
+  @override
+  String get catFood => 'Alimentation';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catShopping => 'Shopping';
+
+  @override
+  String get catBills => 'Factures';
+
+  @override
+  String get catHealth => 'Santé';
+
+  @override
+  String get catEntertainment => 'Loisirs';
+
+  @override
+  String get catEducation => 'Éducation';
+
+  @override
+  String get catOther => 'Autre';
+
+  @override
+  String get catSalary => 'Salaire';
+
+  @override
+  String get catFreelance => 'Freelance';
+
+  @override
+  String get catGift => 'Cadeau';
+
+  @override
+  String get catOtherIncome => 'Autres revenus';
 }
