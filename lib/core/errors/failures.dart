@@ -12,21 +12,21 @@ abstract class Failure implements Exception {
 }
 
 /// An operation needs a signed-in user and there is none.
-final class NotSignedInFailure extends Failure {
+class NotSignedInFailure extends Failure {
   const NotSignedInFailure() : super('No signed-in user.');
 }
 
 /// Input broke a business rule (amount <= 0, type mismatch, ...).
-final class ValidationFailure extends Failure {
+class ValidationFailure extends Failure {
   const ValidationFailure(super.message);
 }
 
 /// The record does not exist or is not visible to the current user.
-final class NotFoundFailure extends Failure {
+class NotFoundFailure extends Failure {
   const NotFoundFailure(super.message);
 }
 
 /// Local storage failed unexpectedly.
-final class StorageFailure extends Failure {
+class StorageFailure extends Failure {
   const StorageFailure(super.message);
 }

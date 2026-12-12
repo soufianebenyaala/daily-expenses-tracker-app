@@ -17,6 +17,13 @@ abstract final class AppRoutes {
   static const newTransaction = 'new';
   static const editTransaction = ':id/edit';
 
+  /// Relative to [settings].
+  static const categories = 'categories';
+
+  /// Relative to [categories]. `new?type=income` preselects the type.
+  static const newCategory = 'new';
+  static const editCategory = ':id/edit';
+
   /// Routes reachable while signed out.
   static const publicRoutes = {signIn, signUp, resetPassword};
 }
@@ -34,4 +41,7 @@ abstract final class AppRouteNames {
   static const settings = 'settings';
   static const newTransaction = 'newTransaction';
   static const editTransaction = 'editTransaction';
+  static const categories = 'categories';
+  static const newCategory = 'newCategory';
+  static const editCategory = 'editCategory';
 }

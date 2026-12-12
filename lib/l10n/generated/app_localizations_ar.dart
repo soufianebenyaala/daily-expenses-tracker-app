@@ -187,4 +187,101 @@ class AppLocalizationsAr extends AppLocalizations {
   String signedInAs(String email) {
     return 'مسجّل الدخول باسم $email';
   }
+
+  @override
+  String get categories => 'الفئات';
+
+  @override
+  String get newCategory => 'فئة جديدة';
+
+  @override
+  String get editCategory => 'تعديل الفئة';
+
+  @override
+  String get categoryName => 'الاسم';
+
+  @override
+  String get categoryIcon => 'الأيقونة';
+
+  @override
+  String get categoryColor => 'اللون';
+
+  @override
+  String get expense => 'مصروف';
+
+  @override
+  String get income => 'دخل';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get deactivate => 'تعطيل';
+
+  @override
+  String get reactivate => 'إعادة التفعيل';
+
+  @override
+  String get inactiveCategories => 'غير مفعّلة';
+
+  @override
+  String get defaultCategoryBadge => 'افتراضية';
+
+  @override
+  String get categoryDeactivated =>
+      'تم تعطيل الفئة. تحتفظ بها المعاملات السابقة.';
+
+  @override
+  String get categoryTypeLocked => 'لا يمكن تغيير النوع بعد الإنشاء.';
+
+  @override
+  String get errorCategoryNameRequired => 'أدخل اسمًا.';
+
+  @override
+  String get errorCategoryNameTooLong => 'استخدم 30 حرفًا أو أقل.';
+
+  @override
+  String get errorCategoryDuplicate => 'لديك بالفعل فئة مفعّلة بهذا الاسم.';
+
+  @override
+  String get errorCategoryReadOnly => 'لا يمكن تعديل الفئات الافتراضية.';
+
+  @override
+  String get noCategories => 'لا توجد فئات بعد.';
+
+  @override
+  String get catFood => 'طعام';
+
+  @override
+  String get catTransport => 'مواصلات';
+
+  @override
+  String get catShopping => 'تسوق';
+
+  @override
+  String get catBills => 'فواتير';
+
+  @override
+  String get catHealth => 'صحة';
+
+  @override
+  String get catEntertainment => 'ترفيه';
+
+  @override
+  String get catEducation => 'تعليم';
+
+  @override
+  String get catOther => 'أخرى';
+
+  @override
+  String get catSalary => 'راتب';
+
+  @override
+  String get catFreelance => 'عمل حر';
+
+  @override
+  String get catGift => 'هدية';
+
+  @override
+  String get catOtherIncome => 'دخل آخر';
 }

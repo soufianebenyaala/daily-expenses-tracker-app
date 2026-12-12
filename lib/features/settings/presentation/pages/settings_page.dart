@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:daily_expenses_tracker/app/router/app_routes.dart';
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/widgets/app_card.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings. For now only the account section with sign-out (T24); the
-/// preferences arrive in T60.
+/// Settings: categories (T27) and the account section with sign-out (T24).
+/// The preferences arrive in T60.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -63,6 +65,17 @@ class SettingsPage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('settings.categories'),
+                leading: const Icon(Icons.category_outlined),
+                title: Text(l10n.categories),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.goNamed(AppRouteNames.categories),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.accountSection,
               style: Theme.of(context).textTheme.titleSmall,

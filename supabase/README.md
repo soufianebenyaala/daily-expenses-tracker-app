@@ -27,6 +27,7 @@ Applied in order (file name = order):
 | `20261212000300_integrity_checks.sql` | T09 | Triggers: wallet/category ownership, category type = transaction type, currency = wallet currency, budgets only on expense categories |
 | `20261212000400_seed_system_categories.sql` | T10 | 12 system categories (8 expense, 4 income) with fixed UUIDs; idempotent upsert |
 | `20261212000500_default_wallet.sql` | T25 | `wallets.is_default` + one default per user; signup trigger creates the Cash wallet; `ensure_user_defaults()` RPC repairs older accounts idempotently |
+| `20261212000600_category_rules.sql` | T26-T29 | Active custom names unique per user and type (case-insensitive); trigger blocks type changes and reuse of a default category name |
 
 Money is stored in minor units: TND has 3 decimals, so `12.500 TND` = `12500`.
 

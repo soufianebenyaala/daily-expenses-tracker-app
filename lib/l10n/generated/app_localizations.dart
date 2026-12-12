@@ -414,6 +414,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in as {email}'**
   String signedInAs(String email);
+
+  /// categories
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// newCategory
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// editCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// categoryName
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoryName;
+
+  /// categoryIcon
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get categoryIcon;
+
+  /// categoryColor
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get categoryColor;
+
+  /// expense
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expense;
+
+  /// income
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get income;
+
+  /// save
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// deactivate
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// reactivate
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get reactivate;
+
+  /// inactiveCategories
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactiveCategories;
+
+  /// defaultCategoryBadge
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultCategoryBadge;
+
+  /// categoryDeactivated
+  ///
+  /// In en, this message translates to:
+  /// **'Category deactivated. Past transactions keep it.'**
+  String get categoryDeactivated;
+
+  /// categoryTypeLocked
+  ///
+  /// In en, this message translates to:
+  /// **'The type can\'t be changed after creation.'**
+  String get categoryTypeLocked;
+
+  /// errorCategoryNameRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get errorCategoryNameRequired;
+
+  /// errorCategoryNameTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Use 30 characters or fewer.'**
+  String get errorCategoryNameTooLong;
+
+  /// errorCategoryDuplicate
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an active category with this name.'**
+  String get errorCategoryDuplicate;
+
+  /// errorCategoryReadOnly
+  ///
+  /// In en, this message translates to:
+  /// **'Default categories can\'t be changed.'**
+  String get errorCategoryReadOnly;
+
+  /// noCategories
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet.'**
+  String get noCategories;
+
+  /// catFood
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get catFood;
+
+  /// catTransport
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get catTransport;
+
+  /// catShopping
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get catShopping;
+
+  /// catBills
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get catBills;
+
+  /// catHealth
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get catHealth;
+
+  /// catEntertainment
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get catEntertainment;
+
+  /// catEducation
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get catEducation;
+
+  /// catOther
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// catSalary
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get catSalary;
+
+  /// catFreelance
+  ///
+  /// In en, this message translates to:
+  /// **'Freelance'**
+  String get catFreelance;
+
+  /// catGift
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get catGift;
+
+  /// catOtherIncome
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get catOtherIncome;
 }
 
 class _AppLocalizationsDelegate

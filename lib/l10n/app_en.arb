@@ -221,5 +221,133 @@
         "type": "String"
       }
     }
+  },
+  "categories": "Categories",
+  "@categories": {
+    "description": "categories"
+  },
+  "newCategory": "New category",
+  "@newCategory": {
+    "description": "newCategory"
+  },
+  "editCategory": "Edit category",
+  "@editCategory": {
+    "description": "editCategory"
+  },
+  "categoryName": "Name",
+  "@categoryName": {
+    "description": "categoryName"
+  },
+  "categoryIcon": "Icon",
+  "@categoryIcon": {
+    "description": "categoryIcon"
+  },
+  "categoryColor": "Colour",
+  "@categoryColor": {
+    "description": "categoryColor"
+  },
+  "expense": "Expense",
+  "@expense": {
+    "description": "expense"
+  },
+  "income": "Income",
+  "@income": {
+    "description": "income"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "save"
+  },
+  "deactivate": "Deactivate",
+  "@deactivate": {
+    "description": "deactivate"
+  },
+  "reactivate": "Reactivate",
+  "@reactivate": {
+    "description": "reactivate"
+  },
+  "inactiveCategories": "Inactive",
+  "@inactiveCategories": {
+    "description": "inactiveCategories"
+  },
+  "defaultCategoryBadge": "Default",
+  "@defaultCategoryBadge": {
+    "description": "defaultCategoryBadge"
+  },
+  "categoryDeactivated": "Category deactivated. Past transactions keep it.",
+  "@categoryDeactivated": {
+    "description": "categoryDeactivated"
+  },
+  "categoryTypeLocked": "The type can't be changed after creation.",
+  "@categoryTypeLocked": {
+    "description": "categoryTypeLocked"
+  },
+  "errorCategoryNameRequired": "Enter a name.",
+  "@errorCategoryNameRequired": {
+    "description": "errorCategoryNameRequired"
+  },
+  "errorCategoryNameTooLong": "Use 30 characters or fewer.",
+  "@errorCategoryNameTooLong": {
+    "description": "errorCategoryNameTooLong"
+  },
+  "errorCategoryDuplicate": "You already have an active category with this name.",
+  "@errorCategoryDuplicate": {
+    "description": "errorCategoryDuplicate"
+  },
+  "errorCategoryReadOnly": "Default categories can't be changed.",
+  "@errorCategoryReadOnly": {
+    "description": "errorCategoryReadOnly"
+  },
+  "noCategories": "No categories yet.",
+  "@noCategories": {
+    "description": "noCategories"
+  },
+  "catFood": "Food",
+  "@catFood": {
+    "description": "catFood"
+  },
+  "catTransport": "Transport",
+  "@catTransport": {
+    "description": "catTransport"
+  },
+  "catShopping": "Shopping",
+  "@catShopping": {
+    "description": "catShopping"
+  },
+  "catBills": "Bills",
+  "@catBills": {
+    "description": "catBills"
+  },
+  "catHealth": "Health",
+  "@catHealth": {
+    "description": "catHealth"
+  },
+  "catEntertainment": "Entertainment",
+  "@catEntertainment": {
+    "description": "catEntertainment"
+  },
+  "catEducation": "Education",
+  "@catEducation": {
+    "description": "catEducation"
+  },
+  "catOther": "Other",
+  "@catOther": {
+    "description": "catOther"
+  },
+  "catSalary": "Salary",
+  "@catSalary": {
+    "description": "catSalary"
+  },
+  "catFreelance": "Freelance",
+  "@catFreelance": {
+    "description": "catFreelance"
+  },
+  "catGift": "Gift",
+  "@catGift": {
+    "description": "catGift"
+  },
+  "catOtherIncome": "Other income",
+  "@catOtherIncome": {
+    "description": "catOtherIncome"
   }
 }
