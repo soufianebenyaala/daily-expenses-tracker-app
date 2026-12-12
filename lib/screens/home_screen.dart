@@ -1,6 +1,5 @@
+import 'package:daily_expenses_tracker/models/expense.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../models/expense.dart';
 
 /// Placeholder home screen: lists today's expenses and lets you add one.
 ///
@@ -47,7 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Expanded(
             child: _expenses.isEmpty
-                ? const Center(child: Text('No expenses yet. Tap + to add one.'))
+                ? const Center(
+                    child: Text('No expenses yet. Tap + to add one.'),
+                  )
                 : ListView.builder(
                     itemCount: _expenses.length,
                     itemBuilder: (context, i) {
