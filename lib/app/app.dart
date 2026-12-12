@@ -3,7 +3,9 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:daily_expenses_tracker/app/theme/app_theme.dart';
 import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/core/di/injection.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
@@ -27,21 +29,24 @@ class ExpensesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      debugShowCheckedModeBanner: !getIt<AppConfig>().isProduction,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
-      locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: getIt<GoRouter>(),
+    return BlocProvider<AuthBloc>.value(
+      value: getIt<AuthBloc>(),
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: !getIt<AppConfig>().isProduction,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: getIt<GoRouter>(),
+      ),
     );
   }
 }

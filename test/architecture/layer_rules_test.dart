@@ -36,9 +36,12 @@ void main() {
     );
   });
 
-  test('only data layers and core/network import Supabase', () {
+  test('only data layers, core/network and core/di import Supabase', () {
     final files = dartFiles('lib').where(
-      (f) => !f.path.contains('/data/') && !f.path.contains('core/network/'),
+      (f) =>
+          !f.path.contains('/data/') &&
+          !f.path.contains('core/network/') &&
+          !f.path.contains('core/di/'),
     );
     expect(violations(files, [RegExp('package:supabase')]), isEmpty);
   });

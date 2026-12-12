@@ -849,6 +849,21 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -893,6 +908,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     name,
     currency,
     openingBalanceMinor,
+    isDefault,
     createdAt,
     updatedAt,
     archivedAt,
@@ -972,6 +988,12 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         ),
       );
     }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1041,6 +1063,10 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         DriftSqlType.int,
         data['${effectivePrefix}opening_balance_minor'],
       )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1081,6 +1107,9 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
   final String name;
   final String currency;
   final int openingBalanceMinor;
+
+  /// The user's default wallet (one per user). Added in schema v2.
+  final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? archivedAt;
@@ -1094,6 +1123,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     required this.name,
     required this.currency,
     required this.openingBalanceMinor,
+    required this.isDefault,
     required this.createdAt,
     required this.updatedAt,
     this.archivedAt,
@@ -1118,6 +1148,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     map['name'] = Variable<String>(name);
     map['currency'] = Variable<String>(currency);
     map['opening_balance_minor'] = Variable<int>(openingBalanceMinor);
+    map['is_default'] = Variable<bool>(isDefault);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || archivedAt != null) {
@@ -1141,6 +1172,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       name: Value(name),
       currency: Value(currency),
       openingBalanceMinor: Value(openingBalanceMinor),
+      isDefault: Value(isDefault),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       archivedAt: archivedAt == null && nullToAbsent
@@ -1168,6 +1200,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       openingBalanceMinor: serializer.fromJson<int>(
         json['openingBalanceMinor'],
       ),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
@@ -1188,6 +1221,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       'name': serializer.toJson<String>(name),
       'currency': serializer.toJson<String>(currency),
       'openingBalanceMinor': serializer.toJson<int>(openingBalanceMinor),
+      'isDefault': serializer.toJson<bool>(isDefault),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
@@ -1204,6 +1238,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     String? name,
     String? currency,
     int? openingBalanceMinor,
+    bool? isDefault,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> archivedAt = const Value.absent(),
@@ -1221,6 +1256,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     name: name ?? this.name,
     currency: currency ?? this.currency,
     openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
+    isDefault: isDefault ?? this.isDefault,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
@@ -1246,6 +1282,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       openingBalanceMinor: data.openingBalanceMinor.present
           ? data.openingBalanceMinor.value
           : this.openingBalanceMinor,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       archivedAt: data.archivedAt.present
@@ -1266,6 +1303,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           ..write('name: $name, ')
           ..write('currency: $currency, ')
           ..write('openingBalanceMinor: $openingBalanceMinor, ')
+          ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('archivedAt: $archivedAt')
@@ -1284,6 +1322,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     name,
     currency,
     openingBalanceMinor,
+    isDefault,
     createdAt,
     updatedAt,
     archivedAt,
@@ -1301,6 +1340,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           other.name == this.name &&
           other.currency == this.currency &&
           other.openingBalanceMinor == this.openingBalanceMinor &&
+          other.isDefault == this.isDefault &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.archivedAt == this.archivedAt);
@@ -1316,6 +1356,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
   final Value<String> name;
   final Value<String> currency;
   final Value<int> openingBalanceMinor;
+  final Value<bool> isDefault;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> archivedAt;
@@ -1330,6 +1371,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.name = const Value.absent(),
     this.currency = const Value.absent(),
     this.openingBalanceMinor = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
@@ -1345,6 +1387,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     required String name,
     this.currency = const Value.absent(),
     this.openingBalanceMinor = const Value.absent(),
+    this.isDefault = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.archivedAt = const Value.absent(),
@@ -1364,6 +1407,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Expression<String>? name,
     Expression<String>? currency,
     Expression<int>? openingBalanceMinor,
+    Expression<bool>? isDefault,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? archivedAt,
@@ -1380,6 +1424,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       if (currency != null) 'currency': currency,
       if (openingBalanceMinor != null)
         'opening_balance_minor': openingBalanceMinor,
+      if (isDefault != null) 'is_default': isDefault,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (archivedAt != null) 'archived_at': archivedAt,
@@ -1397,6 +1442,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Value<String>? name,
     Value<String>? currency,
     Value<int>? openingBalanceMinor,
+    Value<bool>? isDefault,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? archivedAt,
@@ -1412,6 +1458,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       name: name ?? this.name,
       currency: currency ?? this.currency,
       openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
+      isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       archivedAt: archivedAt ?? this.archivedAt,
@@ -1451,6 +1498,9 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     if (openingBalanceMinor.present) {
       map['opening_balance_minor'] = Variable<int>(openingBalanceMinor.value);
     }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1478,6 +1528,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
           ..write('name: $name, ')
           ..write('currency: $currency, ')
           ..write('openingBalanceMinor: $openingBalanceMinor, ')
+          ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('archivedAt: $archivedAt, ')
@@ -4817,6 +4868,7 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   required String name,
   Value<String> currency,
   Value<int> openingBalanceMinor,
+  Value<bool> isDefault,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<DateTime?> archivedAt,
@@ -4832,6 +4884,7 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<String> name,
   Value<String> currency,
   Value<int> openingBalanceMinor,
+  Value<bool> isDefault,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> archivedAt,
@@ -4913,6 +4966,11 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<int> get openingBalanceMinor => $composableBuilder(
     column: $table.openingBalanceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5011,6 +5069,11 @@ class $$WalletsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5073,6 +5136,9 @@ class $$WalletsTableAnnotationComposer
     column: $table.openingBalanceMinor,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -5148,6 +5214,7 @@ class $$WalletsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> currency = const Value.absent(),
                 Value<int> openingBalanceMinor = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
@@ -5162,6 +5229,7 @@ class $$WalletsTableTableManager
                 name: name,
                 currency: currency,
                 openingBalanceMinor: openingBalanceMinor,
+                isDefault: isDefault,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 archivedAt: archivedAt,
@@ -5178,6 +5246,7 @@ class $$WalletsTableTableManager
                 required String name,
                 Value<String> currency = const Value.absent(),
                 Value<int> openingBalanceMinor = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> archivedAt = const Value.absent(),
@@ -5192,6 +5261,7 @@ class $$WalletsTableTableManager
                 name: name,
                 currency: currency,
                 openingBalanceMinor: openingBalanceMinor,
+                isDefault: isDefault,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 archivedAt: archivedAt,

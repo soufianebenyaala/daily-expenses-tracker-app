@@ -1,24 +1,38 @@
 import 'package:daily_expenses_tracker/app/app.dart';
 import 'package:daily_expenses_tracker/core/auth/auth_status.dart';
-import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/core/di/injection.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-AppConfig testConfig() => AppConfig.fromValues(
-  environment: 'development',
-  supabaseUrl: 'https://abc.supabase.co',
-  supabasePublishableKey: 'sb_publishable_abc',
-);
+import '../helpers/fakes.dart';
 
 void main() {
-  setUp(() => configureDependencies(testConfig()));
+  setUp(
+    () => configureDependencies(
+      testConfig(),
+      supabaseClient: offlineSupabaseClient(),
+      overrides: (g) => g
+        ..registerSingleton<AuthRepository>(FakeAuthRepository())
+        ..registerSingleton<UserDataRepository>(MockUserDataRepository()),
+    ),
+  );
   tearDown(resetDependencies);
 
+  testWidgets('shows the splash screen while the session is restored', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ExpensesApp(locale: Locale('en')));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
   testWidgets('signed-out users land on the sign-in screen', (tester) async {
+    getIt<AuthStatusNotifier>().value = AuthStatus.unauthenticated;
     await tester.pumpWidget(const ExpensesApp(locale: Locale('en')));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.byKey(const Key('signIn.submit')), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -77,7 +91,7 @@ void main() {
     status.value = AuthStatus.unauthenticated;
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.byKey(const Key('signIn.submit')), findsOneWidget);
   });
 
   testWidgets('Arabic uses right-to-left layout', (tester) async {
@@ -97,12 +111,23 @@ void main() {
     expect(find.text('Paramètres'), findsWidgets);
   });
 
+  testWidgets('password recovery shows only the new-password screen', (
+    tester,
+  ) async {
+    getIt<AuthStatusNotifier>().value = AuthStatus.passwordRecovery;
+    await tester.pumpWidget(const ExpensesApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a new password'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
   testWidgets('dark theme builds', (tester) async {
+    getIt<AuthStatusNotifier>().value = AuthStatus.unauthenticated;
     await tester.pumpWidget(
       const ExpensesApp(locale: Locale('en'), themeMode: ThemeMode.dark),
     );
     await tester.pumpAndSettle();
-    final context = tester.element(find.text('Sign in').first);
+    final context = tester.element(find.byKey(const Key('signIn.submit')));
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 }

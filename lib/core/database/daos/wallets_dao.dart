@@ -8,7 +8,7 @@ part 'wallets_dao.g.dart';
 class WalletsDao extends DatabaseAccessor<AppDatabase> with _$WalletsDaoMixin {
   WalletsDao(super.attachedDatabase);
 
-  /// Oldest first, so the first wallet is the default one.
+  /// Default wallet first, then oldest first.
   Stream<List<WalletRow>> watchWallets(
     String userId, {
     bool includeArchived = false,
@@ -19,7 +19,10 @@ class WalletsDao extends DatabaseAccessor<AppDatabase> with _$WalletsDaoMixin {
             if (!includeArchived) e = e & w.archivedAt.isNull();
             return e;
           })
-          ..orderBy([(w) => OrderingTerm.asc(w.createdAt)]))
+          ..orderBy([
+            (w) => OrderingTerm.desc(w.isDefault),
+            (w) => OrderingTerm.asc(w.createdAt),
+          ]))
         .watch();
   }
 

@@ -5,6 +5,7 @@ abstract final class AppRoutes {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const resetPassword = '/reset-password';
+  static const updatePassword = '/update-password';
 
   static const home = '/home';
   static const transactions = '/transactions';
@@ -25,6 +26,7 @@ abstract final class AppRouteNames {
   static const signIn = 'signIn';
   static const signUp = 'signUp';
   static const resetPassword = 'resetPassword';
+  static const updatePassword = 'updatePassword';
   static const home = 'home';
   static const transactions = 'transactions';
   static const statistics = 'statistics';

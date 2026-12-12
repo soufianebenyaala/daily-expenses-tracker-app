@@ -3,13 +3,14 @@ import 'package:daily_expenses_tracker/app/startup_error_app.dart';
 import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/core/di/injection.dart';
 import 'package:daily_expenses_tracker/core/errors/app_logger.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Startup sequence (T11):
 /// 1. install global error handlers,
 /// 2. read and validate configuration,
-/// 3. register dependencies (later: Supabase, database),
+/// 3. initialize Supabase and register dependencies,
 /// 4. run the app, or a startup error screen if any step fails.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +38,8 @@ Future<void> bootstrap() async {
     return;
   }
 
+  // Restore the saved session and start listening for auth changes.
+  getIt<AuthBloc>().add(const AuthStarted());
   runApp(const ExpensesApp());
 }
 

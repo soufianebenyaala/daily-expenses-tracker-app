@@ -2,16 +2,24 @@ import 'package:daily_expenses_tracker/app/router/app_routes.dart';
 import 'package:daily_expenses_tracker/app/router/auth_redirect.dart';
 import 'package:daily_expenses_tracker/app/shell/app_shell.dart';
 import 'package:daily_expenses_tracker/core/auth/auth_status.dart';
+import 'package:daily_expenses_tracker/core/di/injection.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/usecases/reset_password.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/usecases/sign_in.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/usecases/sign_up.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/usecases/update_password.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/cubit/auth_form_cubits.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/splash_page.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/pages/update_password_page.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/pages/budgets_page.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/pages/statistics_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transaction_form_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transactions_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,17 +51,34 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.signIn,
         name: AppRouteNames.signIn,
-        builder: (_, _) => const SignInPage(),
+        builder: (_, _) => BlocProvider(
+          create: (_) => SignInCubit(SignIn(getIt())),
+          child: const SignInPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.signUp,
         name: AppRouteNames.signUp,
-        builder: (_, _) => const SignUpPage(),
+        builder: (_, _) => BlocProvider(
+          create: (_) => SignUpCubit(SignUp(getIt())),
+          child: const SignUpPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.resetPassword,
         name: AppRouteNames.resetPassword,
-        builder: (_, _) => const ResetPasswordPage(),
+        builder: (_, _) => BlocProvider(
+          create: (_) => ResetPasswordCubit(ResetPassword(getIt())),
+          child: const ResetPasswordPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.updatePassword,
+        name: AppRouteNames.updatePassword,
+        builder: (_, _) => BlocProvider(
+          create: (_) => UpdatePasswordCubit(UpdatePassword(getIt())),
+          child: const UpdatePasswordPage(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),

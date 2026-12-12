@@ -69,4 +69,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get back => 'رجوع';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get newPassword => 'كلمة مرور جديدة';
+
+  @override
+  String get noAccountPrompt => 'ليس لديك حساب؟ أنشئ حسابًا';
+
+  @override
+  String get haveAccountPrompt => 'لديك حساب بالفعل؟ سجّل الدخول';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get sendResetLink => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get resetPasswordIntro =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get resetLinkSent =>
+      'إذا كان هناك حساب بهذا البريد، فقد أرسلنا رابط إعادة التعيين.';
+
+  @override
+  String get checkEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String get checkEmailMessage =>
+      'أرسلنا لك رابطًا لتأكيد حسابك. افتحه على هذا الهاتف ثم سجّل الدخول.';
+
+  @override
+  String get backToSignIn => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get choosePasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get savePassword => 'حفظ كلمة المرور';
+
+  @override
+  String get passwordUpdated => 'تم تحديث كلمة المرور.';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutConfirmTitle => 'تسجيل الخروج وحذف البيانات غير المتزامنة؟';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get validationEmail => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get validationPasswordRequired => 'أدخل كلمة المرور.';
+
+  @override
+  String get validationPasswordRules =>
+      'استخدم 8 أحرف على الأقل تتضمن حرفًا ورقمًا.';
+
+  @override
+  String get validationPasswordsMatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'يرجى تأكيد بريدك الإلكتروني أولًا. تحقق من صندوق الوارد.';
+
+  @override
+  String get errorEmailInUse => 'يوجد حساب بهذا البريد الإلكتروني بالفعل.';
+
+  @override
+  String get errorWeakPassword =>
+      'كلمة المرور ضعيفة جدًا. استخدم 8 أحرف على الأقل تتضمن حرفًا ورقمًا.';
+
+  @override
+  String get errorRateLimited =>
+      'محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get errorNetwork => 'لا يوجد اتصال. تحقق من الإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get errorSessionExpired => 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String signOutConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هناك $count تغييرات لم تتم مزامنتها بعد. تسجيل الخروج سيحذفها من هذا الجهاز.',
+      one: 'هناك تغيير واحد لم تتم مزامنته بعد. تسجيل الخروج سيحذفه من هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String signedInAs(String email) {
+    return 'مسجّل الدخول باسم $email';
+  }
 }

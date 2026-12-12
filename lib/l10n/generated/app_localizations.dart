@@ -216,6 +216,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// email
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// password
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// confirmPassword
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// newPassword
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// noAccountPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Create one'**
+  String get noAccountPrompt;
+
+  /// haveAccountPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccountPrompt;
+
+  /// forgotPassword
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// sendResetLink
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLink;
+
+  /// resetPasswordIntro
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'ll send you a link to choose a new password.'**
+  String get resetPasswordIntro;
+
+  /// resetLinkSent
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link is on its way.'**
+  String get resetLinkSent;
+
+  /// checkEmailTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get checkEmailTitle;
+
+  /// checkEmailMessage
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you a link to confirm your account. Open it on this phone, then sign in.'**
+  String get checkEmailMessage;
+
+  /// backToSignIn
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// choosePasswordTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get choosePasswordTitle;
+
+  /// savePassword
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get savePassword;
+
+  /// passwordUpdated
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was updated.'**
+  String get passwordUpdated;
+
+  /// signOut
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// signOutConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and delete unsynced data?'**
+  String get signOutConfirmTitle;
+
+  /// cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// accountSection
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// validationEmail
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get validationEmail;
+
+  /// validationPasswordRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get validationPasswordRequired;
+
+  /// validationPasswordRules
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters with a letter and a number.'**
+  String get validationPasswordRules;
+
+  /// validationPasswordsMatch
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get validationPasswordsMatch;
+
+  /// errorInvalidCredentials
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get errorInvalidCredentials;
+
+  /// errorEmailNotConfirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your email first. Check your inbox.'**
+  String get errorEmailNotConfirmed;
+
+  /// errorEmailInUse
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get errorEmailInUse;
+
+  /// errorWeakPassword
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Use at least 8 characters with a letter and a number.'**
+  String get errorWeakPassword;
+
+  /// errorRateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get errorRateLimited;
+
+  /// errorNetwork
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get errorNetwork;
+
+  /// errorSessionExpired
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Please sign in again.'**
+  String get errorSessionExpired;
+
+  /// Warning before sign-out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change has not been synced yet. Signing out deletes it from this device.} other{{count} changes have not been synced yet. Signing out deletes them from this device.}}'**
+  String signOutConfirmMessage(int count);
+
+  /// Account email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String signedInAs(String email);
 }
 
 class _AppLocalizationsDelegate

@@ -70,4 +70,125 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get back => 'Retour';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get password => 'Mot de passe';
+
+  @override
+  String get confirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get noAccountPrompt => 'Pas encore de compte ? Créez-en un';
+
+  @override
+  String get haveAccountPrompt => 'Vous avez déjà un compte ? Connectez-vous';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get sendResetLink => 'Envoyer le lien';
+
+  @override
+  String get resetPasswordIntro =>
+      'Saisissez votre e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.';
+
+  @override
+  String get resetLinkSent =>
+      'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.';
+
+  @override
+  String get checkEmailTitle => 'Vérifiez vos e-mails';
+
+  @override
+  String get checkEmailMessage =>
+      'Nous vous avons envoyé un lien pour confirmer votre compte. Ouvrez-le sur ce téléphone, puis connectez-vous.';
+
+  @override
+  String get backToSignIn => 'Retour à la connexion';
+
+  @override
+  String get choosePasswordTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String get savePassword => 'Enregistrer';
+
+  @override
+  String get passwordUpdated => 'Votre mot de passe a été mis à jour.';
+
+  @override
+  String get signOut => 'Se déconnecter';
+
+  @override
+  String get signOutConfirmTitle =>
+      'Se déconnecter et supprimer les données non synchronisées ?';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get accountSection => 'Compte';
+
+  @override
+  String get validationEmail => 'Saisissez une adresse e-mail valide.';
+
+  @override
+  String get validationPasswordRequired => 'Saisissez votre mot de passe.';
+
+  @override
+  String get validationPasswordRules =>
+      'Utilisez au moins 8 caractères avec une lettre et un chiffre.';
+
+  @override
+  String get validationPasswordsMatch =>
+      'Les mots de passe ne correspondent pas.';
+
+  @override
+  String get errorInvalidCredentials => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'Veuillez d\'abord confirmer votre e-mail. Consultez votre boîte de réception.';
+
+  @override
+  String get errorEmailInUse => 'Un compte existe déjà avec cet e-mail.';
+
+  @override
+  String get errorWeakPassword =>
+      'Ce mot de passe est trop faible. Utilisez au moins 8 caractères avec une lettre et un chiffre.';
+
+  @override
+  String get errorRateLimited =>
+      'Trop de tentatives. Patientez un instant puis réessayez.';
+
+  @override
+  String get errorNetwork =>
+      'Pas de connexion. Vérifiez votre accès internet et réessayez.';
+
+  @override
+  String get errorSessionExpired =>
+      'Votre session a expiré. Veuillez vous reconnecter.';
+
+  @override
+  String signOutConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count modifications ne sont pas encore synchronisées. La déconnexion les supprimera de cet appareil.',
+      one: '1 modification n\'est pas encore synchronisée. La déconnexion la supprimera de cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String signedInAs(String email) {
+    return 'Connecté en tant que $email';
+  }
 }

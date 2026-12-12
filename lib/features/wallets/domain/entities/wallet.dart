@@ -9,6 +9,7 @@ class Wallet extends Equatable {
     required this.name,
     required this.currency,
     required this.openingBalance,
+    this.isDefault = false,
     this.archivedAt,
   });
 
@@ -16,10 +17,20 @@ class Wallet extends Equatable {
   final String name;
   final Currency currency;
   final Money openingBalance;
+
+  /// The user's default wallet (MVP: the Cash wallet).
+  final bool isDefault;
   final DateTime? archivedAt;
 
   bool get isArchived => archivedAt != null;
 
   @override
-  List<Object?> get props => [id, name, currency, openingBalance, archivedAt];
+  List<Object?> get props => [
+    id,
+    name,
+    currency,
+    openingBalance,
+    isDefault,
+    archivedAt,
+  ];
 }

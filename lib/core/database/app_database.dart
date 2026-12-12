@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'daily_expenses'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,8 +38,21 @@ class AppDatabase extends _$AppDatabase {
       await seedSystemCategories();
     },
     onUpgrade: (m, from, to) async {
-      // Add steps here as the schema evolves (see class docs), for example:
-      // if (from < 2) await m.addColumn(transactions, transactions.foo);
+      // One step per version; see class docs.
+      if (from < 2) {
+        // v2 (T25): default wallet flag. The oldest wallet becomes default.
+        await m.addColumn(wallets, wallets.isDefault);
+        await customStatement('''
+          UPDATE wallets SET is_default = 1
+          WHERE id IN (
+            SELECT id FROM wallets w
+            WHERE archived_at IS NULL AND created_at = (
+              SELECT MIN(created_at) FROM wallets
+              WHERE user_id = w.user_id AND archived_at IS NULL
+            )
+          )
+        ''');
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

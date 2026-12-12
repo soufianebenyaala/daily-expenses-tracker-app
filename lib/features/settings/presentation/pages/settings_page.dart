@@ -1,16 +1,96 @@
-import 'package:daily_expenses_tracker/core/widgets/coming_soon.dart';
+import 'dart:async';
+
+import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
+import 'package:daily_expenses_tracker/core/widgets/app_card.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:daily_expenses_tracker/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder until its feature task is implemented.
+/// Settings. For now only the account section with sign-out (T24); the
+/// preferences arrive in T60.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  Future<void> _confirmSignOut(BuildContext context, int pending) async {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<AuthBloc>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.signOutConfirmTitle),
+        content: Text(l10n.signOutConfirmMessage(pending)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.signOut),
+          ),
+        ],
+      ),
+    );
+    bloc.add(
+      confirmed ?? false
+          ? const AuthSignOutRequested(confirmed: true)
+          : const AuthSignOutCancelled(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).tabSettings)),
-      body: const ComingSoon(icon: Icons.settings_outlined),
+    final l10n = AppLocalizations.of(context);
+    return BlocConsumer<AuthBloc, AuthState>(
+      listenWhen: (a, b) =>
+          a.pendingChangesBeforeSignOut != b.pendingChangesBeforeSignOut ||
+          a.signOutError != b.signOutError,
+      listener: (context, state) {
+        final pending = state.pendingChangesBeforeSignOut;
+        if (pending != null) unawaited(_confirmSignOut(context, pending));
+        if (state.signOutError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(authErrorMessage(l10n, state.signOutError!)),
+            ),
+          );
+        }
+      },
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(title: Text(l10n.tabSettings)),
+        body: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Text(
+              l10n.accountSection,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  if (state.user?.email != null)
+                    ListTile(
+                      leading: const Icon(Icons.person_outline),
+                      title: Text(l10n.signedInAs(state.user!.email!)),
+                    ),
+                  ListTile(
+                    key: const Key('settings.signOut'),
+                    leading: const Icon(Icons.logout),
+                    title: Text(l10n.signOut),
+                    onTap: () => context.read<AuthBloc>().add(
+                      const AuthSignOutRequested(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

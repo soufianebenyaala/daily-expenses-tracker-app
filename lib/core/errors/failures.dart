@@ -1,7 +1,7 @@
 /// Typed, user-safe failures thrown by repositories and use cases.
 /// Presentation maps them to localized messages; raw library exceptions
 /// never reach the UI (ADR 0001).
-sealed class Failure implements Exception {
+abstract class Failure implements Exception {
   const Failure(this.message);
 
   /// Developer-facing description. Contains no secrets or server internals.

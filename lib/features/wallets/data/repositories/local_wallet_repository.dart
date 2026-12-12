@@ -34,6 +34,7 @@ class LocalWalletRepository implements WalletRepository {
       name: r.name,
       currency: currency,
       openingBalance: Money(r.openingBalanceMinor, currency),
+      isDefault: r.isDefault,
       archivedAt: r.archivedAt,
     );
   }
