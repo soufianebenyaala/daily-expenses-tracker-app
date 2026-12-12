@@ -1044,6 +1044,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent this month: {amount}'**
   String spentThisMonth(String amount);
+
+  /// statsCategoryDistribution
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get statsCategoryDistribution;
+
+  /// statsIncomeVsExpenses
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs expenses'**
+  String get statsIncomeVsExpenses;
+
+  /// statsDaily
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get statsDaily;
+
+  /// statsMonthly
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get statsMonthly;
+
+  /// statsNoTrend
+  ///
+  /// In en, this message translates to:
+  /// **'No income or expenses in this period.'**
+  String get statsNoTrend;
+
+  /// statsVsLastMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with last month'**
+  String get statsVsLastMonth;
+
+  /// comparisonUnchanged
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses are the same as last month.'**
+  String get comparisonUnchanged;
+
+  /// comparisonNoPrevious
+  ///
+  /// In en, this message translates to:
+  /// **'There were no expenses last month to compare with.'**
+  String get comparisonNoPrevious;
+
+  /// comparisonIncreased
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses went up by {percent}% ({amount}).'**
+  String comparisonIncreased(String percent, String amount);
+
+  /// comparisonDecreased
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses went down by {percent}% ({amount}).'**
+  String comparisonDecreased(String percent, String amount);
+
+  /// categoryShare
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount}, {percent}%'**
+  String categoryShare(String category, String amount, String percent);
+
+  /// trendSummary
+  ///
+  /// In en, this message translates to:
+  /// **'Total income {income}, total expenses {expenses}.'**
+  String trendSummary(String income, String expenses);
 }
 
 class _AppLocalizationsDelegate

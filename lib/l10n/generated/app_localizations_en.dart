@@ -525,4 +525,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String spentThisMonth(String amount) {
     return 'Spent this month: $amount';
   }
+
+  @override
+  String get statsCategoryDistribution => 'Spending by category';
+
+  @override
+  String get statsIncomeVsExpenses => 'Income vs expenses';
+
+  @override
+  String get statsDaily => 'Daily';
+
+  @override
+  String get statsMonthly => 'Monthly';
+
+  @override
+  String get statsNoTrend => 'No income or expenses in this period.';
+
+  @override
+  String get statsVsLastMonth => 'Compared with last month';
+
+  @override
+  String get comparisonUnchanged => 'Expenses are the same as last month.';
+
+  @override
+  String get comparisonNoPrevious =>
+      'There were no expenses last month to compare with.';
+
+  @override
+  String comparisonIncreased(String percent, String amount) {
+    return 'Expenses went up by $percent% ($amount).';
+  }
+
+  @override
+  String comparisonDecreased(String percent, String amount) {
+    return 'Expenses went down by $percent% ($amount).';
+  }
+
+  @override
+  String categoryShare(String category, String amount, String percent) {
+    return '$category: $amount, $percent%';
+  }
+
+  @override
+  String trendSummary(String income, String expenses) {
+    return 'Total income $income, total expenses $expenses.';
+  }
 }

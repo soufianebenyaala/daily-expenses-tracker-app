@@ -157,5 +157,17 @@
   "budgetRemoved": "Budget supprimé",
   "removeBudgetMessage": "Vos dépenses sont conservées. Seul le plafond est supprimé.",
   "budgetForMonth": "Budget de {month}",
-  "spentThisMonth": "Dépensé ce mois-ci : {amount}"
+  "spentThisMonth": "Dépensé ce mois-ci : {amount}",
+  "statsCategoryDistribution": "Dépenses par catégorie",
+  "statsIncomeVsExpenses": "Recettes et dépenses",
+  "statsDaily": "Par jour",
+  "statsMonthly": "Par mois",
+  "statsNoTrend": "Aucune recette ni dépense sur cette période.",
+  "statsVsLastMonth": "Par rapport au mois dernier",
+  "comparisonUnchanged": "Les dépenses sont identiques au mois dernier.",
+  "comparisonNoPrevious": "Aucune dépense le mois dernier pour comparer.",
+  "comparisonIncreased": "Les dépenses ont augmenté de {percent} % ({amount}).",
+  "comparisonDecreased": "Les dépenses ont baissé de {percent} % ({amount}).",
+  "categoryShare": "{category} : {amount}, {percent} %",
+  "trendSummary": "Total des recettes {income}, total des dépenses {expenses}."
 }
