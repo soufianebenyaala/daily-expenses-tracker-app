@@ -8,6 +8,12 @@ insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@test.local'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'b@test.local');
 
+create function pg_temp.as_user(uid text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid, false);
+  execute 'set role authenticated';
+end $$;
+
 -- T07: signup trigger created exactly one profile per user.
 do $$ begin
   assert (select count(*) from public.profiles) = 2, 'profiles not created';
@@ -40,15 +46,29 @@ do $$ begin
   assert (select count(*) from public.categories where user_id is null and type = 'income') = 4, 'income set';
 end $$;
 
--- Each user gets a Cash wallet (created by the app in T25; inserted here for the tests).
-insert into public.wallets (user_id, name)
-  select id, 'Cash' from auth.users;
-
-create function pg_temp.as_user(uid text) returns void language plpgsql as $$
-begin
-  perform set_config('request.jwt.claim.sub', uid, false);
-  execute 'set role authenticated';
+-- T25: signup created exactly one default Cash wallet per user, and
+-- ensure_user_defaults() is idempotent.
+do $$ begin
+  assert (select count(*) from public.wallets where is_default) = 2, 'FAIL: default wallets not created';
 end $$;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001') \gset ignored_
+select public.ensure_user_defaults() \gset ignored_
+select public.ensure_user_defaults() \gset ignored_
+do $$ begin
+  assert (select count(*) from public.wallets) = 1, 'FAIL: duplicate default wallet';
+  assert (select name from public.wallets) = 'Cash', 'FAIL: wallet name';
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  begin
+    perform public.ensure_user_defaults();
+    raise exception 'FAIL: anon called ensure_user_defaults';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
 
 -- User A adds an expense.
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001') \gset ignored_

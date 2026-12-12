@@ -79,5 +79,147 @@
   "back": "Back",
   "@back": {
     "description": "back"
+  },
+  "email": "Email",
+  "@email": {
+    "description": "email"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "password"
+  },
+  "confirmPassword": "Confirm password",
+  "@confirmPassword": {
+    "description": "confirmPassword"
+  },
+  "newPassword": "New password",
+  "@newPassword": {
+    "description": "newPassword"
+  },
+  "noAccountPrompt": "No account yet? Create one",
+  "@noAccountPrompt": {
+    "description": "noAccountPrompt"
+  },
+  "haveAccountPrompt": "Already have an account? Sign in",
+  "@haveAccountPrompt": {
+    "description": "haveAccountPrompt"
+  },
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {
+    "description": "forgotPassword"
+  },
+  "sendResetLink": "Send reset link",
+  "@sendResetLink": {
+    "description": "sendResetLink"
+  },
+  "resetPasswordIntro": "Enter your email and we'll send you a link to choose a new password.",
+  "@resetPasswordIntro": {
+    "description": "resetPasswordIntro"
+  },
+  "resetLinkSent": "If an account exists for this email, a reset link is on its way.",
+  "@resetLinkSent": {
+    "description": "resetLinkSent"
+  },
+  "checkEmailTitle": "Check your email",
+  "@checkEmailTitle": {
+    "description": "checkEmailTitle"
+  },
+  "checkEmailMessage": "We sent you a link to confirm your account. Open it on this phone, then sign in.",
+  "@checkEmailMessage": {
+    "description": "checkEmailMessage"
+  },
+  "backToSignIn": "Back to sign in",
+  "@backToSignIn": {
+    "description": "backToSignIn"
+  },
+  "choosePasswordTitle": "Choose a new password",
+  "@choosePasswordTitle": {
+    "description": "choosePasswordTitle"
+  },
+  "savePassword": "Save password",
+  "@savePassword": {
+    "description": "savePassword"
+  },
+  "passwordUpdated": "Your password was updated.",
+  "@passwordUpdated": {
+    "description": "passwordUpdated"
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "signOut"
+  },
+  "signOutConfirmTitle": "Sign out and delete unsynced data?",
+  "@signOutConfirmTitle": {
+    "description": "signOutConfirmTitle"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "cancel"
+  },
+  "accountSection": "Account",
+  "@accountSection": {
+    "description": "accountSection"
+  },
+  "validationEmail": "Enter a valid email address.",
+  "@validationEmail": {
+    "description": "validationEmail"
+  },
+  "validationPasswordRequired": "Enter your password.",
+  "@validationPasswordRequired": {
+    "description": "validationPasswordRequired"
+  },
+  "validationPasswordRules": "Use at least 8 characters with a letter and a number.",
+  "@validationPasswordRules": {
+    "description": "validationPasswordRules"
+  },
+  "validationPasswordsMatch": "Passwords do not match.",
+  "@validationPasswordsMatch": {
+    "description": "validationPasswordsMatch"
+  },
+  "errorInvalidCredentials": "Email or password is incorrect.",
+  "@errorInvalidCredentials": {
+    "description": "errorInvalidCredentials"
+  },
+  "errorEmailNotConfirmed": "Please confirm your email first. Check your inbox.",
+  "@errorEmailNotConfirmed": {
+    "description": "errorEmailNotConfirmed"
+  },
+  "errorEmailInUse": "An account with this email already exists.",
+  "@errorEmailInUse": {
+    "description": "errorEmailInUse"
+  },
+  "errorWeakPassword": "This password is too weak. Use at least 8 characters with a letter and a number.",
+  "@errorWeakPassword": {
+    "description": "errorWeakPassword"
+  },
+  "errorRateLimited": "Too many attempts. Please wait a moment and try again.",
+  "@errorRateLimited": {
+    "description": "errorRateLimited"
+  },
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "@errorNetwork": {
+    "description": "errorNetwork"
+  },
+  "errorSessionExpired": "Your session expired. Please sign in again.",
+  "@errorSessionExpired": {
+    "description": "errorSessionExpired"
+  },
+  "signOutConfirmMessage": "{count, plural, =1{1 change has not been synced yet. Signing out deletes it from this device.} other{{count} changes have not been synced yet. Signing out deletes them from this device.}}",
+  "signedInAs": "Signed in as {email}",
+  "@signOutConfirmMessage": {
+    "description": "Warning before sign-out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@signedInAs": {
+    "description": "Account email",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

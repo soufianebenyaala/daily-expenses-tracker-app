@@ -6,10 +6,11 @@ A Flutter app for logging what you spend each day.
 
 ## Status
 
-Following the development backlog task by task. Done: T00-T16 (conventions,
-folder structure, environment config, Supabase schema with RLS, app shell with
-routing, theme, DI and English/French/Arabic localization). Feature screens are
-placeholders until their tasks.
+Following the development backlog task by task. Done: T00-T25 (conventions,
+environment config, Supabase schema with RLS, app shell with routing, theme,
+DI and English/French/Arabic localization, Drift local database and
+repositories, email/password authentication). Feature screens after sign-in
+are placeholders until their tasks.
 
 ## Getting started
 

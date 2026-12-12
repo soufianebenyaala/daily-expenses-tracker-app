@@ -37,6 +37,9 @@ class Wallets extends Table with SyncColumns {
   TextColumn get currency => text().withDefault(const Constant('TND'))();
   IntColumn get openingBalanceMinor =>
       integer().withDefault(const Constant(0))();
+
+  /// The user's default wallet (one per user). Added in schema v2.
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get archivedAt => dateTime().nullable()();

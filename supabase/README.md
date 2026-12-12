@@ -26,6 +26,7 @@ Applied in order (file name = order):
 | `20261212000200_row_level_security.sql` | T08 | RLS on every table; owner-only access; system categories read-only; no anon access |
 | `20261212000300_integrity_checks.sql` | T09 | Triggers: wallet/category ownership, category type = transaction type, currency = wallet currency, budgets only on expense categories |
 | `20261212000400_seed_system_categories.sql` | T10 | 12 system categories (8 expense, 4 income) with fixed UUIDs; idempotent upsert |
+| `20261212000500_default_wallet.sql` | T25 | `wallets.is_default` + one default per user; signup trigger creates the Cash wallet; `ensure_user_defaults()` RPC repairs older accounts idempotently |
 
 Money is stored in minor units: TND has 3 decimals, so `12.500 TND` = `12500`.
 
@@ -58,6 +59,7 @@ Configured in Dashboard → Authentication:
 - **Site URL / Redirect URLs:** add the app deep link used for email
   confirmation and password reset:
   `com.soufianebenyaala.dailyexpenses://auth-callback`
-  (the app side is wired up in T22/T24).
+  (handled by the Android intent filter and iOS URL type; `supabase_flutter`
+  completes the PKCE exchange and the app shows the new-password screen).
 - Password minimum length: 8 or more recommended (Authentication → Policies /
   Providers → Email).

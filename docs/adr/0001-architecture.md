@@ -107,9 +107,10 @@ presentation  ──►  domain  ◄──  data
 
 ## Rule: widgets never access Supabase directly
 
-- Only files under `features/*/data/` and `core/network/` may import
-  `package:supabase_flutter`.
+- Only files under `features/*/data/`, `core/network/` and `core/di/` may
+  import `package:supabase_flutter`.
 - `core/di` registers the client; nothing else reads it from `get_it`.
+- Enforced by `test/architecture/layer_rules_test.dart`.
 - Code review checks this, and a CI check will grep for violations once CI exists.
 
 ## Consequences
