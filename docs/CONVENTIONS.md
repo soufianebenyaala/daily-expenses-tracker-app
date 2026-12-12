@@ -76,7 +76,7 @@ dart run build_runner watch --delete-conflicting-outputs   # while developing
 - The Flutter app only ever gets the Supabase project URL and the
   publishable/anon key. The `service_role` key must never appear in the app,
   repository, build config or logs.
-- Environment setup is added in T04.
+- Build-time configuration: see [env/README.md](../env/README.md).
 
 ## Commands
 

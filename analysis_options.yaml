@@ -17,14 +17,13 @@ analyzer:
     - android/**
     - ios/**
     - web/**
-    - windows/**
-    - macos/**
-    - linux/**
     # Generated code
     - lib/**/*.g.dart
     - lib/**/*.freezed.dart
     - lib/**/*.drift.dart
     - lib/l10n/generated/**
+    - macos/**
+    - linux/**
 
 formatter:
   page_width: 80

@@ -2,32 +2,28 @@
 
 A Flutter app for logging what you spend each day.
 
-> **Status: starter project.** This is a fresh `flutter create` scaffold with a
-> minimal placeholder screen. The features below are a first guess and will
-> change as requirements are decided.
 
-## What's here now
 
-- Home screen showing today's total and a list of expenses
-- Add an expense (title and amount) from the + button
-- Data lives in memory only, so it resets when the app restarts
+## Status
 
-## Possible next steps (not decided yet)
-
-- Save expenses on the device (for example `sqflite`, `hive` or `shared_preferences`)
-- Categories, and daily, weekly and monthly summaries
-- Edit and delete expenses
-- Charts of spending over time
+Following the development backlog task by task. Done so far: T00 inspection,
+T01 architecture decisions, T02 conventions, T03 folder structure, T04
+environment configuration. No features yet; the app shows a placeholder screen.
 
 ## Getting started
 
 Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel).
+Targets Android and iOS (the `web/` folder is kept for quick UI checks only).
 
 ```bash
 flutter pub get
-flutter run        # pick a device or emulator
-flutter test       # run the widget tests
+cp env/example.json env/dev.json                     # fill in Supabase URL and publishable key
+flutter run --dart-define-from-file=env/dev.json     # pick a device or emulator
+flutter test
 ```
+
+Without a config file the app opens a configuration error screen. Details in
+[env/README.md](env/README.md).
 
 Before opening a pull request, also run `flutter analyze` (must be clean) and
 `dart format --output=none --set-exit-if-changed lib test`. All commands,
@@ -39,11 +35,13 @@ naming rules and the generated-code policy are in
 
 ```
 lib/
-  main.dart              app entry point and theme
-  models/expense.dart    Expense data class
-  screens/home_screen.dart  home screen and add-expense dialog
-test/
-  widget_test.dart       widget test for adding an expense
+  main.dart        bootstrap: reads config, starts the app
+  app/             App widget, router, theme, localization
+  core/            config, database, di, errors, network, sync, utils, widgets
+  features/        auth, dashboard, transactions, categories, budgets,
+                   statistics, settings, sync (each with data/domain/presentation)
+  l10n/            translations (en, fr, ar)
+supabase/          SQL migrations and tests (from phase 1)
+docs/              ADRs and conventions
+env/               build-time config (only example.json is committed)
 ```
-
-Platform folders (`android/`, `ios/`, `web/`, `linux/`, `macos/`, `windows/`) come from `flutter create`.
