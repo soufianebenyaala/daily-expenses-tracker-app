@@ -7,6 +7,7 @@ import 'package:daily_expenses_tracker/core/utils/clock.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/repositories/transaction_repository.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/transaction_rules.dart';
 import 'package:drift/drift.dart';
 
 /// Drift-backed [TransactionRepository] (T20). Writes are local-first and
@@ -146,24 +147,22 @@ class LocalTransactionRepository implements TransactionRepository {
     required bool requireActiveCategory,
   }) async {
     if (amount.minor <= 0) {
-      throw const ValidationFailure('Amount must be greater than zero.');
+      throw TransactionFailure({TransactionError.amountNotPositive});
     }
     final wallet = await _db.walletsDao.getById(userId, walletId);
     if (wallet == null) throw NotFoundFailure('Wallet $walletId not found.');
     if (wallet.currency != amount.currency.code) {
-      throw const ValidationFailure('Currency must match the wallet.');
+      throw TransactionFailure({TransactionError.currencyMismatch});
     }
     final category = await _db.categoriesDao.getById(userId, categoryId);
     if (category == null) {
       throw NotFoundFailure('Category $categoryId not found.');
     }
     if (category.type != type.name) {
-      throw const ValidationFailure(
-        'Category type must match the transaction type.',
-      );
+      throw TransactionFailure({TransactionError.categoryTypeMismatch});
     }
     if (requireActiveCategory && !category.isActive) {
-      throw const ValidationFailure('Category is inactive.');
+      throw TransactionFailure({TransactionError.categoryInactive});
     }
   }
 

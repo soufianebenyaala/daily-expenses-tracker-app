@@ -1,4 +1,5 @@
 import 'package:daily_expenses_tracker/app/router/app_routes.dart';
+import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transaction_form_page.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +36,14 @@ class AppShell extends StatelessWidget {
         floatingActionButton: FloatingActionButton(
           heroTag: 'add-transaction',
           tooltip: l10n.addTransaction,
-          onPressed: () => context.pushNamed(AppRouteNames.newTransaction),
+          onPressed: () async {
+            final result = await context.pushNamed<TransactionFormResult>(
+              AppRouteNames.newTransaction,
+            );
+            if (result != null && context.mounted) {
+              showTransactionResult(context, result);
+            }
+          },
           child: const Icon(Icons.add),
         ),
         bottomNavigationBar: NavigationBar(

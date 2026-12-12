@@ -286,4 +286,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catOtherIncome => 'Other income';
+
+  @override
+  String get transactionAmount => 'Amount';
+
+  @override
+  String get transactionCategory => 'Category';
+
+  @override
+  String get transactionWallet => 'Wallet';
+
+  @override
+  String get transactionTitle => 'Title (optional)';
+
+  @override
+  String get transactionNotes => 'Notes (optional)';
+
+  @override
+  String get transactionDate => 'Date';
+
+  @override
+  String get transactionTime => 'Time';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteTransactionTitle => 'Delete this transaction?';
+
+  @override
+  String get deleteTransactionMessage =>
+      'It will be removed from your history, totals and budgets.';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get transactionSaved => 'Transaction saved';
+
+  @override
+  String get errorAmountRequired => 'Enter an amount.';
+
+  @override
+  String get errorAmountPositive => 'The amount must be greater than zero.';
+
+  @override
+  String get errorAmountTooLarge => 'This amount is too large.';
+
+  @override
+  String get errorCategoryRequired => 'Choose a category.';
+
+  @override
+  String get errorCategoryTypeMismatch =>
+      'This category doesn\'t match the transaction type.';
+
+  @override
+  String get errorCategoryInactive =>
+      'This category is inactive. Choose another one.';
+
+  @override
+  String get errorCurrencyMismatch =>
+      'The currency must match the wallet\'s currency.';
+
+  @override
+  String get errorWalletRequired =>
+      'No wallet found. Sign out and sign in again to restore it.';
+
+  @override
+  String get errorTitleTooLong => 'Use 100 characters or fewer.';
+
+  @override
+  String get errorNotesTooLong => 'Use 500 characters or fewer.';
+
+  @override
+  String get errorTransactionNotFound => 'This transaction no longer exists.';
+
+  @override
+  String get searchTransactions => 'Search title or notes';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get allTypes => 'All';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get anyDate => 'Any date';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get noTransactions => 'No transactions yet';
+
+  @override
+  String get noTransactionsHint => 'Tap + to add your first expense or income.';
+
+  @override
+  String get noMatchingTransactions => 'No transactions match these filters.';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get keypadBackspace => 'Delete last digit';
+
+  @override
+  String get keypadDecimal => 'Decimal separator';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start – $end';
+  }
 }

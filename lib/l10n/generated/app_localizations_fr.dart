@@ -291,4 +291,130 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get catOtherIncome => 'Autres revenus';
+
+  @override
+  String get transactionAmount => 'Montant';
+
+  @override
+  String get transactionCategory => 'Catégorie';
+
+  @override
+  String get transactionWallet => 'Portefeuille';
+
+  @override
+  String get transactionTitle => 'Titre (facultatif)';
+
+  @override
+  String get transactionNotes => 'Notes (facultatif)';
+
+  @override
+  String get transactionDate => 'Date';
+
+  @override
+  String get transactionTime => 'Heure';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get deleteTransactionTitle => 'Supprimer cette opération ?';
+
+  @override
+  String get deleteTransactionMessage =>
+      'Elle sera retirée de l\'historique, des totaux et des budgets.';
+
+  @override
+  String get transactionDeleted => 'Opération supprimée';
+
+  @override
+  String get transactionSaved => 'Opération enregistrée';
+
+  @override
+  String get errorAmountRequired => 'Saisissez un montant.';
+
+  @override
+  String get errorAmountPositive => 'Le montant doit être supérieur à zéro.';
+
+  @override
+  String get errorAmountTooLarge => 'Ce montant est trop élevé.';
+
+  @override
+  String get errorCategoryRequired => 'Choisissez une catégorie.';
+
+  @override
+  String get errorCategoryTypeMismatch =>
+      'Cette catégorie ne correspond pas au type d\'opération.';
+
+  @override
+  String get errorCategoryInactive =>
+      'Cette catégorie est désactivée. Choisissez-en une autre.';
+
+  @override
+  String get errorCurrencyMismatch =>
+      'La devise doit correspondre à celle du portefeuille.';
+
+  @override
+  String get errorWalletRequired =>
+      'Aucun portefeuille trouvé. Déconnectez-vous puis reconnectez-vous pour le restaurer.';
+
+  @override
+  String get errorTitleTooLong => 'Utilisez 100 caractères au maximum.';
+
+  @override
+  String get errorNotesTooLong => 'Utilisez 500 caractères au maximum.';
+
+  @override
+  String get errorTransactionNotFound => 'Cette opération n\'existe plus.';
+
+  @override
+  String get searchTransactions => 'Rechercher dans les titres ou notes';
+
+  @override
+  String get filters => 'Filtres';
+
+  @override
+  String get clearFilters => 'Effacer les filtres';
+
+  @override
+  String get allTypes => 'Tout';
+
+  @override
+  String get allCategories => 'Toutes les catégories';
+
+  @override
+  String get dateRange => 'Période';
+
+  @override
+  String get anyDate => 'Toutes les dates';
+
+  @override
+  String get apply => 'Appliquer';
+
+  @override
+  String get noTransactions => 'Aucune opération pour le moment';
+
+  @override
+  String get noTransactionsHint =>
+      'Touchez + pour ajouter votre première dépense ou recette.';
+
+  @override
+  String get noMatchingTransactions =>
+      'Aucune opération ne correspond à ces filtres.';
+
+  @override
+  String get today => 'Aujourd\'hui';
+
+  @override
+  String get yesterday => 'Hier';
+
+  @override
+  String get keypadBackspace => 'Effacer le dernier chiffre';
+
+  @override
+  String get keypadDecimal => 'Séparateur décimal';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start – $end';
+  }
 }

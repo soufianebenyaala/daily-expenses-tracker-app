@@ -108,12 +108,53 @@ class TransactionFilter extends Equatable {
     this.limit,
   });
 
+  /// Covers whole local calendar days, from the start of [firstDay] to the
+  /// end of [lastDay] in the device's time zone (T36).
+  factory TransactionFilter.localDays(
+    DateTime firstDay,
+    DateTime lastDay, {
+    TransactionType? type,
+    String? categoryId,
+    String? search,
+  }) => TransactionFilter(
+    start: DateTime(firstDay.year, firstDay.month, firstDay.day),
+    end: DateTime(lastDay.year, lastDay.month, lastDay.day + 1),
+    type: type,
+    categoryId: categoryId,
+    search: search,
+  );
+
   final DateTime? start;
   final DateTime? end;
   final TransactionType? type;
   final String? categoryId;
   final String? search;
   final int? limit;
+
+  bool get hasDateRange => start != null || end != null;
+
+  bool get isEmpty =>
+      !hasDateRange &&
+      type == null &&
+      categoryId == null &&
+      (search?.trim().isEmpty ?? true);
+
+  /// Pass a function to set a nullable field, for example
+  /// `copyWith(type: () => null)` clears the type.
+  TransactionFilter copyWith({
+    DateTime? Function()? start,
+    DateTime? Function()? end,
+    TransactionType? Function()? type,
+    String? Function()? categoryId,
+    String? Function()? search,
+  }) => TransactionFilter(
+    start: start == null ? this.start : start(),
+    end: end == null ? this.end : end(),
+    type: type == null ? this.type : type(),
+    categoryId: categoryId == null ? this.categoryId : categoryId(),
+    search: search == null ? this.search : search(),
+    limit: limit,
+  );
 
   @override
   List<Object?> get props => [start, end, type, categoryId, search, limit];

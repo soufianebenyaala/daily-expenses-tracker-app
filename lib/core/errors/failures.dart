@@ -30,3 +30,22 @@ class NotFoundFailure extends Failure {
 class StorageFailure extends Failure {
   const StorageFailure(super.message);
 }
+
+/// Runs [action] and turns anything that is not a [Failure] into a
+/// [StorageFailure], so raw exceptions never reach presentation (T31).
+Future<T> guardFailures<T>(Future<T> Function() action) async {
+  try {
+    return await action();
+  } on Failure {
+    rethrow;
+  } on Object catch (e) {
+    throw StorageFailure('Unexpected storage error: ${e.runtimeType}');
+  }
+}
+
+/// Stream version of [guardFailures].
+Stream<T> guardStream<T>(Stream<T> stream) => stream.handleError(
+  (Object e) => throw e is Failure
+      ? e
+      : StorageFailure('Unexpected storage error: ${e.runtimeType}'),
+);
