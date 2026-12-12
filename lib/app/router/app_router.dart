@@ -27,8 +27,16 @@ import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/hom
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/pages/statistics_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/usecases/add_transaction.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/usecases/delete_transaction.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/usecases/get_transaction.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/usecases/update_transaction.dart';
+import 'package:daily_expenses_tracker/features/transactions/domain/usecases/watch_transactions.dart';
+import 'package:daily_expenses_tracker/features/transactions/presentation/bloc/transaction_form_bloc.dart';
+import 'package:daily_expenses_tracker/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transaction_form_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/pages/transactions_page.dart';
+import 'package:daily_expenses_tracker/features/wallets/domain/usecases/watch_wallets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,22 +115,39 @@ GoRouter createAppRouter({
               GoRoute(
                 path: AppRoutes.transactions,
                 name: AppRouteNames.transactions,
-                builder: (_, _) => const TransactionsPage(),
+                builder: (context, _) => BlocProvider(
+                  create: (_) => TransactionsBloc(
+                    watch: WatchTransactions(getIt()),
+                    watchCategories: WatchCategories(getIt()),
+                    delete: DeleteTransaction(getIt()),
+                  )..add(const TransactionsStarted()),
+                  child: TransactionsPage(
+                    onOpen: (t) async {
+                      final result = await context
+                          .pushNamed<TransactionFormResult>(
+                            AppRouteNames.editTransaction,
+                            pathParameters: {'id': t.id},
+                          );
+                      if (result != null && context.mounted) {
+                        showTransactionResult(context, result);
+                      }
+                    },
+                  ),
+                ),
                 routes: [
                   // Full-screen forms above the tab bar.
                   GoRoute(
                     path: AppRoutes.newTransaction,
                     name: AppRouteNames.newTransaction,
                     parentNavigatorKey: rootKey,
-                    builder: (_, _) => const TransactionFormPage(),
+                    builder: (context, _) => _transactionForm(context, null),
                   ),
                   GoRoute(
                     path: AppRoutes.editTransaction,
                     name: AppRouteNames.editTransaction,
                     parentNavigatorKey: rootKey,
-                    builder: (_, state) => TransactionFormPage(
-                      transactionId: state.pathParameters['id'],
-                    ),
+                    builder: (context, state) =>
+                        _transactionForm(context, state.pathParameters['id']),
                   ),
                 ],
               ),
@@ -218,3 +243,15 @@ GoRouter createAppRouter({
     ],
   );
 }
+
+Widget _transactionForm(BuildContext context, String? id) => BlocProvider(
+  create: (_) => TransactionFormBloc(
+    add: AddTransaction(getIt()),
+    update: UpdateTransaction(getIt()),
+    delete: DeleteTransaction(getIt()),
+    get: GetTransaction(getIt()),
+    watchWallets: WatchWallets(getIt()),
+    watchCategories: WatchCategories(getIt()),
+  )..add(TransactionFormStarted(transactionId: id)),
+  child: TransactionFormPage(onDone: context.pop),
+);

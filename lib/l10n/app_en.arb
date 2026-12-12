@@ -349,5 +349,169 @@
   "catOtherIncome": "Other income",
   "@catOtherIncome": {
     "description": "catOtherIncome"
+  },
+  "transactionAmount": "Amount",
+  "@transactionAmount": {
+    "description": "transactionAmount"
+  },
+  "transactionCategory": "Category",
+  "@transactionCategory": {
+    "description": "transactionCategory"
+  },
+  "transactionWallet": "Wallet",
+  "@transactionWallet": {
+    "description": "transactionWallet"
+  },
+  "transactionTitle": "Title (optional)",
+  "@transactionTitle": {
+    "description": "transactionTitle"
+  },
+  "transactionNotes": "Notes (optional)",
+  "@transactionNotes": {
+    "description": "transactionNotes"
+  },
+  "transactionDate": "Date",
+  "@transactionDate": {
+    "description": "transactionDate"
+  },
+  "transactionTime": "Time",
+  "@transactionTime": {
+    "description": "transactionTime"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "delete"
+  },
+  "deleteTransactionTitle": "Delete this transaction?",
+  "@deleteTransactionTitle": {
+    "description": "deleteTransactionTitle"
+  },
+  "deleteTransactionMessage": "It will be removed from your history, totals and budgets.",
+  "@deleteTransactionMessage": {
+    "description": "deleteTransactionMessage"
+  },
+  "transactionDeleted": "Transaction deleted",
+  "@transactionDeleted": {
+    "description": "transactionDeleted"
+  },
+  "transactionSaved": "Transaction saved",
+  "@transactionSaved": {
+    "description": "transactionSaved"
+  },
+  "errorAmountRequired": "Enter an amount.",
+  "@errorAmountRequired": {
+    "description": "errorAmountRequired"
+  },
+  "errorAmountPositive": "The amount must be greater than zero.",
+  "@errorAmountPositive": {
+    "description": "errorAmountPositive"
+  },
+  "errorAmountTooLarge": "This amount is too large.",
+  "@errorAmountTooLarge": {
+    "description": "errorAmountTooLarge"
+  },
+  "errorCategoryRequired": "Choose a category.",
+  "@errorCategoryRequired": {
+    "description": "errorCategoryRequired"
+  },
+  "errorCategoryTypeMismatch": "This category doesn't match the transaction type.",
+  "@errorCategoryTypeMismatch": {
+    "description": "errorCategoryTypeMismatch"
+  },
+  "errorCategoryInactive": "This category is inactive. Choose another one.",
+  "@errorCategoryInactive": {
+    "description": "errorCategoryInactive"
+  },
+  "errorCurrencyMismatch": "The currency must match the wallet's currency.",
+  "@errorCurrencyMismatch": {
+    "description": "errorCurrencyMismatch"
+  },
+  "errorWalletRequired": "No wallet found. Sign out and sign in again to restore it.",
+  "@errorWalletRequired": {
+    "description": "errorWalletRequired"
+  },
+  "errorTitleTooLong": "Use 100 characters or fewer.",
+  "@errorTitleTooLong": {
+    "description": "errorTitleTooLong"
+  },
+  "errorNotesTooLong": "Use 500 characters or fewer.",
+  "@errorNotesTooLong": {
+    "description": "errorNotesTooLong"
+  },
+  "errorTransactionNotFound": "This transaction no longer exists.",
+  "@errorTransactionNotFound": {
+    "description": "errorTransactionNotFound"
+  },
+  "searchTransactions": "Search title or notes",
+  "@searchTransactions": {
+    "description": "searchTransactions"
+  },
+  "filters": "Filters",
+  "@filters": {
+    "description": "filters"
+  },
+  "clearFilters": "Clear filters",
+  "@clearFilters": {
+    "description": "clearFilters"
+  },
+  "allTypes": "All",
+  "@allTypes": {
+    "description": "allTypes"
+  },
+  "allCategories": "All categories",
+  "@allCategories": {
+    "description": "allCategories"
+  },
+  "dateRange": "Date range",
+  "@dateRange": {
+    "description": "dateRange"
+  },
+  "anyDate": "Any date",
+  "@anyDate": {
+    "description": "anyDate"
+  },
+  "apply": "Apply",
+  "@apply": {
+    "description": "apply"
+  },
+  "noTransactions": "No transactions yet",
+  "@noTransactions": {
+    "description": "noTransactions"
+  },
+  "noTransactionsHint": "Tap + to add your first expense or income.",
+  "@noTransactionsHint": {
+    "description": "noTransactionsHint"
+  },
+  "noMatchingTransactions": "No transactions match these filters.",
+  "@noMatchingTransactions": {
+    "description": "noMatchingTransactions"
+  },
+  "today": "Today",
+  "@today": {
+    "description": "today"
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "yesterday"
+  },
+  "keypadBackspace": "Delete last digit",
+  "@keypadBackspace": {
+    "description": "keypadBackspace"
+  },
+  "keypadDecimal": "Decimal separator",
+  "@keypadDecimal": {
+    "description": "keypadDecimal"
+  },
+  "dateRangeValue": "{start} – {end}",
+  "@dateRangeValue": {
+    "description": "dateRangeValue",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   }
 }

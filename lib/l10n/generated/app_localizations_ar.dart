@@ -284,4 +284,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catOtherIncome => 'دخل آخر';
+
+  @override
+  String get transactionAmount => 'المبلغ';
+
+  @override
+  String get transactionCategory => 'الفئة';
+
+  @override
+  String get transactionWallet => 'المحفظة';
+
+  @override
+  String get transactionTitle => 'العنوان (اختياري)';
+
+  @override
+  String get transactionNotes => 'ملاحظات (اختياري)';
+
+  @override
+  String get transactionDate => 'التاريخ';
+
+  @override
+  String get transactionTime => 'الوقت';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get deleteTransactionTitle => 'حذف هذه العملية؟';
+
+  @override
+  String get deleteTransactionMessage =>
+      'ستُزال من السجل والمجاميع والميزانيات.';
+
+  @override
+  String get transactionDeleted => 'تم حذف العملية';
+
+  @override
+  String get transactionSaved => 'تم حفظ العملية';
+
+  @override
+  String get errorAmountRequired => 'أدخل مبلغًا.';
+
+  @override
+  String get errorAmountPositive => 'يجب أن يكون المبلغ أكبر من صفر.';
+
+  @override
+  String get errorAmountTooLarge => 'هذا المبلغ كبير جدًا.';
+
+  @override
+  String get errorCategoryRequired => 'اختر فئة.';
+
+  @override
+  String get errorCategoryTypeMismatch => 'هذه الفئة لا تطابق نوع العملية.';
+
+  @override
+  String get errorCategoryInactive => 'هذه الفئة غير نشطة. اختر فئة أخرى.';
+
+  @override
+  String get errorCurrencyMismatch => 'يجب أن تطابق العملة عملة المحفظة.';
+
+  @override
+  String get errorWalletRequired =>
+      'لم يتم العثور على محفظة. سجّل الخروج ثم الدخول مجددًا لاستعادتها.';
+
+  @override
+  String get errorTitleTooLong => 'استخدم 100 حرف أو أقل.';
+
+  @override
+  String get errorNotesTooLong => 'استخدم 500 حرف أو أقل.';
+
+  @override
+  String get errorTransactionNotFound => 'هذه العملية لم تعد موجودة.';
+
+  @override
+  String get searchTransactions => 'ابحث في العنوان أو الملاحظات';
+
+  @override
+  String get filters => 'عوامل التصفية';
+
+  @override
+  String get clearFilters => 'مسح عوامل التصفية';
+
+  @override
+  String get allTypes => 'الكل';
+
+  @override
+  String get allCategories => 'كل الفئات';
+
+  @override
+  String get dateRange => 'الفترة';
+
+  @override
+  String get anyDate => 'أي تاريخ';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get noTransactions => 'لا توجد عمليات بعد';
+
+  @override
+  String get noTransactionsHint => 'اضغط + لإضافة أول مصروف أو دخل.';
+
+  @override
+  String get noMatchingTransactions => 'لا توجد عمليات تطابق عوامل التصفية.';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get keypadBackspace => 'حذف آخر رقم';
+
+  @override
+  String get keypadDecimal => 'الفاصلة العشرية';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start – $end';
+  }
 }

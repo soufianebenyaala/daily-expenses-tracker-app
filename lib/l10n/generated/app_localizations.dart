@@ -606,6 +606,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other income'**
   String get catOtherIncome;
+
+  /// transactionAmount
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get transactionAmount;
+
+  /// transactionCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get transactionCategory;
+
+  /// transactionWallet
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get transactionWallet;
+
+  /// transactionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get transactionTitle;
+
+  /// transactionNotes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get transactionNotes;
+
+  /// transactionDate
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get transactionDate;
+
+  /// transactionTime
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get transactionTime;
+
+  /// delete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// deleteTransactionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transaction?'**
+  String get deleteTransactionTitle;
+
+  /// deleteTransactionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from your history, totals and budgets.'**
+  String get deleteTransactionMessage;
+
+  /// transactionDeleted
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionDeleted;
+
+  /// transactionSaved
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved'**
+  String get transactionSaved;
+
+  /// errorAmountRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount.'**
+  String get errorAmountRequired;
+
+  /// errorAmountPositive
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be greater than zero.'**
+  String get errorAmountPositive;
+
+  /// errorAmountTooLarge
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is too large.'**
+  String get errorAmountTooLarge;
+
+  /// errorCategoryRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category.'**
+  String get errorCategoryRequired;
+
+  /// errorCategoryTypeMismatch
+  ///
+  /// In en, this message translates to:
+  /// **'This category doesn\'t match the transaction type.'**
+  String get errorCategoryTypeMismatch;
+
+  /// errorCategoryInactive
+  ///
+  /// In en, this message translates to:
+  /// **'This category is inactive. Choose another one.'**
+  String get errorCategoryInactive;
+
+  /// errorCurrencyMismatch
+  ///
+  /// In en, this message translates to:
+  /// **'The currency must match the wallet\'s currency.'**
+  String get errorCurrencyMismatch;
+
+  /// errorWalletRequired
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet found. Sign out and sign in again to restore it.'**
+  String get errorWalletRequired;
+
+  /// errorTitleTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Use 100 characters or fewer.'**
+  String get errorTitleTooLong;
+
+  /// errorNotesTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Use 500 characters or fewer.'**
+  String get errorNotesTooLong;
+
+  /// errorTransactionNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction no longer exists.'**
+  String get errorTransactionNotFound;
+
+  /// searchTransactions
+  ///
+  /// In en, this message translates to:
+  /// **'Search title or notes'**
+  String get searchTransactions;
+
+  /// filters
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// clearFilters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// allTypes
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTypes;
+
+  /// allCategories
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// dateRange
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRange;
+
+  /// anyDate
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get anyDate;
+
+  /// apply
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// noTransactions
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get noTransactions;
+
+  /// noTransactionsHint
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first expense or income.'**
+  String get noTransactionsHint;
+
+  /// noMatchingTransactions
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match these filters.'**
+  String get noMatchingTransactions;
+
+  /// today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// keypadBackspace
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get keypadBackspace;
+
+  /// keypadDecimal
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal separator'**
+  String get keypadDecimal;
+
+  /// dateRangeValue
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String dateRangeValue(String start, String end);
 }
 
 class _AppLocalizationsDelegate
