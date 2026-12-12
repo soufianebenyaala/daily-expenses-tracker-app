@@ -570,4 +570,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String trendSummary(String income, String expenses) {
     return 'Total income $income, total expenses $expenses.';
   }
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncSyncing => 'Syncing…';
+
+  @override
+  String get syncAllSynced => 'All changes are saved to your account.';
+
+  @override
+  String get syncOffline =>
+      'You\'re offline. Changes are kept on this phone and will sync when you\'re back online.';
+
+  @override
+  String get syncNotYet => 'Not synced yet.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncRetry => 'Try again';
+
+  @override
+  String get syncFailedHint =>
+      'Your changes are kept on this phone. Try again later.';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are waiting to sync.',
+      one: '1 change is waiting to sync.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes couldn\'t be synced.',
+      one: '1 change couldn\'t be synced.',
+    );
+    return '$_temp0';
+  }
 }

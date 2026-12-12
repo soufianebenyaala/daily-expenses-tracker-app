@@ -10,6 +10,7 @@ import 'package:daily_expenses_tracker/features/auth/presentation/pages/reset_pa
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
+import 'package:daily_expenses_tracker/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,7 +139,15 @@ void main() {
       statusNotifier: AuthStatusNotifier(),
     )..add(const AuthStarted());
     await tester.pumpWidget(
-      wrap(BlocProvider.value(value: bloc, child: const SettingsPage())),
+      wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider(create: (_) => SyncCubit(FakeSyncController())),
+          ],
+          child: const SettingsPage(),
+        ),
+      ),
     );
     await tester.pump();
     expect(find.text('Signed in as a@test.dev'), findsOneWidget);

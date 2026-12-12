@@ -123,6 +123,11 @@ class SyncCursors extends Table {
   TextColumn get entity => text()();
   DateTimeColumn get lastPulledAt => dateTime()();
 
+  /// Exact server `updated_at` (ISO 8601, microseconds) and id of the last
+  /// pulled row: the keyset cursor for the next pull (v3, T55).
+  TextColumn get cursorUpdatedAt => text().nullable()();
+  TextColumn get cursorId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {userId, entity};
 }

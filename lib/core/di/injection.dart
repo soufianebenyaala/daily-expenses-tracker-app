@@ -3,6 +3,7 @@ import 'package:daily_expenses_tracker/core/auth/auth_status.dart';
 import 'package:daily_expenses_tracker/core/auth/current_user.dart';
 import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/core/database/app_database.dart';
+import 'package:daily_expenses_tracker/core/network/connectivity.dart';
 import 'package:daily_expenses_tracker/core/network/supabase_initializer.dart';
 import 'package:daily_expenses_tracker/features/auth/data/datasources/user_remote_data_source.dart';
 import 'package:daily_expenses_tracker/features/auth/data/repositories/supabase_auth_repository.dart';
@@ -16,6 +17,10 @@ import 'package:daily_expenses_tracker/features/categories/data/repositories/loc
 import 'package:daily_expenses_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:daily_expenses_tracker/features/dashboard/data/repositories/local_dashboard_repository.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:daily_expenses_tracker/features/sync/data/datasources/sync_remote_data_source.dart';
+import 'package:daily_expenses_tracker/features/sync/data/sync_coordinator.dart';
+import 'package:daily_expenses_tracker/features/sync/data/sync_engine.dart';
+import 'package:daily_expenses_tracker/features/sync/domain/repositories/sync_controller.dart';
 import 'package:daily_expenses_tracker/features/transactions/data/repositories/local_transaction_repository.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:daily_expenses_tracker/features/wallets/data/repositories/local_wallet_repository.dart';
@@ -101,6 +106,25 @@ Future<void> configureDependencies(
       ),
       dispose: (b) => b.close(),
     )
+    // Sync (T52-T58): local-first, uploads and pulls in the background.
+    ..registerLazySingleton<ConnectivitySource>(PlatformConnectivitySource.new)
+    ..registerLazySingleton<SyncRemoteDataSource>(
+      () => SupabaseSyncRemoteDataSource(getIt()),
+    )
+    ..registerLazySingleton<SyncEngine>(
+      () => SyncEngine(getIt(), getIt(), getIt<SessionUser>()),
+    )
+    ..registerLazySingleton<SyncCoordinator>(
+      () => SyncCoordinator(
+        engine: getIt(),
+        db: getIt(),
+        user: getIt<SessionUser>(),
+        authStatus: getIt(),
+        connectivity: getIt<ConnectivitySource>().watch(),
+      ),
+      dispose: (c) => c.dispose(),
+    )
+    ..registerLazySingleton<SyncController>(getIt.call<SyncCoordinator>)
     ..registerLazySingleton<GoRouter>(
       () => createAppRouter(authStatus: getIt<AuthStatusNotifier>()),
       dispose: (r) => r.dispose(),

@@ -5,6 +5,7 @@ import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/widgets/app_card.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/widgets/auth_error_text.dart';
+import 'package:daily_expenses_tracker/features/sync/presentation/widgets/sync_status.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -65,6 +66,8 @@ class SettingsPage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            const AppCard(padding: EdgeInsets.zero, child: SyncSettingsTile()),
+            const SizedBox(height: AppSpacing.md),
             AppCard(
               padding: EdgeInsets.zero,
               child: ListTile(

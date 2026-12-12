@@ -564,4 +564,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String trendSummary(String income, String expenses) {
     return 'إجمالي الدخل $income، إجمالي المصاريف $expenses.';
   }
+
+  @override
+  String get syncTitle => 'المزامنة';
+
+  @override
+  String get syncSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String get syncAllSynced => 'تم حفظ جميع التغييرات في حسابك.';
+
+  @override
+  String get syncOffline =>
+      'أنت غير متصل. التغييرات محفوظة على هذا الهاتف وستتم مزامنتها عند عودة الاتصال.';
+
+  @override
+  String get syncNotYet => 'لم تتم المزامنة بعد.';
+
+  @override
+  String get syncNow => 'زامن الآن';
+
+  @override
+  String get syncRetry => 'أعد المحاولة';
+
+  @override
+  String get syncFailedHint =>
+      'تبقى تغييراتك على هذا الهاتف. أعد المحاولة لاحقًا.';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغييرات في انتظار المزامنة.',
+      one: 'تغيير واحد في انتظار المزامنة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّرت مزامنة $count تغييرات.',
+      one: 'تعذّرت مزامنة تغيير واحد.',
+    );
+    return '$_temp0';
+  }
 }

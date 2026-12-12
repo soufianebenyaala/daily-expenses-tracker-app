@@ -4,6 +4,8 @@ import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_user.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
+import 'package:daily_expenses_tracker/features/sync/domain/entities/sync_snapshot.dart';
+import 'package:daily_expenses_tracker/features/sync/domain/repositories/sync_controller.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthClientOptions, SupabaseClient;
@@ -67,4 +69,44 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> updatePassword(String newPassword) async {}
+}
+
+/// Sync controller that never touches the network.
+class FakeSyncController implements SyncController {
+  FakeSyncController([this.current = const SyncSnapshot()]);
+
+  @override
+  SyncSnapshot current;
+  // ignore: close_sinks
+  final _controller = StreamController<SyncSnapshot>.broadcast(sync: true);
+  int syncCalls = 0;
+  bool? lastRetryFailed;
+
+  void push(SyncSnapshot s) {
+    current = s;
+    _controller.add(s);
+  }
+
+  @override
+  Stream<SyncSnapshot> watch() {
+    late StreamSubscription<SyncSnapshot> sub;
+    // Synchronous so pushes reach listeners within the same pump.
+    // ignore: close_sinks
+    late final StreamController<SyncSnapshot> out;
+    out = StreamController<SyncSnapshot>(
+      sync: true,
+      onListen: () {
+        out.add(current);
+        sub = _controller.stream.listen(out.add);
+      },
+      onCancel: () => sub.cancel(),
+    );
+    return out.stream;
+  }
+
+  @override
+  Future<void> syncNow({bool retryFailed = false}) async {
+    syncCalls++;
+    lastRetryFailed = retryFailed;
+  }
 }

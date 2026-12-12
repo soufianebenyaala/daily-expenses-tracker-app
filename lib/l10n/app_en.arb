@@ -760,5 +760,64 @@
         "type": "String"
       }
     }
+  },
+  "syncTitle": "Sync",
+  "@syncTitle": {
+    "description": "syncTitle"
+  },
+  "syncSyncing": "Syncing…",
+  "@syncSyncing": {
+    "description": "syncSyncing"
+  },
+  "syncAllSynced": "All changes are saved to your account.",
+  "@syncAllSynced": {
+    "description": "syncAllSynced"
+  },
+  "syncOffline": "You're offline. Changes are kept on this phone and will sync when you're back online.",
+  "@syncOffline": {
+    "description": "syncOffline"
+  },
+  "syncNotYet": "Not synced yet.",
+  "@syncNotYet": {
+    "description": "syncNotYet"
+  },
+  "syncNow": "Sync now",
+  "@syncNow": {
+    "description": "syncNow"
+  },
+  "syncRetry": "Try again",
+  "@syncRetry": {
+    "description": "syncRetry"
+  },
+  "syncFailedHint": "Your changes are kept on this phone. Try again later.",
+  "@syncFailedHint": {
+    "description": "syncFailedHint"
+  },
+  "syncLastSynced": "Last synced {time}",
+  "@syncLastSynced": {
+    "description": "syncLastSynced",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPending": "{count, plural, =1{1 change is waiting to sync.} other{{count} changes are waiting to sync.}}",
+  "@syncPending": {
+    "description": "syncPending",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailed": "{count, plural, =1{1 change couldn't be synced.} other{{count} changes couldn't be synced.}}",
+  "@syncFailed": {
+    "description": "syncFailed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

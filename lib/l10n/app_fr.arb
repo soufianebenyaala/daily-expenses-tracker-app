@@ -169,5 +169,16 @@
   "comparisonIncreased": "Les dépenses ont augmenté de {percent} % ({amount}).",
   "comparisonDecreased": "Les dépenses ont baissé de {percent} % ({amount}).",
   "categoryShare": "{category} : {amount}, {percent} %",
-  "trendSummary": "Total des recettes {income}, total des dépenses {expenses}."
+  "trendSummary": "Total des recettes {income}, total des dépenses {expenses}.",
+  "syncTitle": "Synchronisation",
+  "syncSyncing": "Synchronisation…",
+  "syncAllSynced": "Toutes les modifications sont enregistrées dans votre compte.",
+  "syncOffline": "Vous êtes hors ligne. Les modifications restent sur ce téléphone et seront synchronisées au retour de la connexion.",
+  "syncNotYet": "Pas encore synchronisé.",
+  "syncNow": "Synchroniser",
+  "syncRetry": "Réessayer",
+  "syncFailedHint": "Vos modifications restent sur ce téléphone. Réessayez plus tard.",
+  "syncLastSynced": "Dernière synchronisation {time}",
+  "syncPending": "{count, plural, =1{1 modification en attente de synchronisation.} other{{count} modifications en attente de synchronisation.}}",
+  "syncFailed": "{count, plural, =1{1 modification n'a pas pu être synchronisée.} other{{count} modifications n'ont pas pu être synchronisées.}}"
 }

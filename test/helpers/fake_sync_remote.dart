@@ -1,0 +1,156 @@
+import 'package:daily_expenses_tracker/core/database/seed_data.dart';
+import 'package:daily_expenses_tracker/features/sync/data/datasources/sync_remote_data_source.dart';
+
+/// In-memory stand-in for the Supabase tables used by sync. It mimics the
+/// parts that matter: server-assigned `updated_at`, RLS by user, foreign
+/// keys, unique indexes, soft deletes and keyset ordering.
+class FakeServer {
+  FakeServer() {
+    for (final c in systemCategories) {
+      tables['categories']![c.id] = {
+        'id': c.id,
+        'user_id': null,
+        'name': c.name,
+        'type': c.type,
+        'is_active': true,
+        'updated_at': _stamp(),
+      };
+    }
+  }
+
+  final Map<String, Map<String, Map<String, dynamic>>> tables = {
+    'wallets': {},
+    'categories': {},
+    'transactions': {},
+    'budgets': {},
+  };
+
+  DateTime clock = DateTime.utc(2026, 12, 12, 10);
+
+  /// Server clock: one second per write, so ordering is unambiguous.
+  String _stamp() {
+    clock = clock.add(const Duration(seconds: 1));
+    return clock.toIso8601String();
+  }
+
+  void addWallet(String id, String userId, {String currency = 'TND'}) {
+    tables['wallets']![id] = {
+      'id': id,
+      'user_id': userId,
+      'name': 'Cash',
+      'currency': currency,
+      'opening_balance_minor': 0,
+      'is_default': true,
+      'created_at': clock.toIso8601String(),
+      'archived_at': null,
+      'updated_at': _stamp(),
+    };
+  }
+
+  Map<String, dynamic>? row(String table, String id) => tables[table]![id];
+
+  /// A client acting as [userId] (the JWT subject).
+  FakeSyncRemote clientFor(String userId) => FakeSyncRemote(this, userId);
+}
+
+class FakeSyncRemote implements SyncRemoteDataSource {
+  FakeSyncRemote(this.server, this.userId);
+
+  final FakeServer server;
+  final String userId;
+  bool offline = false;
+  int upserts = 0;
+  int fetches = 0;
+
+  void _checkOnline() {
+    if (offline) throw const SyncRemoteException(SyncErrorKind.network);
+  }
+
+  @override
+  Future<String> upsert(String table, Map<String, Object?> row) async {
+    _checkOnline();
+    upserts++;
+    final rows = server.tables[table]!;
+    final id = row['id']! as String;
+    final existing = rows[id];
+    // RLS: only own rows, and system rows are read-only.
+    if (row['user_id'] != userId ||
+        (existing != null && existing['user_id'] != userId)) {
+      throw const SyncRemoteException(SyncErrorKind.forbidden);
+    }
+    if (table == 'transactions') {
+      final category = server.row('categories', row['category_id']! as String);
+      final wallet = server.row('wallets', row['wallet_id']! as String);
+      if (category == null || wallet == null) {
+        throw const SyncRemoteException(SyncErrorKind.invalid);
+      }
+      if (category['type'] != row['type']) {
+        throw const SyncRemoteException(SyncErrorKind.invalid);
+      }
+    }
+    if (table == 'budgets' && row['deleted_at'] == null) {
+      final clash = rows.values.any(
+        (b) =>
+            b['id'] != id &&
+            b['user_id'] == userId &&
+            b['year'] == row['year'] &&
+            b['month'] == row['month'] &&
+            b['category_id'] == row['category_id'] &&
+            b['deleted_at'] == null,
+      );
+      if (clash) throw const SyncRemoteException(SyncErrorKind.duplicate);
+    }
+    if (table == 'categories' && row['is_active'] == true) {
+      final key = (row['name']! as String).toLowerCase();
+      final clash = rows.values.any(
+        (c) =>
+            c['id'] != id &&
+            c['user_id'] == userId &&
+            c['type'] == row['type'] &&
+            c['is_active'] == true &&
+            (c['name'] as String).toLowerCase() == key,
+      );
+      if (clash) throw const SyncRemoteException(SyncErrorKind.duplicate);
+    }
+    final stamp = server._stamp();
+    rows[id] = {...?existing, ...row, 'updated_at': stamp};
+    return stamp;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchChanges(
+    String table, {
+    required String userId,
+    required int limit,
+    String? afterUpdatedAt,
+    String? afterId,
+  }) async {
+    _checkOnline();
+    fetches++;
+    final after = afterUpdatedAt == null
+        ? null
+        : DateTime.parse(afterUpdatedAt);
+    final rows =
+        server.tables[table]!.values
+            .where((r) => r['user_id'] == this.userId && r['user_id'] == userId)
+            .where((r) {
+              if (after == null) return true;
+              final t = DateTime.parse(r['updated_at'] as String);
+              if (t.isAfter(after)) return true;
+              return afterId != null &&
+                  t.isAtSameMomentAs(after) &&
+                  (r['id'] as String).compareTo(afterId) > 0;
+            })
+            .map(Map<String, dynamic>.of)
+            .toList()
+          ..sort((a, b) {
+            final c = DateTime.parse(
+              a['updated_at'] as String,
+            ).compareTo(DateTime.parse(b['updated_at'] as String));
+            return c != 0
+                ? c
+                : (a['id'] as String).compareTo(b['id'] as String);
+          });
+    return rows.take(limit).toList();
+  }
+}

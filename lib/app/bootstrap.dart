@@ -4,6 +4,7 @@ import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/core/di/injection.dart';
 import 'package:daily_expenses_tracker/core/errors/app_logger.dart';
 import 'package:daily_expenses_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:daily_expenses_tracker/features/sync/data/sync_coordinator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,8 @@ Future<void> bootstrap() async {
 
   // Restore the saved session and start listening for auth changes.
   getIt<AuthBloc>().add(const AuthStarted());
+  // Background sync follows the auth state and connectivity (T57).
+  getIt<SyncCoordinator>().start();
   runApp(const ExpensesApp());
 }
 

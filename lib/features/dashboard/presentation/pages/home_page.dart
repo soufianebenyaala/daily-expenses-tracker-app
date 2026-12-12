@@ -13,6 +13,7 @@ import 'package:daily_expenses_tracker/features/categories/presentation/widgets/
 import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period_totals.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calculator.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:daily_expenses_tracker/features/sync/presentation/widgets/sync_status.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
@@ -41,6 +42,7 @@ class HomePage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.appTitle),
+            actions: const [SyncStatusButton()],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
               child: MonthSelector(

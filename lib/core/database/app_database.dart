@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'daily_expenses'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,8 +38,9 @@ class AppDatabase extends _$AppDatabase {
       await seedSystemCategories();
     },
     onUpgrade: (m, from, to) async {
-      // One step per version; see class docs.
-      if (from < 2) {
+      // One step per version; see class docs. Steps check [to] too so
+      // migration tests can stop at an intermediate version.
+      if (from < 2 && to >= 2) {
         // v2 (T25): default wallet flag. The oldest wallet becomes default.
         await m.addColumn(wallets, wallets.isDefault);
         await customStatement('''
@@ -52,6 +53,20 @@ class AppDatabase extends _$AppDatabase {
             )
           )
         ''');
+      }
+      if (from < 3 && to >= 3) {
+        // v3 (T52, T55): upload attempts and exact pull cursors.
+        for (final table in <TableInfo<Table, dynamic>>[
+          profiles,
+          wallets,
+          categories,
+          transactions,
+          budgets,
+        ]) {
+          await m.addColumn(table, table.columnsByName['sync_attempts']!);
+        }
+        await m.addColumn(syncCursors, syncCursors.cursorUpdatedAt);
+        await m.addColumn(syncCursors, syncCursors.cursorId);
       }
     },
     beforeOpen: (details) async {

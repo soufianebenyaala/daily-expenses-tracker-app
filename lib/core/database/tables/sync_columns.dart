@@ -18,4 +18,8 @@ mixin SyncColumns on Table {
 
   /// Short diagnostic from the last failed sync. No server internals.
   TextColumn get lastSyncError => text().nullable()();
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  IntColumn get syncAttempts => integer().withDefault(const Constant(0))();
 }

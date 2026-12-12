@@ -1116,6 +1116,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total income {income}, total expenses {expenses}.'**
   String trendSummary(String income, String expenses);
+
+  /// syncTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// syncSyncing
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// syncAllSynced
+  ///
+  /// In en, this message translates to:
+  /// **'All changes are saved to your account.'**
+  String get syncAllSynced;
+
+  /// syncOffline
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Changes are kept on this phone and will sync when you\'re back online.'**
+  String get syncOffline;
+
+  /// syncNotYet
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet.'**
+  String get syncNotYet;
+
+  /// syncNow
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// syncRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncRetry;
+
+  /// syncFailedHint
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are kept on this phone. Try again later.'**
+  String get syncFailedHint;
+
+  /// syncLastSynced
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncLastSynced(String time);
+
+  /// syncPending
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change is waiting to sync.} other{{count} changes are waiting to sync.}}'**
+  String syncPending(int count);
+
+  /// syncFailed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change couldn\'t be synced.} other{{count} changes couldn\'t be synced.}}'**
+  String syncFailed(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,422 @@
+import 'package:daily_expenses_tracker/core/database/app_database.dart';
+import 'package:drift/drift.dart';
+
+/// One local table taking part in sync (T52-T56). Holds the mapping to the
+/// Supabase columns and the conflict policy for incoming rows.
+///
+/// Conflict policy (MVP, documented in docs/SYNC.md): last write wins.
+/// - A local row without pending changes always takes the server version.
+/// - A row with pending local changes keeps them when the server row has
+///   not changed since this device last synced it (no conflict), or when
+///   its `local_updated_at` is later than the server `updated_at`. On a
+///   tie or an older local edit the server version wins. The pending
+///   upload then overwrites the server, so both devices converge.
+abstract class SyncTable<T extends Table, R extends DataClass> {
+  SyncTable(this.db, this.table);
+
+  final AppDatabase db;
+  final TableInfo<T, R> table;
+
+  String get remoteTable => table.actualTableName;
+
+  GeneratedColumn<String> get _id =>
+      table.columnsByName['id']! as GeneratedColumn<String>;
+  GeneratedColumn<String> get _userId =>
+      table.columnsByName['user_id']! as GeneratedColumn<String>;
+  GeneratedColumn<int> get _status =>
+      table.columnsByName['sync_status']! as GeneratedColumn<int>;
+  GeneratedColumn<int> get _attempts =>
+      table.columnsByName['sync_attempts']! as GeneratedColumn<int>;
+  GeneratedColumn<DateTime> get _localUpdatedAt =>
+      table.columnsByName['local_updated_at']! as GeneratedColumn<DateTime>;
+
+  // Row accessors, implemented per table.
+  String idOf(R row);
+  SyncStatus statusOf(R row);
+  DateTime localUpdatedAtOf(R row);
+  DateTime? serverUpdatedAtOf(R row);
+
+  /// Columns sent to Supabase. Never includes local sync metadata or
+  /// `updated_at` (the server sets it).
+  Map<String, Object?> toRemote(R row);
+
+  /// Local row for a server row, marked synced.
+  Insertable<R> fromRemote(Map<String, dynamic> json);
+
+  /// Hook for table-specific clean-up before a server row is applied.
+  Future<void> beforeApply(Map<String, dynamic> json) async {}
+
+  /// Rows with local changes, oldest change first. Rows that failed
+  /// [maxAttempts] times wait for a manual retry unless [includeFailed].
+  Future<List<R>> pending(
+    String userId, {
+    required int maxAttempts,
+    bool includeFailed = false,
+  }) {
+    final query = db.select(table)
+      ..where((_) {
+        var e =
+            _userId.equals(userId) &
+            _status.equals(SyncStatus.synced.index).not();
+        if (!includeFailed) e = e & _attempts.isSmallerThanValue(maxAttempts);
+        return e;
+      })
+      ..orderBy([(_) => OrderingTerm.asc(_localUpdatedAt)]);
+    return query.get();
+  }
+
+  /// Marks an uploaded row synced, unless it changed again during the
+  /// upload: then it stays pending (as an update) for the next run.
+  Future<void> markSynced(R row, DateTime serverUpdatedAt) async {
+    final id = idOf(row);
+    final changed =
+        await (db.update(table)..where(
+              (_) =>
+                  _id.equals(id) &
+                  _localUpdatedAt.equals(localUpdatedAtOf(row)),
+            ))
+            .write(
+              RawValuesInsertable({
+                'sync_status': Variable.withInt(SyncStatus.synced.index),
+                'server_updated_at': Variable.withDateTime(serverUpdatedAt),
+                'last_sync_error': const Variable<String>(null),
+                'sync_attempts': Variable.withInt(0),
+              }),
+            );
+    if (changed == 0) {
+      await (db.update(table)..where((_) => _id.equals(id))).write(
+        RawValuesInsertable({
+          'sync_status': Variable.withInt(SyncStatus.pendingUpdate.index),
+          'server_updated_at': Variable.withDateTime(serverUpdatedAt),
+        }),
+      );
+    }
+  }
+
+  Future<void> markFailed(R row, String errorCode) =>
+      (db.update(table)..where((_) => _id.equals(idOf(row)))).write(
+        RawValuesInsertable({
+          'last_sync_error': Variable.withString(errorCode),
+          'sync_attempts': _attempts + const Constant(1),
+        }),
+      );
+
+  /// Resets attempt counters so failed rows are tried again.
+  Future<void> resetAttempts(String userId) =>
+      (db.update(table)..where((_) => _userId.equals(userId))).write(
+        RawValuesInsertable({'sync_attempts': Variable.withInt(0)}),
+      );
+
+  /// Applies one server row using the conflict policy. Returns true when
+  /// the local row now matches the server.
+  Future<bool> applyRemote(Map<String, dynamic> json) async {
+    await beforeApply(json);
+    final id = json['id'] as String;
+    final local = await (db.select(
+      table,
+    )..where((_) => _id.equals(id))).getSingleOrNull();
+    if (local != null && statusOf(local) != SyncStatus.synced) {
+      final remoteUpdatedAt = parseServerTime(json['updated_at']);
+      // The server row has not changed since our last sync (often the echo
+      // of our own upload): no conflict, the local edit simply goes up.
+      // Local timestamps have second precision, so compare whole seconds.
+      final known = serverUpdatedAtOf(local);
+      if (known != null && _sameSecond(known, remoteUpdatedAt)) return false;
+      if (localUpdatedAtOf(local).isAfter(remoteUpdatedAt)) {
+        return false; // Local edit is newer: it will be uploaded.
+      }
+    }
+    await db.into(table).insertOnConflictUpdate(fromRemote(json));
+    return true;
+  }
+}
+
+bool _sameSecond(DateTime a, DateTime b) =>
+    a.millisecondsSinceEpoch ~/ 1000 == b.millisecondsSinceEpoch ~/ 1000;
+
+DateTime parseServerTime(Object? v) => DateTime.parse(v! as String).toUtc();
+DateTime? parseServerTimeOrNull(Object? v) =>
+    v == null ? null : parseServerTime(v);
+String toServerTime(DateTime t) => t.toUtc().toIso8601String();
+
+class WalletSyncTable extends SyncTable<$WalletsTable, WalletRow> {
+  WalletSyncTable(AppDatabase db) : super(db, db.wallets);
+
+  @override
+  String idOf(WalletRow row) => row.id;
+  @override
+  SyncStatus statusOf(WalletRow row) => row.syncStatus;
+  @override
+  DateTime localUpdatedAtOf(WalletRow row) => row.localUpdatedAt;
+  @override
+  DateTime? serverUpdatedAtOf(WalletRow row) => row.serverUpdatedAt;
+
+  @override
+  Map<String, Object?> toRemote(WalletRow r) => {
+    'id': r.id,
+    'user_id': r.userId,
+    'name': r.name,
+    'currency': r.currency,
+    'opening_balance_minor': r.openingBalanceMinor,
+    'is_default': r.isDefault,
+    'created_at': toServerTime(r.createdAt),
+    'archived_at': r.archivedAt == null ? null : toServerTime(r.archivedAt!),
+  };
+
+  @override
+  Insertable<WalletRow> fromRemote(Map<String, dynamic> j) {
+    final updatedAt = parseServerTime(j['updated_at']);
+    return WalletsCompanion.insert(
+      id: j['id'] as String,
+      userId: j['user_id'] as String,
+      name: j['name'] as String,
+      currency: Value(j['currency'] as String),
+      openingBalanceMinor: Value((j['opening_balance_minor'] as num).toInt()),
+      isDefault: Value(j['is_default'] as bool? ?? false),
+      createdAt: parseServerTime(j['created_at']),
+      updatedAt: updatedAt,
+      archivedAt: Value(parseServerTimeOrNull(j['archived_at'])),
+      serverUpdatedAt: Value(updatedAt),
+      localUpdatedAt: Value(updatedAt),
+      syncStatus: const Value(SyncStatus.synced),
+      syncAttempts: const Value(0),
+      lastSyncError: const Value(null),
+    );
+  }
+}
+
+class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
+  CategorySyncTable(AppDatabase db) : super(db, db.categories);
+
+  @override
+  String idOf(CategoryRow row) => row.id;
+  @override
+  SyncStatus statusOf(CategoryRow row) => row.syncStatus;
+  @override
+  DateTime localUpdatedAtOf(CategoryRow row) => row.localUpdatedAt;
+  @override
+  DateTime? serverUpdatedAtOf(CategoryRow row) => row.serverUpdatedAt;
+
+  @override
+  Map<String, Object?> toRemote(CategoryRow r) => {
+    'id': r.id,
+    'user_id': r.userId,
+    'name': r.name,
+    'type': r.type,
+    'icon': r.icon,
+    'color': r.color,
+    'is_default': false,
+    'is_active': r.isActive,
+    'created_at': toServerTime(r.createdAt),
+  };
+
+  @override
+  Insertable<CategoryRow> fromRemote(Map<String, dynamic> j) {
+    final updatedAt = parseServerTime(j['updated_at']);
+    return CategoriesCompanion.insert(
+      id: j['id'] as String,
+      userId: Value(j['user_id'] as String?),
+      name: j['name'] as String,
+      type: j['type'] as String,
+      icon: Value(j['icon'] as String),
+      color: Value(j['color'] as String),
+      isDefault: Value(j['is_default'] as bool? ?? false),
+      isActive: Value(j['is_active'] as bool? ?? true),
+      createdAt: parseServerTime(j['created_at']),
+      updatedAt: updatedAt,
+      serverUpdatedAt: Value(updatedAt),
+      localUpdatedAt: Value(updatedAt),
+      syncStatus: const Value(SyncStatus.synced),
+      syncAttempts: const Value(0),
+      lastSyncError: const Value(null),
+    );
+  }
+
+  /// Two devices may create the same custom category offline. When the
+  /// server already has an active category with the same name and type
+  /// under another id, local transactions and budgets move to the server's
+  /// id and the local duplicate is dropped.
+  @override
+  Future<void> beforeApply(Map<String, dynamic> j) async {
+    final remoteId = j['id'] as String;
+    final userId = j['user_id'] as String?;
+    if (userId == null || j['is_active'] != true) return;
+    final key = (j['name'] as String).trim().toLowerCase();
+    final duplicates =
+        await (db.select(db.categories)..where(
+              (c) =>
+                  c.userId.equals(userId) &
+                  c.type.equals(j['type'] as String) &
+                  c.isActive.equals(true) &
+                  c.id.equals(remoteId).not(),
+            ))
+            .get();
+    for (final d in duplicates.where(
+      (d) => d.name.trim().toLowerCase() == key,
+    )) {
+      await db.into(db.categories).insertOnConflictUpdate(fromRemote(j));
+      await db.customStatement(
+        'UPDATE transactions SET category_id = ?, sync_status = CASE '
+        'WHEN sync_status = ? THEN ? ELSE sync_status END '
+        'WHERE category_id = ?',
+        [
+          remoteId,
+          SyncStatus.synced.index,
+          SyncStatus.pendingUpdate.index,
+          d.id,
+        ],
+      );
+      await db.customStatement(
+        'UPDATE budgets SET category_id = ? WHERE category_id = ?',
+        [remoteId, d.id],
+      );
+      await (db.delete(db.categories)..where((c) => c.id.equals(d.id))).go();
+    }
+  }
+}
+
+class TransactionSyncTable
+    extends SyncTable<$TransactionsTable, TransactionRow> {
+  TransactionSyncTable(AppDatabase db) : super(db, db.transactions);
+
+  @override
+  String idOf(TransactionRow row) => row.id;
+  @override
+  SyncStatus statusOf(TransactionRow row) => row.syncStatus;
+  @override
+  DateTime localUpdatedAtOf(TransactionRow row) => row.localUpdatedAt;
+  @override
+  DateTime? serverUpdatedAtOf(TransactionRow row) => row.serverUpdatedAt;
+
+  @override
+  Map<String, Object?> toRemote(TransactionRow r) => {
+    'id': r.id,
+    'user_id': r.userId,
+    'wallet_id': r.walletId,
+    'category_id': r.categoryId,
+    'amount_minor': r.amountMinor,
+    'currency': r.currency,
+    'type': r.type,
+    'title': r.title,
+    'notes': r.notes,
+    'occurred_at': toServerTime(r.occurredAt),
+    'created_at': toServerTime(r.createdAt),
+    'deleted_at': r.deletedAt == null ? null : toServerTime(r.deletedAt!),
+  };
+
+  @override
+  Insertable<TransactionRow> fromRemote(Map<String, dynamic> j) {
+    final updatedAt = parseServerTime(j['updated_at']);
+    return TransactionsCompanion.insert(
+      id: j['id'] as String,
+      userId: j['user_id'] as String,
+      walletId: j['wallet_id'] as String,
+      categoryId: j['category_id'] as String,
+      amountMinor: (j['amount_minor'] as num).toInt(),
+      currency: j['currency'] as String,
+      type: j['type'] as String,
+      title: Value(j['title'] as String? ?? ''),
+      notes: Value(j['notes'] as String?),
+      occurredAt: parseServerTime(j['occurred_at']),
+      createdAt: parseServerTime(j['created_at']),
+      updatedAt: updatedAt,
+      deletedAt: Value(parseServerTimeOrNull(j['deleted_at'])),
+      serverUpdatedAt: Value(updatedAt),
+      localUpdatedAt: Value(updatedAt),
+      syncStatus: const Value(SyncStatus.synced),
+      syncAttempts: const Value(0),
+      lastSyncError: const Value(null),
+    );
+  }
+}
+
+class BudgetSyncTable extends SyncTable<$BudgetsTable, BudgetRow> {
+  BudgetSyncTable(AppDatabase db) : super(db, db.budgets);
+
+  @override
+  String idOf(BudgetRow row) => row.id;
+  @override
+  SyncStatus statusOf(BudgetRow row) => row.syncStatus;
+  @override
+  DateTime localUpdatedAtOf(BudgetRow row) => row.localUpdatedAt;
+  @override
+  DateTime? serverUpdatedAtOf(BudgetRow row) => row.serverUpdatedAt;
+
+  @override
+  Map<String, Object?> toRemote(BudgetRow r) => {
+    'id': r.id,
+    'user_id': r.userId,
+    'category_id': r.categoryId,
+    'amount_minor': r.amountMinor,
+    'currency': r.currency,
+    'month': r.month,
+    'year': r.year,
+    'created_at': toServerTime(r.createdAt),
+    'deleted_at': r.deletedAt == null ? null : toServerTime(r.deletedAt!),
+  };
+
+  @override
+  Insertable<BudgetRow> fromRemote(Map<String, dynamic> j) {
+    final updatedAt = parseServerTime(j['updated_at']);
+    return BudgetsCompanion.insert(
+      id: j['id'] as String,
+      userId: j['user_id'] as String,
+      categoryId: Value(j['category_id'] as String?),
+      amountMinor: (j['amount_minor'] as num).toInt(),
+      currency: j['currency'] as String,
+      month: (j['month'] as num).toInt(),
+      year: (j['year'] as num).toInt(),
+      createdAt: parseServerTime(j['created_at']),
+      updatedAt: updatedAt,
+      deletedAt: Value(parseServerTimeOrNull(j['deleted_at'])),
+      serverUpdatedAt: Value(updatedAt),
+      localUpdatedAt: Value(updatedAt),
+      syncStatus: const Value(SyncStatus.synced),
+      syncAttempts: const Value(0),
+      lastSyncError: const Value(null),
+    );
+  }
+
+  /// One overall budget per month: when another device created the same
+  /// month's budget under a different id, keep a single row. A newer local
+  /// amount moves onto the server's id and stays pending; otherwise the
+  /// server's row replaces the local one.
+  @override
+  Future<void> beforeApply(Map<String, dynamic> j) async {
+    if (j['deleted_at'] != null) return;
+    final remoteId = j['id'] as String;
+    final categoryId = j['category_id'] as String?;
+    final others =
+        await (db.select(db.budgets)..where(
+              (b) =>
+                  b.userId.equals(j['user_id'] as String) &
+                  b.year.equals((j['year'] as num).toInt()) &
+                  b.month.equals((j['month'] as num).toInt()) &
+                  (categoryId == null
+                      ? b.categoryId.isNull()
+                      : b.categoryId.equals(categoryId)) &
+                  b.deletedAt.isNull() &
+                  b.id.equals(remoteId).not(),
+            ))
+            .get();
+    final remoteUpdatedAt = parseServerTime(j['updated_at']);
+    for (final local in others) {
+      await (db.delete(db.budgets)..where((b) => b.id.equals(local.id))).go();
+      final localWins =
+          local.syncStatus != SyncStatus.synced &&
+          local.localUpdatedAt.isAfter(remoteUpdatedAt);
+      if (localWins) {
+        await db
+            .into(db.budgets)
+            .insertOnConflictUpdate(
+              (fromRemote(j) as BudgetsCompanion).copyWith(
+                amountMinor: Value(local.amountMinor),
+                currency: Value(local.currency),
+                localUpdatedAt: Value(local.localUpdatedAt),
+                syncStatus: const Value(SyncStatus.pendingUpdate),
+              ),
+            );
+      }
+    }
+  }
+}
