@@ -1,0 +1,80 @@
+import 'package:daily_expenses_tracker/core/database/daos/budgets_dao.dart';
+import 'package:daily_expenses_tracker/core/database/daos/categories_dao.dart';
+import 'package:daily_expenses_tracker/core/database/daos/transactions_dao.dart';
+import 'package:daily_expenses_tracker/core/database/daos/wallets_dao.dart';
+import 'package:daily_expenses_tracker/core/database/seed_data.dart';
+import 'package:daily_expenses_tracker/core/database/tables/tables.dart';
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+export 'package:daily_expenses_tracker/core/database/tables/tables.dart';
+
+part 'app_database.g.dart';
+
+/// Local cache and offline write store (spec section 5, T17-T18).
+///
+/// Screens read from here so the app stays fast and works offline. The sync
+/// service (phase 10) pushes pending rows to Supabase and pulls changes back.
+///
+/// Migrations: bump [schemaVersion], run
+/// `dart run drift_dev make-migrations`, add a step in [migration], and
+/// commit the new schema snapshot in `drift_schemas/` plus the generated
+/// migration test. See docs/CONVENTIONS.md.
+@DriftDatabase(
+  tables: [Profiles, Wallets, Categories, Transactions, Budgets, SyncCursors],
+  daos: [TransactionsDao, CategoriesDao, WalletsDao, BudgetsDao],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'daily_expenses'));
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await seedSystemCategories();
+    },
+    onUpgrade: (m, from, to) async {
+      // Add steps here as the schema evolves (see class docs), for example:
+      // if (from < 2) await m.addColumn(transactions, transactions.foo);
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  /// Inserts the shared system categories so the app works before the first
+  /// sync. Idempotent: existing rows are left alone.
+  Future<void> seedSystemCategories() async {
+    final epoch = DateTime.utc(2026, 12, 12);
+    await batch((b) {
+      b.insertAll(categories, [
+        for (final c in systemCategories)
+          CategoriesCompanion.insert(
+            id: c.id,
+            name: c.name,
+            type: c.type,
+            icon: Value(c.icon),
+            color: Value(c.color),
+            isDefault: const Value(true),
+            createdAt: epoch,
+            updatedAt: epoch,
+          ),
+      ], mode: InsertMode.insertOrIgnore);
+    });
+  }
+
+  /// Removes every cached row that belongs to [userId] (used on sign-out,
+  /// T24). Shared system categories stay.
+  Future<void> clearUserData(String userId) => transaction(() async {
+    await (delete(transactions)..where((t) => t.userId.equals(userId))).go();
+    await (delete(budgets)..where((t) => t.userId.equals(userId))).go();
+    await (delete(categories)..where((t) => t.userId.equals(userId))).go();
+    await (delete(wallets)..where((t) => t.userId.equals(userId))).go();
+    await (delete(profiles)..where((t) => t.id.equals(userId))).go();
+    await (delete(syncCursors)..where((t) => t.userId.equals(userId))).go();
+  });
+}

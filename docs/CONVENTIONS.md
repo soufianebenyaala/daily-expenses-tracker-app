@@ -80,7 +80,20 @@ dart run build_runner build --delete-conflicting-outputs   # one-off
 dart run build_runner watch --delete-conflicting-outputs   # while developing
 ```
 
-(`build_runner` and `drift_dev` are added as dev dependencies in phase 3, T17.)
+### Local database migrations (Drift)
+
+1. Change the tables in `lib/core/database/tables/`.
+2. Bump `schemaVersion` in `lib/core/database/app_database.dart`.
+3. Run `dart run build_runner build --delete-conflicting-outputs`, then
+   `dart run drift_dev make-migrations`. This writes a new snapshot to
+   `drift_schemas/` and generated test helpers.
+4. Add the upgrade step in `migration.onUpgrade` (`if (from < N) ...`).
+5. Run `flutter test test/core/database`. `migration_test.dart` migrates every
+   older snapshot to the current version and validates the result. Add a data
+   preservation test for any change that transforms existing rows.
+6. Commit the snapshot, the generated files and the tests together.
+
+Never edit or delete a committed snapshot.
 
 ## Secrets and environment config
 
