@@ -1,0 +1,83 @@
+{
+  "@@locale": "en",
+  "appTitle": "Daily Expenses",
+  "@appTitle": {
+    "description": "appTitle"
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "tabHome"
+  },
+  "tabTransactions": "Transactions",
+  "@tabTransactions": {
+    "description": "tabTransactions"
+  },
+  "tabStatistics": "Statistics",
+  "@tabStatistics": {
+    "description": "tabStatistics"
+  },
+  "tabBudgets": "Budgets",
+  "@tabBudgets": {
+    "description": "tabBudgets"
+  },
+  "tabSettings": "Settings",
+  "@tabSettings": {
+    "description": "tabSettings"
+  },
+  "addTransaction": "Add transaction",
+  "@addTransaction": {
+    "description": "addTransaction"
+  },
+  "editTransaction": "Edit transaction",
+  "@editTransaction": {
+    "description": "editTransaction"
+  },
+  "signIn": "Sign in",
+  "@signIn": {
+    "description": "signIn"
+  },
+  "signUp": "Create account",
+  "@signUp": {
+    "description": "signUp"
+  },
+  "resetPassword": "Reset password",
+  "@resetPassword": {
+    "description": "resetPassword"
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "loading"
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "retry"
+  },
+  "comingSoonTitle": "Coming soon",
+  "@comingSoonTitle": {
+    "description": "comingSoonTitle"
+  },
+  "comingSoonMessage": "This screen is not built yet.",
+  "@comingSoonMessage": {
+    "description": "comingSoonMessage"
+  },
+  "startupErrorTitle": "The app could not start",
+  "@startupErrorTitle": {
+    "description": "startupErrorTitle"
+  },
+  "configErrorTitle": "App configuration error",
+  "@configErrorTitle": {
+    "description": "configErrorTitle"
+  },
+  "configErrorHint": "Run the app with --dart-define-from-file=env/dev.json. See env/README.md.",
+  "@configErrorHint": {
+    "description": "configErrorHint"
+  },
+  "unexpectedError": "Something went wrong. Please try again.",
+  "@unexpectedError": {
+    "description": "unexpectedError"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "back"
+  }
+}

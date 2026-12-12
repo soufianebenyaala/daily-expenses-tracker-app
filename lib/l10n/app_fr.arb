@@ -1,0 +1,23 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Dépenses quotidiennes",
+  "tabHome": "Accueil",
+  "tabTransactions": "Transactions",
+  "tabStatistics": "Statistiques",
+  "tabBudgets": "Budgets",
+  "tabSettings": "Paramètres",
+  "addTransaction": "Ajouter une transaction",
+  "editTransaction": "Modifier la transaction",
+  "signIn": "Se connecter",
+  "signUp": "Créer un compte",
+  "resetPassword": "Réinitialiser le mot de passe",
+  "loading": "Chargement…",
+  "retry": "Réessayer",
+  "comingSoonTitle": "Bientôt disponible",
+  "comingSoonMessage": "Cet écran n'est pas encore prêt.",
+  "startupErrorTitle": "L'application n'a pas pu démarrer",
+  "configErrorTitle": "Erreur de configuration de l'application",
+  "configErrorHint": "Lancez l'application avec --dart-define-from-file=env/dev.json. Voir env/README.md.",
+  "unexpectedError": "Une erreur s'est produite. Veuillez réessayer.",
+  "back": "Retour"
+}
