@@ -840,6 +840,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{start} – {end}'**
   String dateRangeValue(String start, String end);
+
+  /// balance
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// monthIncome
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get monthIncome;
+
+  /// monthExpenses
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get monthExpenses;
+
+  /// netCashFlow
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get netCashFlow;
+
+  /// monthlyBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get monthlyBudget;
+
+  /// noBudget
+  ///
+  /// In en, this message translates to:
+  /// **'No budget set for this month.'**
+  String get noBudget;
+
+  /// setBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget'**
+  String get setBudget;
+
+  /// spendingByCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get spendingByCategory;
+
+  /// noSpending
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses this month.'**
+  String get noSpending;
+
+  /// recentTransactions
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get recentTransactions;
+
+  /// seeAll
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// noTransactionsThisMonth
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions this month.'**
+  String get noTransactionsThisMonth;
+
+  /// previousMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// nextMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// noWalletTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet yet'**
+  String get noWalletTitle;
+
+  /// noWalletMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and sign in again to restore your Cash wallet.'**
+  String get noWalletMessage;
+
+  /// budgetRemaining
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left of {limit}'**
+  String budgetRemaining(String amount, String limit);
+
+  /// budgetOver
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String budgetOver(String amount);
+
+  /// budgetUsedPercent
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% used'**
+  String budgetUsedPercent(String percent);
 }
 
 class _AppLocalizationsDelegate

@@ -405,4 +405,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String dateRangeValue(String start, String end) {
     return '$start – $end';
   }
+
+  @override
+  String get balance => 'الرصيد';
+
+  @override
+  String get monthIncome => 'الدخل';
+
+  @override
+  String get monthExpenses => 'المصاريف';
+
+  @override
+  String get netCashFlow => 'الصافي';
+
+  @override
+  String get monthlyBudget => 'الميزانية الشهرية';
+
+  @override
+  String get noBudget => 'لا توجد ميزانية لهذا الشهر.';
+
+  @override
+  String get setBudget => 'حدد ميزانية';
+
+  @override
+  String get spendingByCategory => 'المصاريف حسب الفئة';
+
+  @override
+  String get noSpending => 'لا توجد مصاريف هذا الشهر.';
+
+  @override
+  String get recentTransactions => 'آخر العمليات';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get noTransactionsThisMonth => 'لا توجد عمليات هذا الشهر.';
+
+  @override
+  String get previousMonth => 'الشهر السابق';
+
+  @override
+  String get nextMonth => 'الشهر التالي';
+
+  @override
+  String get noWalletTitle => 'لا توجد محفظة بعد';
+
+  @override
+  String get noWalletMessage =>
+      'سجّل الخروج ثم الدخول مجددًا لاستعادة محفظة النقد.';
+
+  @override
+  String budgetRemaining(String amount, String limit) {
+    return 'متبقٍ $amount من $limit';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return 'تجاوز الميزانية بمقدار $amount';
+  }
+
+  @override
+  String budgetUsedPercent(String percent) {
+    return 'تم استخدام $percent٪';
+  }
 }

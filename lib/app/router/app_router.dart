@@ -23,6 +23,8 @@ import 'package:daily_expenses_tracker/features/categories/presentation/cubit/ca
 import 'package:daily_expenses_tracker/features/categories/presentation/cubit/category_form_cubit.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/pages/categories_page.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/pages/category_form_page.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/usecases/dashboard_usecases.dart';
+import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/pages/statistics_page.dart';
@@ -106,7 +108,31 @@ GoRouter createAppRouter({
               GoRoute(
                 path: AppRoutes.home,
                 name: AppRouteNames.home,
-                builder: (_, _) => const HomePage(),
+                builder: (context, _) => BlocProvider(
+                  create: (_) => DashboardBloc(
+                    watchWallets: WatchWallets(getIt()),
+                    watchCategories: WatchCategories(getIt()),
+                    watchBalance: WatchWalletBalance(getIt()),
+                    watchTotals: WatchMonthTotals(getIt()),
+                    watchSpending: WatchSpendingByCategory(getIt()),
+                    watchRecent: WatchRecentTransactions(getIt()),
+                    watchBudget: WatchMonthBudget(getIt()),
+                  )..add(const DashboardStarted()),
+                  child: HomePage(
+                    onSeeAll: () => context.goNamed(AppRouteNames.transactions),
+                    onOpenBudgets: () => context.goNamed(AppRouteNames.budgets),
+                    onOpenTransaction: (t) async {
+                      final result = await context
+                          .pushNamed<TransactionFormResult>(
+                            AppRouteNames.editTransaction,
+                            pathParameters: {'id': t.id},
+                          );
+                      if (result != null && context.mounted) {
+                        showTransactionResult(context, result);
+                      }
+                    },
+                  ),
+                ),
               ),
             ],
           ),

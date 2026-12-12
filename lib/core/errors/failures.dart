@@ -43,9 +43,18 @@ Future<T> guardFailures<T>(Future<T> Function() action) async {
   }
 }
 
-/// Stream version of [guardFailures].
-Stream<T> guardStream<T>(Stream<T> stream) => stream.handleError(
-  (Object e) => throw e is Failure
+/// Stream version of [guardFailures]. Takes a function so that errors
+/// thrown while creating the stream (for example no signed-in user) become
+/// stream errors too.
+Stream<T> guardStream<T>(Stream<T> Function() create) {
+  Failure toFailure(Object e) => e is Failure
       ? e
-      : StorageFailure('Unexpected storage error: ${e.runtimeType}'),
-);
+      : StorageFailure('Unexpected storage error: ${e.runtimeType}');
+  final Stream<T> stream;
+  try {
+    stream = create();
+  } on Object catch (e) {
+    return Stream<T>.error(toFailure(e));
+  }
+  return stream.handleError((Object e) => throw toFailure(e));
+}

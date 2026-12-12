@@ -1,3 +1,4 @@
+import 'package:daily_expenses_tracker/core/errors/failures.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
@@ -11,8 +12,10 @@ class WatchCategories {
   Stream<List<Category>> call({
     TransactionType? type,
     bool includeInactive = false,
-  }) => _repository.watchCategories(
-    type: type,
-    includeInactive: includeInactive,
+  }) => guardStream(
+    () => _repository.watchCategories(
+      type: type,
+      includeInactive: includeInactive,
+    ),
   );
 }
