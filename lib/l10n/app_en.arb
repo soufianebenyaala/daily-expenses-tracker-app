@@ -513,5 +513,99 @@
         "type": "String"
       }
     }
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "balance"
+  },
+  "monthIncome": "Income",
+  "@monthIncome": {
+    "description": "monthIncome"
+  },
+  "monthExpenses": "Expenses",
+  "@monthExpenses": {
+    "description": "monthExpenses"
+  },
+  "netCashFlow": "Net",
+  "@netCashFlow": {
+    "description": "netCashFlow"
+  },
+  "monthlyBudget": "Monthly budget",
+  "@monthlyBudget": {
+    "description": "monthlyBudget"
+  },
+  "noBudget": "No budget set for this month.",
+  "@noBudget": {
+    "description": "noBudget"
+  },
+  "setBudget": "Set a budget",
+  "@setBudget": {
+    "description": "setBudget"
+  },
+  "spendingByCategory": "Spending by category",
+  "@spendingByCategory": {
+    "description": "spendingByCategory"
+  },
+  "noSpending": "No expenses this month.",
+  "@noSpending": {
+    "description": "noSpending"
+  },
+  "recentTransactions": "Recent transactions",
+  "@recentTransactions": {
+    "description": "recentTransactions"
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "seeAll"
+  },
+  "noTransactionsThisMonth": "No transactions this month.",
+  "@noTransactionsThisMonth": {
+    "description": "noTransactionsThisMonth"
+  },
+  "previousMonth": "Previous month",
+  "@previousMonth": {
+    "description": "previousMonth"
+  },
+  "nextMonth": "Next month",
+  "@nextMonth": {
+    "description": "nextMonth"
+  },
+  "noWalletTitle": "No wallet yet",
+  "@noWalletTitle": {
+    "description": "noWalletTitle"
+  },
+  "noWalletMessage": "Sign out and sign in again to restore your Cash wallet.",
+  "@noWalletMessage": {
+    "description": "noWalletMessage"
+  },
+  "budgetRemaining": "{amount} left of {limit}",
+  "@budgetRemaining": {
+    "description": "budgetRemaining",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "{amount} over budget",
+  "@budgetOver": {
+    "description": "budgetOver",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUsedPercent": "{percent}% used",
+  "@budgetUsedPercent": {
+    "description": "budgetUsedPercent",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
   }
 }

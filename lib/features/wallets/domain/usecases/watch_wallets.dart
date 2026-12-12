@@ -7,5 +7,5 @@ class WatchWallets {
 
   final WalletRepository _repository;
 
-  Stream<List<Wallet>> call() => guardStream(_repository.watchWallets());
+  Stream<List<Wallet>> call() => guardStream(_repository.watchWallets);
 }

@@ -10,7 +10,7 @@ class WatchTransactions {
 
   Stream<List<Transaction>> call([
     TransactionFilter filter = const TransactionFilter(),
-  ]) => guardStream(_repository.watchTransactions(filter));
+  ]) => guardStream(() => _repository.watchTransactions(filter));
 }
 
 /// One-off list for a filter.

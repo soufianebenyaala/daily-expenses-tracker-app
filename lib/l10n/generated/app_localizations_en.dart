@@ -410,4 +410,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateRangeValue(String start, String end) {
     return '$start – $end';
   }
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get monthIncome => 'Income';
+
+  @override
+  String get monthExpenses => 'Expenses';
+
+  @override
+  String get netCashFlow => 'Net';
+
+  @override
+  String get monthlyBudget => 'Monthly budget';
+
+  @override
+  String get noBudget => 'No budget set for this month.';
+
+  @override
+  String get setBudget => 'Set a budget';
+
+  @override
+  String get spendingByCategory => 'Spending by category';
+
+  @override
+  String get noSpending => 'No expenses this month.';
+
+  @override
+  String get recentTransactions => 'Recent transactions';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get noTransactionsThisMonth => 'No transactions this month.';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get noWalletTitle => 'No wallet yet';
+
+  @override
+  String get noWalletMessage =>
+      'Sign out and sign in again to restore your Cash wallet.';
+
+  @override
+  String budgetRemaining(String amount, String limit) {
+    return '$amount left of $limit';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return '$amount over budget';
+  }
+
+  @override
+  String budgetUsedPercent(String percent) {
+    return '$percent% used';
+  }
 }

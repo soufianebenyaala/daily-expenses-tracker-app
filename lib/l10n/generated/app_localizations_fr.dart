@@ -417,4 +417,68 @@ class AppLocalizationsFr extends AppLocalizations {
   String dateRangeValue(String start, String end) {
     return '$start – $end';
   }
+
+  @override
+  String get balance => 'Solde';
+
+  @override
+  String get monthIncome => 'Recettes';
+
+  @override
+  String get monthExpenses => 'Dépenses';
+
+  @override
+  String get netCashFlow => 'Solde du mois';
+
+  @override
+  String get monthlyBudget => 'Budget mensuel';
+
+  @override
+  String get noBudget => 'Aucun budget défini pour ce mois.';
+
+  @override
+  String get setBudget => 'Définir un budget';
+
+  @override
+  String get spendingByCategory => 'Dépenses par catégorie';
+
+  @override
+  String get noSpending => 'Aucune dépense ce mois-ci.';
+
+  @override
+  String get recentTransactions => 'Opérations récentes';
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get noTransactionsThisMonth => 'Aucune opération ce mois-ci.';
+
+  @override
+  String get previousMonth => 'Mois précédent';
+
+  @override
+  String get nextMonth => 'Mois suivant';
+
+  @override
+  String get noWalletTitle => 'Aucun portefeuille';
+
+  @override
+  String get noWalletMessage =>
+      'Déconnectez-vous puis reconnectez-vous pour restaurer votre portefeuille Espèces.';
+
+  @override
+  String budgetRemaining(String amount, String limit) {
+    return 'Reste $amount sur $limit';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return 'Dépassement de $amount';
+  }
+
+  @override
+  String budgetUsedPercent(String percent) {
+    return '$percent % utilisé';
+  }
 }
