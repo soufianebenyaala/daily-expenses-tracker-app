@@ -52,4 +52,9 @@ class BudgetsDao extends DatabaseAccessor<AppDatabase> with _$BudgetsDaoMixin {
   ) => (update(
     budgets,
   )..where((b) => b.id.equals(id) & b.userId.equals(userId))).write(changes);
+
+  /// Hard delete, only for rows that were never synced.
+  Future<int> deleteBudgetRow(String userId, String id) => (delete(
+    budgets,
+  )..where((b) => b.id.equals(id) & b.userId.equals(userId))).go();
 }

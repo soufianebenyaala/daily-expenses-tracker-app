@@ -607,5 +607,75 @@
         "type": "String"
       }
     }
+  },
+  "budgetSpent": "Spent",
+  "@budgetSpent": {
+    "description": "budgetSpent"
+  },
+  "budgetRemainingLabel": "Remaining",
+  "@budgetRemainingLabel": {
+    "description": "budgetRemainingLabel"
+  },
+  "budgetLimit": "Limit",
+  "@budgetLimit": {
+    "description": "budgetLimit"
+  },
+  "overBudgetBy": "Over budget by",
+  "@overBudgetBy": {
+    "description": "overBudgetBy"
+  },
+  "editBudget": "Edit budget",
+  "@editBudget": {
+    "description": "editBudget"
+  },
+  "removeBudget": "Remove budget",
+  "@removeBudget": {
+    "description": "removeBudget"
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "remove"
+  },
+  "budgetAmountLabel": "Monthly spending limit",
+  "@budgetAmountLabel": {
+    "description": "budgetAmountLabel"
+  },
+  "noBudgetTitle": "No budget for this month",
+  "@noBudgetTitle": {
+    "description": "noBudgetTitle"
+  },
+  "noBudgetMessage": "Set a spending limit to see how much is left. Only expenses count.",
+  "@noBudgetMessage": {
+    "description": "noBudgetMessage"
+  },
+  "budgetSaved": "Budget saved",
+  "@budgetSaved": {
+    "description": "budgetSaved"
+  },
+  "budgetRemoved": "Budget removed",
+  "@budgetRemoved": {
+    "description": "budgetRemoved"
+  },
+  "removeBudgetMessage": "Your expenses are kept. Only the limit is removed.",
+  "@removeBudgetMessage": {
+    "description": "removeBudgetMessage"
+  },
+  "budgetForMonth": "Budget for {month}",
+  "@budgetForMonth": {
+    "description": "budgetForMonth",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "spentThisMonth": "Spent this month: {amount}",
+  "@spentThisMonth": {
+    "description": "spentThisMonth",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

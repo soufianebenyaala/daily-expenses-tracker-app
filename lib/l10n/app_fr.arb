@@ -142,5 +142,20 @@
   "noWalletMessage": "Déconnectez-vous puis reconnectez-vous pour restaurer votre portefeuille Espèces.",
   "budgetRemaining": "Reste {amount} sur {limit}",
   "budgetOver": "Dépassement de {amount}",
-  "budgetUsedPercent": "{percent} % utilisé"
+  "budgetUsedPercent": "{percent} % utilisé",
+  "budgetSpent": "Dépensé",
+  "budgetRemainingLabel": "Restant",
+  "budgetLimit": "Plafond",
+  "overBudgetBy": "Dépassement",
+  "editBudget": "Modifier le budget",
+  "removeBudget": "Supprimer le budget",
+  "remove": "Supprimer",
+  "budgetAmountLabel": "Plafond de dépenses mensuel",
+  "noBudgetTitle": "Aucun budget pour ce mois",
+  "noBudgetMessage": "Définissez un plafond pour voir ce qui reste. Seules les dépenses comptent.",
+  "budgetSaved": "Budget enregistré",
+  "budgetRemoved": "Budget supprimé",
+  "removeBudgetMessage": "Vos dépenses sont conservées. Seul le plafond est supprimé.",
+  "budgetForMonth": "Budget de {month}",
+  "spentThisMonth": "Dépensé ce mois-ci : {amount}"
 }

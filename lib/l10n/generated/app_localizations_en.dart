@@ -474,4 +474,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String budgetUsedPercent(String percent) {
     return '$percent% used';
   }
+
+  @override
+  String get budgetSpent => 'Spent';
+
+  @override
+  String get budgetRemainingLabel => 'Remaining';
+
+  @override
+  String get budgetLimit => 'Limit';
+
+  @override
+  String get overBudgetBy => 'Over budget by';
+
+  @override
+  String get editBudget => 'Edit budget';
+
+  @override
+  String get removeBudget => 'Remove budget';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get budgetAmountLabel => 'Monthly spending limit';
+
+  @override
+  String get noBudgetTitle => 'No budget for this month';
+
+  @override
+  String get noBudgetMessage =>
+      'Set a spending limit to see how much is left. Only expenses count.';
+
+  @override
+  String get budgetSaved => 'Budget saved';
+
+  @override
+  String get budgetRemoved => 'Budget removed';
+
+  @override
+  String get removeBudgetMessage =>
+      'Your expenses are kept. Only the limit is removed.';
+
+  @override
+  String budgetForMonth(String month) {
+    return 'Budget for $month';
+  }
+
+  @override
+  String spentThisMonth(String amount) {
+    return 'Spent this month: $amount';
+  }
 }

@@ -469,4 +469,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String budgetUsedPercent(String percent) {
     return 'تم استخدام $percent٪';
   }
+
+  @override
+  String get budgetSpent => 'المصروف';
+
+  @override
+  String get budgetRemainingLabel => 'المتبقي';
+
+  @override
+  String get budgetLimit => 'الحد';
+
+  @override
+  String get overBudgetBy => 'تجاوز بمقدار';
+
+  @override
+  String get editBudget => 'تعديل الميزانية';
+
+  @override
+  String get removeBudget => 'حذف الميزانية';
+
+  @override
+  String get remove => 'حذف';
+
+  @override
+  String get budgetAmountLabel => 'حد الإنفاق الشهري';
+
+  @override
+  String get noBudgetTitle => 'لا توجد ميزانية لهذا الشهر';
+
+  @override
+  String get noBudgetMessage =>
+      'حدد سقفًا للإنفاق لترى ما تبقى. تُحتسب المصاريف فقط.';
+
+  @override
+  String get budgetSaved => 'تم حفظ الميزانية';
+
+  @override
+  String get budgetRemoved => 'تم حذف الميزانية';
+
+  @override
+  String get removeBudgetMessage => 'تبقى مصاريفك كما هي. يُحذف الحد فقط.';
+
+  @override
+  String budgetForMonth(String month) {
+    return 'ميزانية $month';
+  }
+
+  @override
+  String spentThisMonth(String amount) {
+    return 'المصروف هذا الشهر: $amount';
+  }
 }
