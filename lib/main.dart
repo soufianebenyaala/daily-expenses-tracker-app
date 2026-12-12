@@ -1,6 +1,5 @@
+import 'package:daily_expenses_tracker/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'screens/home_screen.dart';
 
 void main() {
   runApp(const ExpensesApp());

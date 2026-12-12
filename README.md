@@ -29,6 +29,12 @@ flutter run        # pick a device or emulator
 flutter test       # run the widget tests
 ```
 
+Before opening a pull request, also run `flutter analyze` (must be clean) and
+`dart format --output=none --set-exit-if-changed lib test`. All commands,
+naming rules and the generated-code policy are in
+[docs/CONVENTIONS.md](docs/CONVENTIONS.md). Architecture decisions are in
+[docs/adr/0001-architecture.md](docs/adr/0001-architecture.md).
+
 ## Project layout
 
 ```

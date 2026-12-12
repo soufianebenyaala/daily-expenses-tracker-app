@@ -46,3 +46,35 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ---------------------------------------------------------------------------
+# Project additions (see docs/CONVENTIONS.md)
+# ---------------------------------------------------------------------------
+
+# Environment config: real values stay local. Commit only env/example.json.
+/env/*.json
+!/env/example.json
+.env
+.env.*
+!.env.example
+
+# Signing material and store credentials
+*.jks
+*.keystore
+/android/key.properties
+*.p8
+*.p12
+*.mobileprovision
+/ios/**/GoogleService-Info.plist
+/android/app/google-services.json
+
+# Supabase CLI local state (migrations in supabase/migrations ARE committed)
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env
+
+# Test and coverage output
+/coverage/
+*.lcov
+
+# Note: generated Dart code (*.g.dart, l10n output) is committed on purpose.
