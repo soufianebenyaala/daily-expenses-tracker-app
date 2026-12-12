@@ -519,4 +519,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String spentThisMonth(String amount) {
     return 'المصروف هذا الشهر: $amount';
   }
+
+  @override
+  String get statsCategoryDistribution => 'المصاريف حسب الفئة';
+
+  @override
+  String get statsIncomeVsExpenses => 'الدخل مقابل المصاريف';
+
+  @override
+  String get statsDaily => 'يومي';
+
+  @override
+  String get statsMonthly => 'شهري';
+
+  @override
+  String get statsNoTrend => 'لا يوجد دخل أو مصاريف في هذه الفترة.';
+
+  @override
+  String get statsVsLastMonth => 'مقارنةً بالشهر الماضي';
+
+  @override
+  String get comparisonUnchanged => 'المصاريف مماثلة للشهر الماضي.';
+
+  @override
+  String get comparisonNoPrevious =>
+      'لم تكن هناك مصاريف في الشهر الماضي للمقارنة.';
+
+  @override
+  String comparisonIncreased(String percent, String amount) {
+    return 'ارتفعت المصاريف بنسبة $percent٪ ($amount).';
+  }
+
+  @override
+  String comparisonDecreased(String percent, String amount) {
+    return 'انخفضت المصاريف بنسبة $percent٪ ($amount).';
+  }
+
+  @override
+  String categoryShare(String category, String amount, String percent) {
+    return '$category: $amount، $percent٪';
+  }
+
+  @override
+  String trendSummary(String income, String expenses) {
+    return 'إجمالي الدخل $income، إجمالي المصاريف $expenses.';
+  }
 }

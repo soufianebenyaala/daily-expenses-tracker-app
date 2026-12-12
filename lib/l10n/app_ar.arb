@@ -157,5 +157,17 @@
   "budgetRemoved": "تم حذف الميزانية",
   "removeBudgetMessage": "تبقى مصاريفك كما هي. يُحذف الحد فقط.",
   "budgetForMonth": "ميزانية {month}",
-  "spentThisMonth": "المصروف هذا الشهر: {amount}"
+  "spentThisMonth": "المصروف هذا الشهر: {amount}",
+  "statsCategoryDistribution": "المصاريف حسب الفئة",
+  "statsIncomeVsExpenses": "الدخل مقابل المصاريف",
+  "statsDaily": "يومي",
+  "statsMonthly": "شهري",
+  "statsNoTrend": "لا يوجد دخل أو مصاريف في هذه الفترة.",
+  "statsVsLastMonth": "مقارنةً بالشهر الماضي",
+  "comparisonUnchanged": "المصاريف مماثلة للشهر الماضي.",
+  "comparisonNoPrevious": "لم تكن هناك مصاريف في الشهر الماضي للمقارنة.",
+  "comparisonIncreased": "ارتفعت المصاريف بنسبة {percent}٪ ({amount}).",
+  "comparisonDecreased": "انخفضت المصاريف بنسبة {percent}٪ ({amount}).",
+  "categoryShare": "{category}: {amount}، {percent}٪",
+  "trendSummary": "إجمالي الدخل {income}، إجمالي المصاريف {expenses}."
 }

@@ -677,5 +677,88 @@
         "type": "String"
       }
     }
+  },
+  "statsCategoryDistribution": "Spending by category",
+  "@statsCategoryDistribution": {
+    "description": "statsCategoryDistribution"
+  },
+  "statsIncomeVsExpenses": "Income vs expenses",
+  "@statsIncomeVsExpenses": {
+    "description": "statsIncomeVsExpenses"
+  },
+  "statsDaily": "Daily",
+  "@statsDaily": {
+    "description": "statsDaily"
+  },
+  "statsMonthly": "Monthly",
+  "@statsMonthly": {
+    "description": "statsMonthly"
+  },
+  "statsNoTrend": "No income or expenses in this period.",
+  "@statsNoTrend": {
+    "description": "statsNoTrend"
+  },
+  "statsVsLastMonth": "Compared with last month",
+  "@statsVsLastMonth": {
+    "description": "statsVsLastMonth"
+  },
+  "comparisonUnchanged": "Expenses are the same as last month.",
+  "@comparisonUnchanged": {
+    "description": "comparisonUnchanged"
+  },
+  "comparisonNoPrevious": "There were no expenses last month to compare with.",
+  "@comparisonNoPrevious": {
+    "description": "comparisonNoPrevious"
+  },
+  "comparisonIncreased": "Expenses went up by {percent}% ({amount}).",
+  "@comparisonIncreased": {
+    "description": "comparisonIncreased",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comparisonDecreased": "Expenses went down by {percent}% ({amount}).",
+  "@comparisonDecreased": {
+    "description": "comparisonDecreased",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryShare": "{category}: {amount}, {percent}%",
+  "@categoryShare": {
+    "description": "categoryShare",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "trendSummary": "Total income {income}, total expenses {expenses}.",
+  "@trendSummary": {
+    "description": "trendSummary",
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expenses": {
+        "type": "String"
+      }
+    }
   }
 }

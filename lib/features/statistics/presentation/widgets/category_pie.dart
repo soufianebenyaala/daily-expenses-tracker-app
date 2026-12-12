@@ -1,0 +1,120 @@
+import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
+import 'package:daily_expenses_tracker/core/money/money.dart';
+import 'package:daily_expenses_tracker/core/utils/formatters.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period_totals.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calculator.dart';
+import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Expense distribution by category (T50): a donut chart plus a legend
+/// that carries the exact amounts and percentages for screen readers.
+class CategoryPie extends StatelessWidget {
+  const CategoryPie({
+    required this.breakdown,
+    required this.categories,
+    super.key,
+  });
+
+  final List<CategoryAmount> breakdown;
+  final Map<String, Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final total = breakdown.fold<int>(0, (sum, c) => sum + c.amount.minor);
+    final currency = breakdown.first.amount.currency;
+    final totalMoney = Money(total, currency);
+    String label(CategoryAmount c) {
+      final category = categories[c.categoryId];
+      return category == null ? '' : categoryLabel(category, l10n);
+    }
+
+    String percent(CategoryAmount c) {
+      final bp = FinancialCalculator.basisPoints(c.amount, totalMoney);
+      return '${bp ~/ 100}';
+    }
+
+    return Column(
+      children: [
+        ExcludeSemantics(
+          child: SizedBox(
+            height: 200,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PieChart(
+                  PieChartData(
+                    sectionsSpace: 2,
+                    centerSpaceRadius: 56,
+                    sections: [
+                      for (final c in breakdown)
+                        PieChartSectionData(
+                          // Display only: proportions, never stored money.
+                          value: c.amount.minor.toDouble(),
+                          color: categoryColor(
+                            categories[c.categoryId]?.color ?? '#808080',
+                          ),
+                          radius: 36,
+                          showTitle: false,
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl * 2),
+                  child: FittedBox(
+                    child: Text(
+                      money.format(totalMoney),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final c in breakdown)
+          Semantics(
+            label: l10n.categoryShare(
+              label(c),
+              money.format(c.amount),
+              percent(c),
+            ),
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: categoryColor(
+                        categories[c.categoryId]?.color ?? '#808080',
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(label(c), overflow: TextOverflow.ellipsis),
+                  ),
+                  Text('${percent(c)}%'),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(
+                    money.format(c.amount),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

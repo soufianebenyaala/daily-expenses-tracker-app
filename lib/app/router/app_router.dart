@@ -31,6 +31,8 @@ import 'package:daily_expenses_tracker/features/dashboard/domain/usecases/dashbo
 import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
+import 'package:daily_expenses_tracker/features/statistics/domain/usecases/statistics_usecases.dart';
+import 'package:daily_expenses_tracker/features/statistics/presentation/bloc/statistics_bloc.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/pages/statistics_page.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/usecases/add_transaction.dart';
@@ -188,7 +190,16 @@ GoRouter createAppRouter({
               GoRoute(
                 path: AppRoutes.statistics,
                 name: AppRouteNames.statistics,
-                builder: (_, _) => const StatisticsPage(),
+                builder: (_, _) => BlocProvider(
+                  create: (_) => StatisticsBloc(
+                    watchWallets: WatchWallets(getIt()),
+                    watchCategories: WatchCategories(getIt()),
+                    watchBreakdown: WatchCategoryBreakdown(getIt()),
+                    watchTrend: WatchTrend(getIt()),
+                    watchComparison: WatchMonthComparison(getIt()),
+                  )..add(const StatisticsStarted()),
+                  child: const StatisticsPage(),
+                ),
               ),
             ],
           ),
