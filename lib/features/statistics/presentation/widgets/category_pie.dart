@@ -7,6 +7,7 @@ import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period
 import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calculator.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// Expense distribution by category (T50): a donut chart plus a legend
@@ -25,6 +26,7 @@ class CategoryPie extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final money = MoneyFormatter.of(context);
+    final locale = Localizations.localeOf(context).toString();
     final total = breakdown.fold<int>(0, (sum, c) => sum + c.amount.minor);
     final currency = breakdown.first.amount.currency;
     final totalMoney = Money(total, currency);
@@ -36,6 +38,13 @@ class CategoryPie extends StatelessWidget {
     String percent(CategoryAmount c) {
       final bp = FinancialCalculator.basisPoints(c.amount, totalMoney);
       return '${bp ~/ 100}';
+    }
+
+    // Locale-aware percent sign (display only; the semantics label uses
+    // the translated sentence).
+    String percentText(CategoryAmount c) {
+      final bp = FinancialCalculator.basisPoints(c.amount, totalMoney);
+      return NumberFormat.percentPattern(locale).format((bp ~/ 100) / 100);
     }
 
     return Column(
@@ -101,14 +110,20 @@ class CategoryPie extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
+                  // Wraps onto two lines with large text instead of
+                  // overflowing (T63).
                   Expanded(
-                    child: Text(label(c), overflow: TextOverflow.ellipsis),
-                  ),
-                  Text('${percent(c)}%'),
-                  const SizedBox(width: AppSpacing.md),
-                  Text(
-                    money.format(c.amount),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: AppSpacing.md,
+                      children: [
+                        Text(label(c)),
+                        Text(
+                          '${percentText(c)} · ${money.format(c.amount)}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -24,6 +24,9 @@ abstract final class AppRoutes {
   static const newCategory = 'new';
   static const editCategory = ':id/edit';
 
+  /// Relative to [settings].
+  static const privacy = 'privacy';
+
   /// Routes reachable while signed out.
   static const publicRoutes = {signIn, signUp, resetPassword};
 }
@@ -44,4 +47,5 @@ abstract final class AppRouteNames {
   static const categories = 'categories';
   static const newCategory = 'newCategory';
   static const editCategory = 'editCategory';
+  static const privacy = 'privacy';
 }

@@ -679,4 +679,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get thisWeek => 'Cette semaine';
+
+  @override
+  String get privacyTitle => 'Confidentialité et données';
+
+  @override
+  String get privacyLocalTitle => 'Sur ce téléphone';
+
+  @override
+  String get privacyLocalBody =>
+      'Vos transactions, catégories, budgets et réglages sont d\'abord enregistrés sur ce téléphone, l\'application fonctionne donc sans connexion.';
+
+  @override
+  String get privacyCloudTitle => 'Dans votre compte';
+
+  @override
+  String get privacyCloudBody =>
+      'Lorsque vous êtes en ligne, ces données sont copiées dans votre compte en ligne (Supabase, dans l\'UE) pour être sauvegardées et disponibles sur vos autres appareils. Vous seul pouvez les lire : chaque enregistrement est lié à votre compte.';
+
+  @override
+  String get privacySignOutTitle => 'Quand vous vous déconnectez';
+
+  @override
+  String get privacySignOutBody =>
+      'La copie sur ce téléphone est supprimée, la personne suivante qui se connecte ne peut donc pas voir vos données. Les modifications pas encore synchronisées seraient perdues, et l\'application vous prévient avant.';
+
+  @override
+  String get privacyDeleteTitle => 'Supprimer votre compte';
+
+  @override
+  String get privacyDeleteBody =>
+      'La suppression de votre compte l\'efface définitivement, avec toutes ses données, du cloud et de ce téléphone. C\'est irréversible.';
+
+  @override
+  String get deleteAccount => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountConfirmCheck =>
+      'Je comprends que toutes mes transactions, catégories et budgets seront supprimés définitivement.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Impossible de supprimer votre compte. Vérifiez votre connexion et réessayez. Rien n\'a été supprimé.';
 }

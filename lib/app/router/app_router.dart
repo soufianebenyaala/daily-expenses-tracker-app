@@ -30,6 +30,7 @@ import 'package:daily_expenses_tracker/features/categories/presentation/pages/ca
 import 'package:daily_expenses_tracker/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/pages/privacy_page.dart';
 import 'package:daily_expenses_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:daily_expenses_tracker/features/statistics/domain/usecases/statistics_usecases.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/bloc/statistics_bloc.dart';
@@ -231,6 +232,11 @@ GoRouter createAppRouter({
                 name: AppRouteNames.settings,
                 builder: (_, _) => const SettingsPage(),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.privacy,
+                    name: AppRouteNames.privacy,
+                    builder: (context, _) => const PrivacyPage(),
+                  ),
                   GoRoute(
                     path: AppRoutes.categories,
                     name: AppRouteNames.categories,

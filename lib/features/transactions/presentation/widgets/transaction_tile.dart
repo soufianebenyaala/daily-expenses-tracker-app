@@ -31,6 +31,22 @@ class TransactionTile extends StatelessWidget {
     final title = t.title.isNotEmpty ? t.title : categoryName;
     final time = DateFormatter(locale).time(t.occurredAt.toLocal());
     final amount = MoneyFormatter(locale).format(t.amount);
+    final amountText = Text(
+      // The sign and colour both carry the direction (not colour alone).
+      '${income ? '+' : '−'}$amount',
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: income ? colors.income : colors.expense,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final details = Text(
+      t.title.isNotEmpty ? '$categoryName · $time' : time,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    // With very large text the amount moves under the title instead of
+    // squeezing it out of the row (T63).
+    final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
     return ListTile(
       onTap: onTap,
       leading: CategoryAvatar(
@@ -38,19 +54,13 @@ class TransactionTile extends StatelessWidget {
         color: category?.color ?? '#808080',
       ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        t.title.isNotEmpty ? '$categoryName · $time' : time,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Text(
-        // The sign and colour both carry the direction (not colour alone).
-        '${income ? '+' : '−'}$amount',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: income ? colors.income : colors.expense,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      subtitle: largeText
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [details, amountText],
+            )
+          : details,
+      trailing: largeText ? null : amountText,
     );
   }
 }

@@ -30,13 +30,17 @@ class MonthSelector extends StatelessWidget {
           icon: const Icon(Icons.chevron_left),
           onPressed: () => onChanged(month.previous),
         ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 160),
-          child: Text(
-            label,
-            key: const Key('month.label'),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+        // Flexible so long month names or large text wrap instead of
+        // overflowing on small phones (T63).
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 120),
+            child: Text(
+              label,
+              key: const Key('month.label'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         IconButton(

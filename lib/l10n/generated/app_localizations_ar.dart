@@ -663,4 +663,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thisWeek => 'هذا الأسبوع';
+
+  @override
+  String get privacyTitle => 'الخصوصية والبيانات';
+
+  @override
+  String get privacyLocalTitle => 'على هذا الهاتف';
+
+  @override
+  String get privacyLocalBody =>
+      'تُحفظ معاملاتك وفئاتك وميزانياتك وإعداداتك على هذا الهاتف أولًا، لذلك يعمل التطبيق دون اتصال.';
+
+  @override
+  String get privacyCloudTitle => 'في حسابك';
+
+  @override
+  String get privacyCloudBody =>
+      'عند الاتصال بالإنترنت، تُنسخ البيانات نفسها إلى حسابك على السحابة (Supabase، في الاتحاد الأوروبي) لتكون محفوظة ومتاحة على أجهزتك الأخرى. أنت وحدك من يمكنه قراءتها: كل سجل مرتبط بحسابك.';
+
+  @override
+  String get privacySignOutTitle => 'عند تسجيل الخروج';
+
+  @override
+  String get privacySignOutBody =>
+      'تُحذف النسخة الموجودة على هذا الهاتف، فلا يمكن للشخص التالي الذي يسجّل الدخول رؤية بياناتك. ستُفقد التغييرات التي لم تتم مزامنتها بعد، وسينبّهك التطبيق قبل ذلك.';
+
+  @override
+  String get privacyDeleteTitle => 'حذف حسابك';
+
+  @override
+  String get privacyDeleteBody =>
+      'حذف حسابك يزيله نهائيًا مع جميع بياناته من السحابة ومن هذا الهاتف. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountConfirmTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountConfirmCheck =>
+      'أفهم أن جميع معاملاتي وفئاتي وميزانياتي ستُحذف نهائيًا.';
+
+  @override
+  String get deleteAccountFailed =>
+      'تعذّر حذف حسابك. تحقّق من اتصالك وحاول مرة أخرى. لم يُحذف أي شيء.';
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:daily_expenses_tracker/core/config/app_config.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_failure.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_user.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
@@ -74,6 +75,16 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> updatePassword(String newPassword) async {}
+
+  int deleteCalls = 0;
+  AuthFailure? deleteError;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    if (deleteError case final e?) throw e;
+    currentUser = null;
+  }
 }
 
 /// Sync controller that never touches the network.

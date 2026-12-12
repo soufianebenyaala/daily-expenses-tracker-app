@@ -7,6 +7,7 @@ import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_failur
 import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_user.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
+import 'package:daily_expenses_tracker/features/auth/domain/usecases/delete_account.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/usecases/restore_session.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/usecases/sign_out.dart';
 import 'package:equatable/equatable.dart';
@@ -31,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthStarted>(_onStarted);
     on<_AuthChanged>(_onChanged);
     on<AuthSignOutRequested>(_onSignOutRequested);
+    on<AuthDeleteAccountRequested>(_onDeleteAccount);
     on<AuthPasswordRecoveryCompleted>((_, emit) {
       if (state.status == AuthStatus.passwordRecovery) {
         _emit(emit, state.copyWith(status: AuthStatus.authenticated));
@@ -118,6 +120,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
     } on AuthFailure catch (f) {
       emit(state.copyWith(clearPending: true, signOutError: f.type));
+    }
+  }
+
+  Future<void> _onDeleteAccount(
+    AuthDeleteAccountRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state.user == null || state.deletingAccount) return;
+    emit(state.copyWith(deletingAccount: true));
+    try {
+      await DeleteAccount(_auth, _userData)();
+      _sessionUser.id = null;
+      _emit(
+        emit,
+        state.copyWith(
+          status: AuthStatus.unauthenticated,
+          clearUser: true,
+          clearPending: true,
+        ),
+      );
+    } on AuthFailure catch (f) {
+      emit(state.copyWith(deleteAccountError: f.type));
     }
   }
 

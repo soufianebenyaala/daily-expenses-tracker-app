@@ -21,6 +21,10 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Permanently deletes the signed-in account and all its cloud data,
+  /// then ends the session on this device (T65). Needs a connection.
+  Future<void> deleteAccount();
+
   /// Sends a reset link that opens the app via the auth deep link.
   Future<void> sendPasswordReset(String email);
 

@@ -74,7 +74,11 @@ Future<void> configureDependencies(
   // 5. Repositories (local-first, ADR 0001)
   getIt
     ..registerLazySingleton<AuthRepository>(
-      () => SupabaseAuthRepository(getIt<SupabaseClient>().auth),
+      () => SupabaseAuthRepository(
+        getIt<SupabaseClient>().auth,
+        deleteAccountRpc: () =>
+            getIt<SupabaseClient>().rpc<void>('delete_my_account'),
+      ),
     )
     ..registerLazySingleton<UserDataRepository>(
       () => UserDataRepositoryImpl(getIt(), getIt()),

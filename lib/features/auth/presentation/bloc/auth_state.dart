@@ -6,6 +6,8 @@ final class AuthState extends Equatable {
     this.user,
     this.pendingChangesBeforeSignOut,
     this.signOutError,
+    this.deletingAccount = false,
+    this.deleteAccountError,
   });
 
   final AuthStatus status;
@@ -18,6 +20,11 @@ final class AuthState extends Equatable {
   /// Set when sign-out failed.
   final AuthErrorType? signOutError;
 
+  final bool deletingAccount;
+
+  /// Set when account deletion failed; nothing was deleted locally.
+  final AuthErrorType? deleteAccountError;
+
   AuthState copyWith({
     AuthStatus? status,
     AuthUser? user,
@@ -25,6 +32,8 @@ final class AuthState extends Equatable {
     int? pendingChangesBeforeSignOut,
     bool clearPending = false,
     AuthErrorType? signOutError,
+    bool deletingAccount = false,
+    AuthErrorType? deleteAccountError,
   }) => AuthState(
     status: status ?? this.status,
     user: clearUser ? null : (user ?? this.user),
@@ -32,6 +41,8 @@ final class AuthState extends Equatable {
         ? null
         : (pendingChangesBeforeSignOut ?? this.pendingChangesBeforeSignOut),
     signOutError: signOutError,
+    deletingAccount: deletingAccount,
+    deleteAccountError: deleteAccountError,
   );
 
   @override
@@ -40,5 +51,7 @@ final class AuthState extends Equatable {
     user,
     pendingChangesBeforeSignOut,
     signOutError,
+    deletingAccount,
+    deleteAccountError,
   ];
 }
