@@ -1,0 +1,23 @@
+{
+  "@@locale": "ar",
+  "appTitle": "المصاريف اليومية",
+  "tabHome": "الرئيسية",
+  "tabTransactions": "المعاملات",
+  "tabStatistics": "الإحصائيات",
+  "tabBudgets": "الميزانيات",
+  "tabSettings": "الإعدادات",
+  "addTransaction": "إضافة معاملة",
+  "editTransaction": "تعديل المعاملة",
+  "signIn": "تسجيل الدخول",
+  "signUp": "إنشاء حساب",
+  "resetPassword": "إعادة تعيين كلمة المرور",
+  "loading": "جارٍ التحميل…",
+  "retry": "إعادة المحاولة",
+  "comingSoonTitle": "قريبًا",
+  "comingSoonMessage": "هذه الشاشة غير جاهزة بعد.",
+  "startupErrorTitle": "تعذّر تشغيل التطبيق",
+  "configErrorTitle": "خطأ في إعدادات التطبيق",
+  "configErrorHint": "شغّل التطبيق باستخدام ‎--dart-define-from-file=env/dev.json‎. راجع env/README.md.",
+  "unexpectedError": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  "back": "رجوع"
+}

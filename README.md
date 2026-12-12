@@ -6,9 +6,10 @@ A Flutter app for logging what you spend each day.
 
 ## Status
 
-Following the development backlog task by task. Done so far: T00 inspection,
-T01 architecture decisions, T02 conventions, T03 folder structure, T04
-environment configuration. No features yet; the app shows a placeholder screen.
+Following the development backlog task by task. Done: T00-T16 (conventions,
+folder structure, environment config, Supabase schema with RLS, app shell with
+routing, theme, DI and English/French/Arabic localization). Feature screens are
+placeholders until their tasks.
 
 ## Getting started
 

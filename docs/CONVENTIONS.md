@@ -47,6 +47,20 @@ Tests mirror the `lib/` path and end in `_test.dart`
 - Layer rules from ADR 0001 apply: `domain/` imports no Flutter, Supabase or
   Drift packages; only `data/` and `core/network` import `supabase_flutter`.
 
+## Localization and UI
+
+- Every user-facing string lives in `lib/l10n/app_en.arb`, `app_fr.arb` and
+  `app_ar.arb`; access it with `AppLocalizations.of(context)`. After editing
+  an ARB file run `flutter gen-l10n` (output in `lib/l10n/generated`, committed).
+- Arabic is right-to-left. Use `EdgeInsetsDirectional`, `AlignmentDirectional`
+  and `start`/`end` instead of `left`/`right`.
+- Format money with `MoneyFormatter` and dates with `DateFormatter`
+  (`lib/core/utils/formatters.dart`), never with string concatenation.
+- Spacing, radii and colours come from `lib/app/theme/` (`AppSpacing`,
+  `AppRadii`, the theme's `ColorScheme`, `AppSemanticColors`). Reuse shared
+  widgets in `lib/core/widgets/` (buttons, inputs, cards, loading, empty and
+  error states).
+
 ## Money
 
 - Amounts are `int` minor units (`amountMinor`). TND has 3 decimals (millimes).
