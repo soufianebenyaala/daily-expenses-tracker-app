@@ -4,6 +4,10 @@ import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/entities/auth_user.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:daily_expenses_tracker/features/auth/domain/repositories/user_data_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/entities/user_preferences.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/repositories/preferences_repository.dart';
+import 'package:daily_expenses_tracker/features/settings/domain/usecases/preferences_usecases.dart';
+import 'package:daily_expenses_tracker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:daily_expenses_tracker/features/sync/domain/entities/sync_snapshot.dart';
 import 'package:daily_expenses_tracker/features/sync/domain/repositories/sync_controller.dart';
 import 'package:mocktail/mocktail.dart';
@@ -46,6 +50,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<SignUpResult> signUp({
     required String email,
     required String password,
+    String? language,
   }) async => SignUpResult.confirmationRequired;
 
   @override
@@ -109,4 +114,57 @@ class FakeSyncController implements SyncController {
     syncCalls++;
     lastRetryFailed = retryFailed;
   }
+}
+
+/// In-memory preferences for widget tests.
+class FakePreferencesRepository implements PreferencesRepository {
+  FakePreferencesRepository({this.hasEntries = false});
+
+  bool hasEntries;
+  String? walletCurrency;
+  // ignore: close_sinks
+  final _prefs = StreamController<UserPreferences?>.broadcast(sync: true);
+  UserPreferences current = const UserPreferences();
+
+  @override
+  Stream<UserPreferences?> watch(String userId) {
+    // A plain controller, not async*: cancelling a generator from
+    // runAsync never completes in fake async.
+    late StreamSubscription<UserPreferences?> sub;
+    // ignore: close_sinks
+    late final StreamController<UserPreferences?> out;
+    out = StreamController<UserPreferences?>(
+      sync: true,
+      onListen: () {
+        out.add(current);
+        sub = _prefs.stream.listen(out.add);
+      },
+      onCancel: () => sub.cancel(),
+    );
+    return out.stream;
+  }
+
+  @override
+  Future<void> save(UserPreferences preferences) async {
+    current = preferences;
+    _prefs.add(preferences);
+  }
+
+  @override
+  Future<bool> defaultWalletHasEntries() async => hasEntries;
+
+  @override
+  Future<void> setDefaultWalletCurrency(String code) async =>
+      walletCurrency = code;
+}
+
+SettingsCubit fakeSettingsCubit([PreferencesRepository? repository]) {
+  final repo = repository ?? FakePreferencesRepository();
+  return SettingsCubit(
+    watch: WatchPreferences(repo),
+    save: SavePreferences(repo),
+    changeCurrency: ChangeCurrency(repo),
+    userIds: const Stream.empty(),
+    initialUserId: 'user-a',
+  );
 }

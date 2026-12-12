@@ -9,9 +9,12 @@ abstract interface class AuthRepository {
   /// Emits on sign-in, sign-out, token refresh and password recovery.
   Stream<AuthChange> get changes;
 
+  /// [language] is the app language in use (en, fr or ar); the new
+  /// profile starts with it (T60).
   Future<SignUpResult> signUp({
     required String email,
     required String password,
+    String? language,
   });
 
   Future<AuthUser> signIn({required String email, required String password});

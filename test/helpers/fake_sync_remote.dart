@@ -19,6 +19,7 @@ class FakeServer {
   }
 
   final Map<String, Map<String, Map<String, dynamic>>> tables = {
+    'profiles': {},
     'wallets': {},
     'categories': {},
     'transactions': {},
@@ -43,6 +44,19 @@ class FakeServer {
       'is_default': true,
       'created_at': clock.toIso8601String(),
       'archived_at': null,
+      'updated_at': _stamp(),
+    };
+  }
+
+  void addProfile(String userId, {String language = 'en'}) {
+    tables['profiles']![userId] = {
+      'id': userId,
+      'display_name': null,
+      'preferred_currency': 'TND',
+      'language': language,
+      'theme': 'system',
+      'first_day_of_week': 1,
+      'created_at': clock.toIso8601String(),
       'updated_at': _stamp(),
     };
   }
@@ -118,10 +132,28 @@ class FakeSyncRemote implements SyncRemoteDataSource {
   }
 
   @override
+  Future<String> update(String table, Map<String, Object?> row) async {
+    _checkOnline();
+    upserts++;
+    final rows = server.tables[table]!;
+    final id = row['id']! as String;
+    final existing = rows[id];
+    final owner = table == 'profiles' ? id : row['user_id'];
+    if (existing == null || owner != userId) {
+      // RLS hides the row: PostgREST reports no row for .single().
+      throw const SyncRemoteException(SyncErrorKind.unknown);
+    }
+    final stamp = server._stamp();
+    rows[id] = {...existing, ...row, 'updated_at': stamp};
+    return stamp;
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> fetchChanges(
     String table, {
     required String userId,
     required int limit,
+    String ownerColumn = 'user_id',
     String? afterUpdatedAt,
     String? afterId,
   }) async {
@@ -132,7 +164,9 @@ class FakeSyncRemote implements SyncRemoteDataSource {
         : DateTime.parse(afterUpdatedAt);
     final rows =
         server.tables[table]!.values
-            .where((r) => r['user_id'] == this.userId && r['user_id'] == userId)
+            .where(
+              (r) => r[ownerColumn] == this.userId && r[ownerColumn] == userId,
+            )
             .where((r) {
               if (after == null) return true;
               final t = DateTime.parse(r['updated_at'] as String);

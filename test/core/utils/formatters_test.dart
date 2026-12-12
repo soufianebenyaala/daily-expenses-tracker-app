@@ -25,6 +25,26 @@ void main() {
     );
   });
 
+  test('keeps each currency precision and never converts', () {
+    // Same minor units, different currencies: shown as stored.
+    expect(
+      MoneyFormatter('en').format(const Money(1500, Currency.tnd)),
+      '1.500 TND',
+    );
+    expect(
+      MoneyFormatter('en').format(Money(1500, Currency.of('EUR'))),
+      '15.00 EUR',
+    );
+    expect(
+      MoneyFormatter('en').format(Money(1500, Currency.of('JPY'))),
+      '1,500 JPY',
+    );
+    expect(
+      MoneyFormatter('ar').format(const Money(1500, Currency.tnd)),
+      contains('TND'),
+    );
+  });
+
   test('formats dates by locale', () {
     final d = DateTime(2026, 12, 12, 14, 5);
     expect(DateFormatter('en').mediumDate(d), 'Dec 12, 2026');

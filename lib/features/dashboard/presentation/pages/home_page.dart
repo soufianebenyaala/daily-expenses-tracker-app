@@ -92,7 +92,7 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final money = MoneyFormatter.of(context);
     final totals = state.totals;
     return ListView(
       key: const Key('dashboard.list'),

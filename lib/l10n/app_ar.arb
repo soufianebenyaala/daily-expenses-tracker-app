@@ -180,5 +180,19 @@
   "syncFailedHint": "تبقى تغييراتك على هذا الهاتف. أعد المحاولة لاحقًا.",
   "syncLastSynced": "آخر مزامنة {time}",
   "syncPending": "{count, plural, =1{تغيير واحد في انتظار المزامنة.} other{{count} تغييرات في انتظار المزامنة.}}",
-  "syncFailed": "{count, plural, =1{تعذّرت مزامنة تغيير واحد.} other{تعذّرت مزامنة {count} تغييرات.}}"
+  "syncFailed": "{count, plural, =1{تعذّرت مزامنة تغيير واحد.} other{تعذّرت مزامنة {count} تغييرات.}}",
+  "preferencesSection": "التفضيلات",
+  "currencyLabel": "العملة",
+  "languageLabel": "اللغة",
+  "themeLabel": "المظهر",
+  "themeSystem": "مثل الجهاز",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "firstDayOfWeekLabel": "أول يوم في الأسبوع",
+  "currencyKeepTitle": "المبالغ الحالية تحتفظ بعملتها",
+  "currencyKeepMessage": "محفظتك تحتوي بالفعل على مبالغ بعملة {walletCurrency}. ستبقى بعملة {walletCurrency} ولن يتم تحويلها. سيتم استخدام {newCurrency} للمحافظ الجديدة.",
+  "currencyWalletChanged": "محفظتك تستخدم الآن {currency}.",
+  "changeAction": "تغيير",
+  "settingsSaveFailed": "تعذّر حفظ هذا الإعداد. حاول مرة أخرى.",
+  "thisWeek": "هذا الأسبوع"
 }

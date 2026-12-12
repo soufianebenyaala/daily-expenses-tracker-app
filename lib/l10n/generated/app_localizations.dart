@@ -1182,6 +1182,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 change couldn\'t be synced.} other{{count} changes couldn\'t be synced.}}'**
   String syncFailed(int count);
+
+  /// preferencesSection
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferencesSection;
+
+  /// currencyLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// languageLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// themeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// themeSystem
+  ///
+  /// In en, this message translates to:
+  /// **'Same as device'**
+  String get themeSystem;
+
+  /// themeLight
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// themeDark
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// firstDayOfWeekLabel
+  ///
+  /// In en, this message translates to:
+  /// **'First day of week'**
+  String get firstDayOfWeekLabel;
+
+  /// currencyKeepTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Existing amounts keep their currency'**
+  String get currencyKeepTitle;
+
+  /// currencyKeepMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet already has amounts in {walletCurrency}. They stay in {walletCurrency} and are not converted. {newCurrency} will be used for new wallets.'**
+  String currencyKeepMessage(String walletCurrency, String newCurrency);
+
+  /// currencyWalletChanged
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet now uses {currency}.'**
+  String currencyWalletChanged(String currency);
+
+  /// changeAction
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeAction;
+
+  /// settingsSaveFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this setting. Try again.'**
+  String get settingsSaveFailed;
+
+  /// thisWeek
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
 }
 
 class _AppLocalizationsDelegate

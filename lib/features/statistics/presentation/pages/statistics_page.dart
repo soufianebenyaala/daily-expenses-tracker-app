@@ -143,7 +143,7 @@ class _ComparisonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppSemanticColors.of(context);
-    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final money = MoneyFormatter.of(context);
     final c = comparison;
     final percent = '${(c.changeBasisPoints ?? 0) ~/ 100}';
     final diff = money.format(

@@ -617,4 +617,50 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get preferencesSection => 'التفضيلات';
+
+  @override
+  String get currencyLabel => 'العملة';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeSystem => 'مثل الجهاز';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get firstDayOfWeekLabel => 'أول يوم في الأسبوع';
+
+  @override
+  String get currencyKeepTitle => 'المبالغ الحالية تحتفظ بعملتها';
+
+  @override
+  String currencyKeepMessage(String walletCurrency, String newCurrency) {
+    return 'محفظتك تحتوي بالفعل على مبالغ بعملة $walletCurrency. ستبقى بعملة $walletCurrency ولن يتم تحويلها. سيتم استخدام $newCurrency للمحافظ الجديدة.';
+  }
+
+  @override
+  String currencyWalletChanged(String currency) {
+    return 'محفظتك تستخدم الآن $currency.';
+  }
+
+  @override
+  String get changeAction => 'تغيير';
+
+  @override
+  String get settingsSaveFailed => 'تعذّر حفظ هذا الإعداد. حاول مرة أخرى.';
+
+  @override
+  String get thisWeek => 'هذا الأسبوع';
 }

@@ -632,4 +632,51 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get preferencesSection => 'Préférences';
+
+  @override
+  String get currencyLabel => 'Devise';
+
+  @override
+  String get languageLabel => 'Langue';
+
+  @override
+  String get themeLabel => 'Thème';
+
+  @override
+  String get themeSystem => 'Comme l\'appareil';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
+  String get firstDayOfWeekLabel => 'Premier jour de la semaine';
+
+  @override
+  String get currencyKeepTitle => 'Les montants existants gardent leur devise';
+
+  @override
+  String currencyKeepMessage(String walletCurrency, String newCurrency) {
+    return 'Votre portefeuille contient déjà des montants en $walletCurrency. Ils restent en $walletCurrency et ne sont pas convertis. $newCurrency sera utilisée pour les nouveaux portefeuilles.';
+  }
+
+  @override
+  String currencyWalletChanged(String currency) {
+    return 'Votre portefeuille utilise maintenant $currency.';
+  }
+
+  @override
+  String get changeAction => 'Modifier';
+
+  @override
+  String get settingsSaveFailed =>
+      'Impossible d\'enregistrer ce réglage. Réessayez.';
+
+  @override
+  String get thisWeek => 'Cette semaine';
 }

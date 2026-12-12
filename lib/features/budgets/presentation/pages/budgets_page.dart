@@ -127,7 +127,7 @@ class _NoBudget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final money = MoneyFormatter.of(context);
     return EmptyState(
       icon: Icons.savings_outlined,
       title: l10n.noBudgetTitle,
@@ -160,7 +160,7 @@ class _BudgetDetails extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = AppSemanticColors.of(context);
-    final money = MoneyFormatter(Localizations.localeOf(context).toString());
+    final money = MoneyFormatter.of(context);
     final p = progress;
     final barColor = p.isOver ? colors.expense : theme.colorScheme.primary;
     Widget figure(String label, String value, Key key, {Color? color}) =>

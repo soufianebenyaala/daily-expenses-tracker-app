@@ -45,6 +45,7 @@ class _SignUpPageState extends State<SignUpPage> {
       context.read<SignUpCubit>().submit(
         email: _email.text,
         password: _password.text,
+        language: Localizations.localeOf(context).languageCode,
       ),
     );
   }

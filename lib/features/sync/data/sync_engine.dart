@@ -56,6 +56,7 @@ class SyncEngine {
   final int transientRetries;
 
   late final List<SyncTable<Table, DataClass>> tables = [
+    ProfileSyncTable(_db),
     WalletSyncTable(_db),
     CategorySyncTable(_db),
     TransactionSyncTable(_db),
@@ -119,6 +120,7 @@ class SyncEngine {
         () => _remote.fetchChanges(
           t.remoteTable,
           userId: userId,
+          ownerColumn: t.ownerColumn,
           limit: pageSize,
           afterUpdatedAt: cursor?.cursorUpdatedAt,
           afterId: cursor?.cursorId,
@@ -129,7 +131,7 @@ class SyncEngine {
         for (final json in page) {
           // Server rows always belong to the caller (RLS); skip anything
           // else defensively.
-          if (json['user_id'] != userId) continue;
+          if (json[t.ownerColumn] != userId) continue;
           await t.applyRemote(json);
         }
         final last = page.last;
@@ -168,5 +170,7 @@ class SyncEngine {
 
 extension on SyncTable<Table, DataClass> {
   Future<String> upsert(SyncRemoteDataSource remote, DataClass row) =>
-      remote.upsert(remoteTable, toRemote(row));
+      insertable
+      ? remote.upsert(remoteTable, toRemote(row))
+      : remote.update(remoteTable, toRemote(row));
 }

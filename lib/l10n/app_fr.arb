@@ -180,5 +180,19 @@
   "syncFailedHint": "Vos modifications restent sur ce téléphone. Réessayez plus tard.",
   "syncLastSynced": "Dernière synchronisation {time}",
   "syncPending": "{count, plural, =1{1 modification en attente de synchronisation.} other{{count} modifications en attente de synchronisation.}}",
-  "syncFailed": "{count, plural, =1{1 modification n'a pas pu être synchronisée.} other{{count} modifications n'ont pas pu être synchronisées.}}"
+  "syncFailed": "{count, plural, =1{1 modification n'a pas pu être synchronisée.} other{{count} modifications n'ont pas pu être synchronisées.}}",
+  "preferencesSection": "Préférences",
+  "currencyLabel": "Devise",
+  "languageLabel": "Langue",
+  "themeLabel": "Thème",
+  "themeSystem": "Comme l'appareil",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "firstDayOfWeekLabel": "Premier jour de la semaine",
+  "currencyKeepTitle": "Les montants existants gardent leur devise",
+  "currencyKeepMessage": "Votre portefeuille contient déjà des montants en {walletCurrency}. Ils restent en {walletCurrency} et ne sont pas convertis. {newCurrency} sera utilisée pour les nouveaux portefeuilles.",
+  "currencyWalletChanged": "Votre portefeuille utilise maintenant {currency}.",
+  "changeAction": "Modifier",
+  "settingsSaveFailed": "Impossible d'enregistrer ce réglage. Réessayez.",
+  "thisWeek": "Cette semaine"
 }

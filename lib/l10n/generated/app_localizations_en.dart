@@ -623,4 +623,50 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get themeSystem => 'Same as device';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get firstDayOfWeekLabel => 'First day of week';
+
+  @override
+  String get currencyKeepTitle => 'Existing amounts keep their currency';
+
+  @override
+  String currencyKeepMessage(String walletCurrency, String newCurrency) {
+    return 'Your wallet already has amounts in $walletCurrency. They stay in $walletCurrency and are not converted. $newCurrency will be used for new wallets.';
+  }
+
+  @override
+  String currencyWalletChanged(String currency) {
+    return 'Your wallet now uses $currency.';
+  }
+
+  @override
+  String get changeAction => 'Change';
+
+  @override
+  String get settingsSaveFailed => 'Couldn\'t save this setting. Try again.';
+
+  @override
+  String get thisWeek => 'This week';
 }

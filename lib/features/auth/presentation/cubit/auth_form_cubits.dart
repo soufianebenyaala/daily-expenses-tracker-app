@@ -51,14 +51,21 @@ class SignUpCubit extends _AuthFormCubit {
 
   final SignUp _signUp;
 
-  Future<void> submit({required String email, required String password}) =>
-      run(() async {
-        final result = await _signUp(email: email, password: password);
-        return AuthFormState(
-          status: AuthFormStatus.success,
-          needsEmailConfirmation: result == SignUpResult.confirmationRequired,
-        );
-      });
+  Future<void> submit({
+    required String email,
+    required String password,
+    String? language,
+  }) => run(() async {
+    final result = await _signUp(
+      email: email,
+      password: password,
+      language: language,
+    );
+    return AuthFormState(
+      status: AuthFormStatus.success,
+      needsEmailConfirmation: result == SignUpResult.confirmationRequired,
+    );
+  });
 }
 
 /// Password-reset request form (T24).

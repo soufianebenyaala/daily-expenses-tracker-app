@@ -44,12 +44,17 @@ abstract interface class SyncRemoteDataSource {
   /// exactly as Postgres reports it (ISO 8601 with microseconds).
   Future<String> upsert(String table, Map<String, Object?> row);
 
+  /// Updates the existing row with [row]'s id (no insert) and returns the
+  /// server `updated_at`. Used for profiles.
+  Future<String> update(String table, Map<String, Object?> row);
+
   /// Rows of [userId] changed after the cursor, oldest first, ordered by
   /// (`updated_at`, `id`).
   Future<List<Map<String, dynamic>>> fetchChanges(
     String table, {
     required String userId,
     required int limit,
+    String ownerColumn = 'user_id',
     String? afterUpdatedAt,
     String? afterId,
   });
@@ -73,14 +78,28 @@ class SupabaseSyncRemoteDataSource implements SyncRemoteDataSource {
   );
 
   @override
+  Future<String> update(String table, Map<String, Object?> row) => _guard(
+    () async {
+      final saved = await _client
+          .from(table)
+          .update(row)
+          .eq('id', row['id']! as String)
+          .select('updated_at')
+          .single();
+      return saved['updated_at'] as String;
+    },
+  );
+
+  @override
   Future<List<Map<String, dynamic>>> fetchChanges(
     String table, {
     required String userId,
     required int limit,
+    String ownerColumn = 'user_id',
     String? afterUpdatedAt,
     String? afterId,
   }) => _guard(() async {
-    var query = _client.from(table).select().eq('user_id', userId);
+    var query = _client.from(table).select().eq(ownerColumn, userId);
     if (afterUpdatedAt != null) {
       // Keyset pagination; values are quoted because timestamps contain
       // characters PostgREST reserves in filter lists.
