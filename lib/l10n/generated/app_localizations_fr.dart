@@ -578,4 +578,58 @@ class AppLocalizationsFr extends AppLocalizations {
   String trendSummary(String income, String expenses) {
     return 'Total des recettes $income, total des dépenses $expenses.';
   }
+
+  @override
+  String get syncTitle => 'Synchronisation';
+
+  @override
+  String get syncSyncing => 'Synchronisation…';
+
+  @override
+  String get syncAllSynced =>
+      'Toutes les modifications sont enregistrées dans votre compte.';
+
+  @override
+  String get syncOffline =>
+      'Vous êtes hors ligne. Les modifications restent sur ce téléphone et seront synchronisées au retour de la connexion.';
+
+  @override
+  String get syncNotYet => 'Pas encore synchronisé.';
+
+  @override
+  String get syncNow => 'Synchroniser';
+
+  @override
+  String get syncRetry => 'Réessayer';
+
+  @override
+  String get syncFailedHint =>
+      'Vos modifications restent sur ce téléphone. Réessayez plus tard.';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Dernière synchronisation $time';
+  }
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications en attente de synchronisation.',
+      one: '1 modification en attente de synchronisation.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications n\'ont pas pu être synchronisées.',
+      one: '1 modification n\'a pas pu être synchronisée.',
+    );
+    return '$_temp0';
+  }
 }

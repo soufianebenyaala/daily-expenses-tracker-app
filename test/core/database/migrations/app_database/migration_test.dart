@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -88,6 +89,37 @@ void main() {
         expect(t.amountMinor, 12345);
         expect(t.title, 'Lunch');
         expect(t.walletId, 'w-old');
+      },
+    );
+  });
+
+  // v2 -> v3 adds sync attempts and pull cursor columns with defaults.
+  test('migration from v2 to v3 keeps rows and pending state', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..customStatement(
+            'INSERT INTO wallets (id, user_id, name, currency, '
+            'opening_balance_minor, created_at, updated_at, archived_at, '
+            'sync_status, local_updated_at, is_default) VALUES '
+            "('w1', 'u1', 'Cash', 'TND', 0, 100, 100, NULL, 3, 100, 1)",
+          )
+          ..customStatement(
+            'INSERT INTO sync_cursors (user_id, entity, last_pulled_at) '
+            "VALUES ('u1', 'transactions', 500)",
+          );
+      },
+      validateItems: (newDb) async {
+        final wallet = await newDb.select(newDb.wallets).getSingle();
+        expect(wallet.syncAttempts, 0);
+        final cursor = await newDb.select(newDb.syncCursors).getSingle();
+        expect(cursor.entity, 'transactions');
+        expect(cursor.cursorUpdatedAt, equals(null));
       },
     );
   });

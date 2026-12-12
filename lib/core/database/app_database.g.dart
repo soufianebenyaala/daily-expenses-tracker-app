@@ -55,6 +55,18 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _syncAttemptsMeta = const VerificationMeta(
+    'syncAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> syncAttempts = GeneratedColumn<int>(
+    'sync_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -150,6 +162,7 @@ class $ProfilesTable extends Profiles
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     displayName,
     preferredCurrency,
@@ -195,6 +208,15 @@ class $ProfilesTable extends Profiles
         lastSyncError.isAcceptableOrUnknown(
           data['last_sync_error']!,
           _lastSyncErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_attempts')) {
+      context.handle(
+        _syncAttemptsMeta,
+        syncAttempts.isAcceptableOrUnknown(
+          data['sync_attempts']!,
+          _syncAttemptsMeta,
         ),
       );
     }
@@ -285,6 +307,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}last_sync_error'],
       ),
+      syncAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_attempts'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -340,6 +366,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
 
   /// Short diagnostic from the last failed sync. No server internals.
   final String? lastSyncError;
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  final int syncAttempts;
   final String id;
   final String? displayName;
   final String preferredCurrency;
@@ -353,6 +383,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     required this.localUpdatedAt,
     this.serverUpdatedAt,
     this.lastSyncError,
+    required this.syncAttempts,
     required this.id,
     this.displayName,
     required this.preferredCurrency,
@@ -377,6 +408,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     if (!nullToAbsent || lastSyncError != null) {
       map['last_sync_error'] = Variable<String>(lastSyncError);
     }
+    map['sync_attempts'] = Variable<int>(syncAttempts);
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || displayName != null) {
       map['display_name'] = Variable<String>(displayName);
@@ -400,6 +432,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       lastSyncError: lastSyncError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncError),
+      syncAttempts: Value(syncAttempts),
       id: Value(id),
       displayName: displayName == null && nullToAbsent
           ? const Value.absent()
@@ -425,6 +458,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
       serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
       lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      syncAttempts: serializer.fromJson<int>(json['syncAttempts']),
       id: serializer.fromJson<String>(json['id']),
       displayName: serializer.fromJson<String?>(json['displayName']),
       preferredCurrency: serializer.fromJson<String>(json['preferredCurrency']),
@@ -445,6 +479,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
       'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
       'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'syncAttempts': serializer.toJson<int>(syncAttempts),
       'id': serializer.toJson<String>(id),
       'displayName': serializer.toJson<String?>(displayName),
       'preferredCurrency': serializer.toJson<String>(preferredCurrency),
@@ -461,6 +496,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     DateTime? localUpdatedAt,
     Value<DateTime?> serverUpdatedAt = const Value.absent(),
     Value<String?> lastSyncError = const Value.absent(),
+    int? syncAttempts,
     String? id,
     Value<String?> displayName = const Value.absent(),
     String? preferredCurrency,
@@ -478,6 +514,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     lastSyncError: lastSyncError.present
         ? lastSyncError.value
         : this.lastSyncError,
+    syncAttempts: syncAttempts ?? this.syncAttempts,
     id: id ?? this.id,
     displayName: displayName.present ? displayName.value : this.displayName,
     preferredCurrency: preferredCurrency ?? this.preferredCurrency,
@@ -501,6 +538,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       lastSyncError: data.lastSyncError.present
           ? data.lastSyncError.value
           : this.lastSyncError,
+      syncAttempts: data.syncAttempts.present
+          ? data.syncAttempts.value
+          : this.syncAttempts,
       id: data.id.present ? data.id.value : this.id,
       displayName: data.displayName.present
           ? data.displayName.value
@@ -525,6 +565,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('displayName: $displayName, ')
           ..write('preferredCurrency: $preferredCurrency, ')
@@ -543,6 +584,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     displayName,
     preferredCurrency,
@@ -560,6 +602,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           other.localUpdatedAt == this.localUpdatedAt &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.lastSyncError == this.lastSyncError &&
+          other.syncAttempts == this.syncAttempts &&
           other.id == this.id &&
           other.displayName == this.displayName &&
           other.preferredCurrency == this.preferredCurrency &&
@@ -575,6 +618,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   final Value<DateTime> localUpdatedAt;
   final Value<DateTime?> serverUpdatedAt;
   final Value<String?> lastSyncError;
+  final Value<int> syncAttempts;
   final Value<String> id;
   final Value<String?> displayName;
   final Value<String> preferredCurrency;
@@ -589,6 +633,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     this.id = const Value.absent(),
     this.displayName = const Value.absent(),
     this.preferredCurrency = const Value.absent(),
@@ -604,6 +649,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     required String id,
     this.displayName = const Value.absent(),
     this.preferredCurrency = const Value.absent(),
@@ -621,6 +667,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Expression<DateTime>? localUpdatedAt,
     Expression<DateTime>? serverUpdatedAt,
     Expression<String>? lastSyncError,
+    Expression<int>? syncAttempts,
     Expression<String>? id,
     Expression<String>? displayName,
     Expression<String>? preferredCurrency,
@@ -636,6 +683,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (syncAttempts != null) 'sync_attempts': syncAttempts,
       if (id != null) 'id': id,
       if (displayName != null) 'display_name': displayName,
       if (preferredCurrency != null) 'preferred_currency': preferredCurrency,
@@ -653,6 +701,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Value<DateTime>? localUpdatedAt,
     Value<DateTime?>? serverUpdatedAt,
     Value<String?>? lastSyncError,
+    Value<int>? syncAttempts,
     Value<String>? id,
     Value<String?>? displayName,
     Value<String>? preferredCurrency,
@@ -668,6 +717,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       lastSyncError: lastSyncError ?? this.lastSyncError,
+      syncAttempts: syncAttempts ?? this.syncAttempts,
       id: id ?? this.id,
       displayName: displayName ?? this.displayName,
       preferredCurrency: preferredCurrency ?? this.preferredCurrency,
@@ -696,6 +746,9 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     }
     if (lastSyncError.present) {
       map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (syncAttempts.present) {
+      map['sync_attempts'] = Variable<int>(syncAttempts.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -734,6 +787,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('displayName: $displayName, ')
           ..write('preferredCurrency: $preferredCurrency, ')
@@ -798,6 +852,18 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncAttemptsMeta = const VerificationMeta(
+    'syncAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> syncAttempts = GeneratedColumn<int>(
+    'sync_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -903,6 +969,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     name,
@@ -949,6 +1016,15 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         lastSyncError.isAcceptableOrUnknown(
           data['last_sync_error']!,
           _lastSyncErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_attempts')) {
+      context.handle(
+        _syncAttemptsMeta,
+        syncAttempts.isAcceptableOrUnknown(
+          data['sync_attempts']!,
+          _syncAttemptsMeta,
         ),
       );
     }
@@ -1043,6 +1119,10 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         DriftSqlType.string,
         data['${effectivePrefix}last_sync_error'],
       ),
+      syncAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_attempts'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1102,6 +1182,10 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
 
   /// Short diagnostic from the last failed sync. No server internals.
   final String? lastSyncError;
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  final int syncAttempts;
   final String id;
   final String userId;
   final String name;
@@ -1118,6 +1202,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     required this.localUpdatedAt,
     this.serverUpdatedAt,
     this.lastSyncError,
+    required this.syncAttempts,
     required this.id,
     required this.userId,
     required this.name,
@@ -1143,6 +1228,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     if (!nullToAbsent || lastSyncError != null) {
       map['last_sync_error'] = Variable<String>(lastSyncError);
     }
+    map['sync_attempts'] = Variable<int>(syncAttempts);
     map['id'] = Variable<String>(id);
     map['user_id'] = Variable<String>(userId);
     map['name'] = Variable<String>(name);
@@ -1167,6 +1253,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       lastSyncError: lastSyncError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncError),
+      syncAttempts: Value(syncAttempts),
       id: Value(id),
       userId: Value(userId),
       name: Value(name),
@@ -1193,6 +1280,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
       serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
       lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      syncAttempts: serializer.fromJson<int>(json['syncAttempts']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String>(json['userId']),
       name: serializer.fromJson<String>(json['name']),
@@ -1216,6 +1304,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
       'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
       'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'syncAttempts': serializer.toJson<int>(syncAttempts),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String>(userId),
       'name': serializer.toJson<String>(name),
@@ -1233,6 +1322,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     DateTime? localUpdatedAt,
     Value<DateTime?> serverUpdatedAt = const Value.absent(),
     Value<String?> lastSyncError = const Value.absent(),
+    int? syncAttempts,
     String? id,
     String? userId,
     String? name,
@@ -1251,6 +1341,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     lastSyncError: lastSyncError.present
         ? lastSyncError.value
         : this.lastSyncError,
+    syncAttempts: syncAttempts ?? this.syncAttempts,
     id: id ?? this.id,
     userId: userId ?? this.userId,
     name: name ?? this.name,
@@ -1275,6 +1366,9 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       lastSyncError: data.lastSyncError.present
           ? data.lastSyncError.value
           : this.lastSyncError,
+      syncAttempts: data.syncAttempts.present
+          ? data.syncAttempts.value
+          : this.syncAttempts,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       name: data.name.present ? data.name.value : this.name,
@@ -1298,6 +1392,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('name: $name, ')
@@ -1317,6 +1412,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     name,
@@ -1335,6 +1431,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           other.localUpdatedAt == this.localUpdatedAt &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.lastSyncError == this.lastSyncError &&
+          other.syncAttempts == this.syncAttempts &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.name == this.name &&
@@ -1351,6 +1448,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
   final Value<DateTime> localUpdatedAt;
   final Value<DateTime?> serverUpdatedAt;
   final Value<String?> lastSyncError;
+  final Value<int> syncAttempts;
   final Value<String> id;
   final Value<String> userId;
   final Value<String> name;
@@ -1366,6 +1464,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.name = const Value.absent(),
@@ -1382,6 +1481,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     required String id,
     required String userId,
     required String name,
@@ -1402,6 +1502,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Expression<DateTime>? localUpdatedAt,
     Expression<DateTime>? serverUpdatedAt,
     Expression<String>? lastSyncError,
+    Expression<int>? syncAttempts,
     Expression<String>? id,
     Expression<String>? userId,
     Expression<String>? name,
@@ -1418,6 +1519,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (syncAttempts != null) 'sync_attempts': syncAttempts,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (name != null) 'name': name,
@@ -1437,6 +1539,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Value<DateTime>? localUpdatedAt,
     Value<DateTime?>? serverUpdatedAt,
     Value<String?>? lastSyncError,
+    Value<int>? syncAttempts,
     Value<String>? id,
     Value<String>? userId,
     Value<String>? name,
@@ -1453,6 +1556,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       lastSyncError: lastSyncError ?? this.lastSyncError,
+      syncAttempts: syncAttempts ?? this.syncAttempts,
       id: id ?? this.id,
       userId: userId ?? this.userId,
       name: name ?? this.name,
@@ -1482,6 +1586,9 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     }
     if (lastSyncError.present) {
       map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (syncAttempts.present) {
+      map['sync_attempts'] = Variable<int>(syncAttempts.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -1523,6 +1630,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('name: $name, ')
@@ -1589,6 +1697,18 @@ class $CategoriesTable extends Categories
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncAttemptsMeta = const VerificationMeta(
+    'syncAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> syncAttempts = GeneratedColumn<int>(
+    'sync_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -1705,6 +1825,7 @@ class $CategoriesTable extends Categories
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     name,
@@ -1752,6 +1873,15 @@ class $CategoriesTable extends Categories
         lastSyncError.isAcceptableOrUnknown(
           data['last_sync_error']!,
           _lastSyncErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_attempts')) {
+      context.handle(
+        _syncAttemptsMeta,
+        syncAttempts.isAcceptableOrUnknown(
+          data['sync_attempts']!,
+          _syncAttemptsMeta,
         ),
       );
     }
@@ -1849,6 +1979,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.string,
         data['${effectivePrefix}last_sync_error'],
       ),
+      syncAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_attempts'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1912,6 +2046,10 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
 
   /// Short diagnostic from the last failed sync. No server internals.
   final String? lastSyncError;
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  final int syncAttempts;
   final String id;
   final String? userId;
   final String name;
@@ -1929,6 +2067,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     required this.localUpdatedAt,
     this.serverUpdatedAt,
     this.lastSyncError,
+    required this.syncAttempts,
     required this.id,
     this.userId,
     required this.name,
@@ -1955,6 +2094,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     if (!nullToAbsent || lastSyncError != null) {
       map['last_sync_error'] = Variable<String>(lastSyncError);
     }
+    map['sync_attempts'] = Variable<int>(syncAttempts);
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
@@ -1980,6 +2120,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       lastSyncError: lastSyncError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncError),
+      syncAttempts: Value(syncAttempts),
       id: Value(id),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
@@ -2007,6 +2148,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
       serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
       lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      syncAttempts: serializer.fromJson<int>(json['syncAttempts']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String?>(json['userId']),
       name: serializer.fromJson<String>(json['name']),
@@ -2029,6 +2171,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
       'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
       'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'syncAttempts': serializer.toJson<int>(syncAttempts),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String?>(userId),
       'name': serializer.toJson<String>(name),
@@ -2047,6 +2190,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     DateTime? localUpdatedAt,
     Value<DateTime?> serverUpdatedAt = const Value.absent(),
     Value<String?> lastSyncError = const Value.absent(),
+    int? syncAttempts,
     String? id,
     Value<String?> userId = const Value.absent(),
     String? name,
@@ -2066,6 +2210,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     lastSyncError: lastSyncError.present
         ? lastSyncError.value
         : this.lastSyncError,
+    syncAttempts: syncAttempts ?? this.syncAttempts,
     id: id ?? this.id,
     userId: userId.present ? userId.value : this.userId,
     name: name ?? this.name,
@@ -2091,6 +2236,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       lastSyncError: data.lastSyncError.present
           ? data.lastSyncError.value
           : this.lastSyncError,
+      syncAttempts: data.syncAttempts.present
+          ? data.syncAttempts.value
+          : this.syncAttempts,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       name: data.name.present ? data.name.value : this.name,
@@ -2111,6 +2259,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('name: $name, ')
@@ -2131,6 +2280,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     name,
@@ -2150,6 +2300,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.localUpdatedAt == this.localUpdatedAt &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.lastSyncError == this.lastSyncError &&
+          other.syncAttempts == this.syncAttempts &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.name == this.name &&
@@ -2167,6 +2318,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<DateTime> localUpdatedAt;
   final Value<DateTime?> serverUpdatedAt;
   final Value<String?> lastSyncError;
+  final Value<int> syncAttempts;
   final Value<String> id;
   final Value<String?> userId;
   final Value<String> name;
@@ -2183,6 +2335,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.name = const Value.absent(),
@@ -2200,6 +2353,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     required String id,
     this.userId = const Value.absent(),
     required String name,
@@ -2221,6 +2375,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Expression<DateTime>? localUpdatedAt,
     Expression<DateTime>? serverUpdatedAt,
     Expression<String>? lastSyncError,
+    Expression<int>? syncAttempts,
     Expression<String>? id,
     Expression<String>? userId,
     Expression<String>? name,
@@ -2238,6 +2393,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (syncAttempts != null) 'sync_attempts': syncAttempts,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (name != null) 'name': name,
@@ -2257,6 +2413,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Value<DateTime>? localUpdatedAt,
     Value<DateTime?>? serverUpdatedAt,
     Value<String?>? lastSyncError,
+    Value<int>? syncAttempts,
     Value<String>? id,
     Value<String?>? userId,
     Value<String>? name,
@@ -2274,6 +2431,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       lastSyncError: lastSyncError ?? this.lastSyncError,
+      syncAttempts: syncAttempts ?? this.syncAttempts,
       id: id ?? this.id,
       userId: userId ?? this.userId,
       name: name ?? this.name,
@@ -2304,6 +2462,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     }
     if (lastSyncError.present) {
       map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (syncAttempts.present) {
+      map['sync_attempts'] = Variable<int>(syncAttempts.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -2348,6 +2509,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('name: $name, ')
@@ -2415,6 +2577,18 @@ class $TransactionsTable extends Transactions
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncAttemptsMeta = const VerificationMeta(
+    'syncAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> syncAttempts = GeneratedColumn<int>(
+    'sync_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -2564,6 +2738,7 @@ class $TransactionsTable extends Transactions
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     walletId,
@@ -2614,6 +2789,15 @@ class $TransactionsTable extends Transactions
         lastSyncError.isAcceptableOrUnknown(
           data['last_sync_error']!,
           _lastSyncErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_attempts')) {
+      context.handle(
+        _syncAttemptsMeta,
+        syncAttempts.isAcceptableOrUnknown(
+          data['sync_attempts']!,
+          _syncAttemptsMeta,
         ),
       );
     }
@@ -2742,6 +2926,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}last_sync_error'],
       ),
+      syncAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_attempts'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2817,6 +3005,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
 
   /// Short diagnostic from the last failed sync. No server internals.
   final String? lastSyncError;
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  final int syncAttempts;
   final String id;
   final String userId;
   final String walletId;
@@ -2839,6 +3031,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.localUpdatedAt,
     this.serverUpdatedAt,
     this.lastSyncError,
+    required this.syncAttempts,
     required this.id,
     required this.userId,
     required this.walletId,
@@ -2868,6 +3061,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || lastSyncError != null) {
       map['last_sync_error'] = Variable<String>(lastSyncError);
     }
+    map['sync_attempts'] = Variable<int>(syncAttempts);
     map['id'] = Variable<String>(id);
     map['user_id'] = Variable<String>(userId);
     map['wallet_id'] = Variable<String>(walletId);
@@ -2898,6 +3092,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       lastSyncError: lastSyncError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncError),
+      syncAttempts: Value(syncAttempts),
       id: Value(id),
       userId: Value(userId),
       walletId: Value(walletId),
@@ -2930,6 +3125,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
       serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
       lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      syncAttempts: serializer.fromJson<int>(json['syncAttempts']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String>(json['userId']),
       walletId: serializer.fromJson<String>(json['walletId']),
@@ -2955,6 +3151,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
       'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
       'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'syncAttempts': serializer.toJson<int>(syncAttempts),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String>(userId),
       'walletId': serializer.toJson<String>(walletId),
@@ -2976,6 +3173,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     DateTime? localUpdatedAt,
     Value<DateTime?> serverUpdatedAt = const Value.absent(),
     Value<String?> lastSyncError = const Value.absent(),
+    int? syncAttempts,
     String? id,
     String? userId,
     String? walletId,
@@ -2998,6 +3196,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     lastSyncError: lastSyncError.present
         ? lastSyncError.value
         : this.lastSyncError,
+    syncAttempts: syncAttempts ?? this.syncAttempts,
     id: id ?? this.id,
     userId: userId ?? this.userId,
     walletId: walletId ?? this.walletId,
@@ -3026,6 +3225,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       lastSyncError: data.lastSyncError.present
           ? data.lastSyncError.value
           : this.lastSyncError,
+      syncAttempts: data.syncAttempts.present
+          ? data.syncAttempts.value
+          : this.syncAttempts,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       walletId: data.walletId.present ? data.walletId.value : this.walletId,
@@ -3055,6 +3257,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('walletId: $walletId, ')
@@ -3078,6 +3281,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     walletId,
@@ -3100,6 +3304,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.localUpdatedAt == this.localUpdatedAt &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.lastSyncError == this.lastSyncError &&
+          other.syncAttempts == this.syncAttempts &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.walletId == this.walletId &&
@@ -3120,6 +3325,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<DateTime> localUpdatedAt;
   final Value<DateTime?> serverUpdatedAt;
   final Value<String?> lastSyncError;
+  final Value<int> syncAttempts;
   final Value<String> id;
   final Value<String> userId;
   final Value<String> walletId;
@@ -3139,6 +3345,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.walletId = const Value.absent(),
@@ -3159,6 +3366,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     required String id,
     required String userId,
     required String walletId,
@@ -3188,6 +3396,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<DateTime>? localUpdatedAt,
     Expression<DateTime>? serverUpdatedAt,
     Expression<String>? lastSyncError,
+    Expression<int>? syncAttempts,
     Expression<String>? id,
     Expression<String>? userId,
     Expression<String>? walletId,
@@ -3208,6 +3417,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (syncAttempts != null) 'sync_attempts': syncAttempts,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (walletId != null) 'wallet_id': walletId,
@@ -3230,6 +3440,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<DateTime>? localUpdatedAt,
     Value<DateTime?>? serverUpdatedAt,
     Value<String?>? lastSyncError,
+    Value<int>? syncAttempts,
     Value<String>? id,
     Value<String>? userId,
     Value<String>? walletId,
@@ -3250,6 +3461,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       lastSyncError: lastSyncError ?? this.lastSyncError,
+      syncAttempts: syncAttempts ?? this.syncAttempts,
       id: id ?? this.id,
       userId: userId ?? this.userId,
       walletId: walletId ?? this.walletId,
@@ -3283,6 +3495,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     }
     if (lastSyncError.present) {
       map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (syncAttempts.present) {
+      map['sync_attempts'] = Variable<int>(syncAttempts.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -3336,6 +3551,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('walletId: $walletId, ')
@@ -3405,6 +3621,18 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncAttemptsMeta = const VerificationMeta(
+    'syncAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> syncAttempts = GeneratedColumn<int>(
+    'sync_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -3519,6 +3747,7 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     categoryId,
@@ -3566,6 +3795,15 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetRow> {
         lastSyncError.isAcceptableOrUnknown(
           data['last_sync_error']!,
           _lastSyncErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_attempts')) {
+      context.handle(
+        _syncAttemptsMeta,
+        syncAttempts.isAcceptableOrUnknown(
+          data['sync_attempts']!,
+          _syncAttemptsMeta,
         ),
       );
     }
@@ -3672,6 +3910,10 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetRow> {
         DriftSqlType.string,
         data['${effectivePrefix}last_sync_error'],
       ),
+      syncAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_attempts'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -3735,6 +3977,10 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
 
   /// Short diagnostic from the last failed sync. No server internals.
   final String? lastSyncError;
+
+  /// Failed upload attempts since the last success (v3, T52). Rows that
+  /// reach the limit wait for a manual retry.
+  final int syncAttempts;
   final String id;
   final String userId;
   final String? categoryId;
@@ -3750,6 +3996,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
     required this.localUpdatedAt,
     this.serverUpdatedAt,
     this.lastSyncError,
+    required this.syncAttempts,
     required this.id,
     required this.userId,
     this.categoryId,
@@ -3776,6 +4023,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
     if (!nullToAbsent || lastSyncError != null) {
       map['last_sync_error'] = Variable<String>(lastSyncError);
     }
+    map['sync_attempts'] = Variable<int>(syncAttempts);
     map['id'] = Variable<String>(id);
     map['user_id'] = Variable<String>(userId);
     if (!nullToAbsent || categoryId != null) {
@@ -3803,6 +4051,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
       lastSyncError: lastSyncError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncError),
+      syncAttempts: Value(syncAttempts),
       id: Value(id),
       userId: Value(userId),
       categoryId: categoryId == null && nullToAbsent
@@ -3832,6 +4081,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
       localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
       serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
       lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      syncAttempts: serializer.fromJson<int>(json['syncAttempts']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String>(json['userId']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
@@ -3854,6 +4104,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
       'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
       'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
       'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'syncAttempts': serializer.toJson<int>(syncAttempts),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String>(userId),
       'categoryId': serializer.toJson<String?>(categoryId),
@@ -3872,6 +4123,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
     DateTime? localUpdatedAt,
     Value<DateTime?> serverUpdatedAt = const Value.absent(),
     Value<String?> lastSyncError = const Value.absent(),
+    int? syncAttempts,
     String? id,
     String? userId,
     Value<String?> categoryId = const Value.absent(),
@@ -3891,6 +4143,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
     lastSyncError: lastSyncError.present
         ? lastSyncError.value
         : this.lastSyncError,
+    syncAttempts: syncAttempts ?? this.syncAttempts,
     id: id ?? this.id,
     userId: userId ?? this.userId,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
@@ -3916,6 +4169,9 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
       lastSyncError: data.lastSyncError.present
           ? data.lastSyncError.value
           : this.lastSyncError,
+      syncAttempts: data.syncAttempts.present
+          ? data.syncAttempts.value
+          : this.syncAttempts,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       categoryId: data.categoryId.present
@@ -3940,6 +4196,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('categoryId: $categoryId, ')
@@ -3960,6 +4217,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
     localUpdatedAt,
     serverUpdatedAt,
     lastSyncError,
+    syncAttempts,
     id,
     userId,
     categoryId,
@@ -3979,6 +4237,7 @@ class BudgetRow extends DataClass implements Insertable<BudgetRow> {
           other.localUpdatedAt == this.localUpdatedAt &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.lastSyncError == this.lastSyncError &&
+          other.syncAttempts == this.syncAttempts &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.categoryId == this.categoryId &&
@@ -3996,6 +4255,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
   final Value<DateTime> localUpdatedAt;
   final Value<DateTime?> serverUpdatedAt;
   final Value<String?> lastSyncError;
+  final Value<int> syncAttempts;
   final Value<String> id;
   final Value<String> userId;
   final Value<String?> categoryId;
@@ -4012,6 +4272,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -4029,6 +4290,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
     this.localUpdatedAt = const Value.absent(),
     this.serverUpdatedAt = const Value.absent(),
     this.lastSyncError = const Value.absent(),
+    this.syncAttempts = const Value.absent(),
     required String id,
     required String userId,
     this.categoryId = const Value.absent(),
@@ -4053,6 +4315,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
     Expression<DateTime>? localUpdatedAt,
     Expression<DateTime>? serverUpdatedAt,
     Expression<String>? lastSyncError,
+    Expression<int>? syncAttempts,
     Expression<String>? id,
     Expression<String>? userId,
     Expression<String>? categoryId,
@@ -4070,6 +4333,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
       if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (syncAttempts != null) 'sync_attempts': syncAttempts,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (categoryId != null) 'category_id': categoryId,
@@ -4089,6 +4353,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
     Value<DateTime>? localUpdatedAt,
     Value<DateTime?>? serverUpdatedAt,
     Value<String?>? lastSyncError,
+    Value<int>? syncAttempts,
     Value<String>? id,
     Value<String>? userId,
     Value<String?>? categoryId,
@@ -4106,6 +4371,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
       localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       lastSyncError: lastSyncError ?? this.lastSyncError,
+      syncAttempts: syncAttempts ?? this.syncAttempts,
       id: id ?? this.id,
       userId: userId ?? this.userId,
       categoryId: categoryId ?? this.categoryId,
@@ -4136,6 +4402,9 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
     }
     if (lastSyncError.present) {
       map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (syncAttempts.present) {
+      map['sync_attempts'] = Variable<int>(syncAttempts.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -4180,6 +4449,7 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
           ..write('localUpdatedAt: $localUpdatedAt, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('lastSyncError: $lastSyncError, ')
+          ..write('syncAttempts: $syncAttempts, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('categoryId: $categoryId, ')
@@ -4231,8 +4501,36 @@ class $SyncCursorsTable extends SyncCursors
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cursorUpdatedAtMeta = const VerificationMeta(
+    'cursorUpdatedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [userId, entity, lastPulledAt];
+  late final GeneratedColumn<String> cursorUpdatedAt = GeneratedColumn<String>(
+    'cursor_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cursorIdMeta = const VerificationMeta(
+    'cursorId',
+  );
+  @override
+  late final GeneratedColumn<String> cursorId = GeneratedColumn<String>(
+    'cursor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    userId,
+    entity,
+    lastPulledAt,
+    cursorUpdatedAt,
+    cursorId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4272,6 +4570,21 @@ class $SyncCursorsTable extends SyncCursors
     } else if (isInserting) {
       context.missing(_lastPulledAtMeta);
     }
+    if (data.containsKey('cursor_updated_at')) {
+      context.handle(
+        _cursorUpdatedAtMeta,
+        cursorUpdatedAt.isAcceptableOrUnknown(
+          data['cursor_updated_at']!,
+          _cursorUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cursor_id')) {
+      context.handle(
+        _cursorIdMeta,
+        cursorId.isAcceptableOrUnknown(data['cursor_id']!, _cursorIdMeta),
+      );
+    }
     return context;
   }
 
@@ -4293,6 +4606,14 @@ class $SyncCursorsTable extends SyncCursors
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_pulled_at'],
       )!,
+      cursorUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cursor_updated_at'],
+      ),
+      cursorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cursor_id'],
+      ),
     );
   }
 
@@ -4306,10 +4627,17 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
   final String userId;
   final String entity;
   final DateTime lastPulledAt;
+
+  /// Exact server `updated_at` (ISO 8601, microseconds) and id of the last
+  /// pulled row: the keyset cursor for the next pull (v3, T55).
+  final String? cursorUpdatedAt;
+  final String? cursorId;
   const SyncCursorRow({
     required this.userId,
     required this.entity,
     required this.lastPulledAt,
+    this.cursorUpdatedAt,
+    this.cursorId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4317,6 +4645,12 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
     map['user_id'] = Variable<String>(userId);
     map['entity'] = Variable<String>(entity);
     map['last_pulled_at'] = Variable<DateTime>(lastPulledAt);
+    if (!nullToAbsent || cursorUpdatedAt != null) {
+      map['cursor_updated_at'] = Variable<String>(cursorUpdatedAt);
+    }
+    if (!nullToAbsent || cursorId != null) {
+      map['cursor_id'] = Variable<String>(cursorId);
+    }
     return map;
   }
 
@@ -4325,6 +4659,12 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
       userId: Value(userId),
       entity: Value(entity),
       lastPulledAt: Value(lastPulledAt),
+      cursorUpdatedAt: cursorUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cursorUpdatedAt),
+      cursorId: cursorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cursorId),
     );
   }
 
@@ -4337,6 +4677,8 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
       userId: serializer.fromJson<String>(json['userId']),
       entity: serializer.fromJson<String>(json['entity']),
       lastPulledAt: serializer.fromJson<DateTime>(json['lastPulledAt']),
+      cursorUpdatedAt: serializer.fromJson<String?>(json['cursorUpdatedAt']),
+      cursorId: serializer.fromJson<String?>(json['cursorId']),
     );
   }
   @override
@@ -4346,6 +4688,8 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
       'userId': serializer.toJson<String>(userId),
       'entity': serializer.toJson<String>(entity),
       'lastPulledAt': serializer.toJson<DateTime>(lastPulledAt),
+      'cursorUpdatedAt': serializer.toJson<String?>(cursorUpdatedAt),
+      'cursorId': serializer.toJson<String?>(cursorId),
     };
   }
 
@@ -4353,10 +4697,16 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
     String? userId,
     String? entity,
     DateTime? lastPulledAt,
+    Value<String?> cursorUpdatedAt = const Value.absent(),
+    Value<String?> cursorId = const Value.absent(),
   }) => SyncCursorRow(
     userId: userId ?? this.userId,
     entity: entity ?? this.entity,
     lastPulledAt: lastPulledAt ?? this.lastPulledAt,
+    cursorUpdatedAt: cursorUpdatedAt.present
+        ? cursorUpdatedAt.value
+        : this.cursorUpdatedAt,
+    cursorId: cursorId.present ? cursorId.value : this.cursorId,
   );
   SyncCursorRow copyWithCompanion(SyncCursorsCompanion data) {
     return SyncCursorRow(
@@ -4365,6 +4715,10 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
       lastPulledAt: data.lastPulledAt.present
           ? data.lastPulledAt.value
           : this.lastPulledAt,
+      cursorUpdatedAt: data.cursorUpdatedAt.present
+          ? data.cursorUpdatedAt.value
+          : this.cursorUpdatedAt,
+      cursorId: data.cursorId.present ? data.cursorId.value : this.cursorId,
     );
   }
 
@@ -4373,37 +4727,48 @@ class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
     return (StringBuffer('SyncCursorRow(')
           ..write('userId: $userId, ')
           ..write('entity: $entity, ')
-          ..write('lastPulledAt: $lastPulledAt')
+          ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('cursorUpdatedAt: $cursorUpdatedAt, ')
+          ..write('cursorId: $cursorId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(userId, entity, lastPulledAt);
+  int get hashCode =>
+      Object.hash(userId, entity, lastPulledAt, cursorUpdatedAt, cursorId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncCursorRow &&
           other.userId == this.userId &&
           other.entity == this.entity &&
-          other.lastPulledAt == this.lastPulledAt);
+          other.lastPulledAt == this.lastPulledAt &&
+          other.cursorUpdatedAt == this.cursorUpdatedAt &&
+          other.cursorId == this.cursorId);
 }
 
 class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
   final Value<String> userId;
   final Value<String> entity;
   final Value<DateTime> lastPulledAt;
+  final Value<String?> cursorUpdatedAt;
+  final Value<String?> cursorId;
   final Value<int> rowid;
   const SyncCursorsCompanion({
     this.userId = const Value.absent(),
     this.entity = const Value.absent(),
     this.lastPulledAt = const Value.absent(),
+    this.cursorUpdatedAt = const Value.absent(),
+    this.cursorId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncCursorsCompanion.insert({
     required String userId,
     required String entity,
     required DateTime lastPulledAt,
+    this.cursorUpdatedAt = const Value.absent(),
+    this.cursorId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
        entity = Value(entity),
@@ -4412,12 +4777,16 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
     Expression<String>? userId,
     Expression<String>? entity,
     Expression<DateTime>? lastPulledAt,
+    Expression<String>? cursorUpdatedAt,
+    Expression<String>? cursorId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (userId != null) 'user_id': userId,
       if (entity != null) 'entity': entity,
       if (lastPulledAt != null) 'last_pulled_at': lastPulledAt,
+      if (cursorUpdatedAt != null) 'cursor_updated_at': cursorUpdatedAt,
+      if (cursorId != null) 'cursor_id': cursorId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4426,12 +4795,16 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
     Value<String>? userId,
     Value<String>? entity,
     Value<DateTime>? lastPulledAt,
+    Value<String?>? cursorUpdatedAt,
+    Value<String?>? cursorId,
     Value<int>? rowid,
   }) {
     return SyncCursorsCompanion(
       userId: userId ?? this.userId,
       entity: entity ?? this.entity,
       lastPulledAt: lastPulledAt ?? this.lastPulledAt,
+      cursorUpdatedAt: cursorUpdatedAt ?? this.cursorUpdatedAt,
+      cursorId: cursorId ?? this.cursorId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4448,6 +4821,12 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
     if (lastPulledAt.present) {
       map['last_pulled_at'] = Variable<DateTime>(lastPulledAt.value);
     }
+    if (cursorUpdatedAt.present) {
+      map['cursor_updated_at'] = Variable<String>(cursorUpdatedAt.value);
+    }
+    if (cursorId.present) {
+      map['cursor_id'] = Variable<String>(cursorId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4460,6 +4839,8 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
           ..write('userId: $userId, ')
           ..write('entity: $entity, ')
           ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('cursorUpdatedAt: $cursorUpdatedAt, ')
+          ..write('cursorId: $cursorId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4510,6 +4891,7 @@ typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   required String id,
   Value<String?> displayName,
   Value<String> preferredCurrency,
@@ -4525,6 +4907,7 @@ typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   Value<String> id,
   Value<String?> displayName,
   Value<String> preferredCurrency,
@@ -4563,6 +4946,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4633,6 +5021,11 @@ class $$ProfilesTableOrderingComposer
 
   ColumnOrderings<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4707,6 +5100,11 @@ class $$ProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -4773,6 +5171,7 @@ class $$ProfilesTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String?> displayName = const Value.absent(),
                 Value<String> preferredCurrency = const Value.absent(),
@@ -4787,6 +5186,7 @@ class $$ProfilesTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 displayName: displayName,
                 preferredCurrency: preferredCurrency,
@@ -4803,6 +5203,7 @@ class $$ProfilesTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 required String id,
                 Value<String?> displayName = const Value.absent(),
                 Value<String> preferredCurrency = const Value.absent(),
@@ -4817,6 +5218,7 @@ class $$ProfilesTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 displayName: displayName,
                 preferredCurrency: preferredCurrency,
@@ -4863,6 +5265,7 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   required String id,
   required String userId,
   required String name,
@@ -4879,6 +5282,7 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   Value<String> id,
   Value<String> userId,
   Value<String> name,
@@ -4941,6 +5345,11 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5044,6 +5453,11 @@ class $$WalletsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5117,6 +5531,11 @@ class $$WalletsTableAnnotationComposer
 
   GeneratedColumn<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => column,
   );
 
@@ -5209,6 +5628,7 @@ class $$WalletsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> userId = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -5224,6 +5644,7 @@ class $$WalletsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 name: name,
@@ -5241,6 +5662,7 @@ class $$WalletsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 required String id,
                 required String userId,
                 required String name,
@@ -5256,6 +5678,7 @@ class $$WalletsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 name: name,
@@ -5328,6 +5751,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   required String id,
   Value<String?> userId,
   required String name,
@@ -5345,6 +5769,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   Value<String> id,
   Value<String?> userId,
   Value<String> name,
@@ -5427,6 +5852,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5560,6 +5990,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5638,6 +6073,11 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => column,
   );
 
@@ -5754,6 +6194,7 @@ class $$CategoriesTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -5770,6 +6211,7 @@ class $$CategoriesTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 name: name,
@@ -5788,6 +6230,7 @@ class $$CategoriesTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 required String id,
                 Value<String?> userId = const Value.absent(),
                 required String name,
@@ -5804,6 +6247,7 @@ class $$CategoriesTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 name: name,
@@ -5903,6 +6347,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<DateTime> localUpdatedAt,
       Value<DateTime?> serverUpdatedAt,
       Value<String?> lastSyncError,
+      Value<int> syncAttempts,
       required String id,
       required String userId,
       required String walletId,
@@ -5924,6 +6369,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<DateTime> localUpdatedAt,
       Value<DateTime?> serverUpdatedAt,
       Value<String?> lastSyncError,
+      Value<int> syncAttempts,
       Value<String> id,
       Value<String> userId,
       Value<String> walletId,
@@ -6006,6 +6452,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6137,6 +6588,11 @@ class $$TransactionsTableOrderingComposer
 
   ColumnOrderings<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6272,6 +6728,11 @@ class $$TransactionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -6388,6 +6849,7 @@ class $$TransactionsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> userId = const Value.absent(),
                 Value<String> walletId = const Value.absent(),
@@ -6407,6 +6869,7 @@ class $$TransactionsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 walletId: walletId,
@@ -6428,6 +6891,7 @@ class $$TransactionsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 required String id,
                 required String userId,
                 required String walletId,
@@ -6447,6 +6911,7 @@ class $$TransactionsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 walletId: walletId,
@@ -6543,6 +7008,7 @@ typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   required String id,
   required String userId,
   Value<String?> categoryId,
@@ -6560,6 +7026,7 @@ typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
   Value<DateTime> localUpdatedAt,
   Value<DateTime?> serverUpdatedAt,
   Value<String?> lastSyncError,
+  Value<int> syncAttempts,
   Value<String> id,
   Value<String> userId,
   Value<String?> categoryId,
@@ -6622,6 +7089,11 @@ class $$BudgetsTableFilterComposer
 
   ColumnFilters<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6720,6 +7192,11 @@ class $$BudgetsTableOrderingComposer
 
   ColumnOrderings<String> get lastSyncError => $composableBuilder(
     column: $table.lastSyncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6822,6 +7299,11 @@ class $$BudgetsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get syncAttempts => $composableBuilder(
+    column: $table.syncAttempts,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -6907,6 +7389,7 @@ class $$BudgetsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> userId = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
@@ -6923,6 +7406,7 @@ class $$BudgetsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 categoryId: categoryId,
@@ -6941,6 +7425,7 @@ class $$BudgetsTableTableManager
                 Value<DateTime> localUpdatedAt = const Value.absent(),
                 Value<DateTime?> serverUpdatedAt = const Value.absent(),
                 Value<String?> lastSyncError = const Value.absent(),
+                Value<int> syncAttempts = const Value.absent(),
                 required String id,
                 required String userId,
                 Value<String?> categoryId = const Value.absent(),
@@ -6957,6 +7442,7 @@ class $$BudgetsTableTableManager
                 localUpdatedAt: localUpdatedAt,
                 serverUpdatedAt: serverUpdatedAt,
                 lastSyncError: lastSyncError,
+                syncAttempts: syncAttempts,
                 id: id,
                 userId: userId,
                 categoryId: categoryId,
@@ -7039,6 +7525,8 @@ typedef $$SyncCursorsTableCreateCompanionBuilder =
       required String userId,
       required String entity,
       required DateTime lastPulledAt,
+      Value<String?> cursorUpdatedAt,
+      Value<String?> cursorId,
       Value<int> rowid,
     });
 typedef $$SyncCursorsTableUpdateCompanionBuilder =
@@ -7046,6 +7534,8 @@ typedef $$SyncCursorsTableUpdateCompanionBuilder =
       Value<String> userId,
       Value<String> entity,
       Value<DateTime> lastPulledAt,
+      Value<String?> cursorUpdatedAt,
+      Value<String?> cursorId,
       Value<int> rowid,
     });
 
@@ -7070,6 +7560,16 @@ class $$SyncCursorsTableFilterComposer
 
   ColumnFilters<DateTime> get lastPulledAt => $composableBuilder(
     column: $table.lastPulledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cursorUpdatedAt => $composableBuilder(
+    column: $table.cursorUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cursorId => $composableBuilder(
+    column: $table.cursorId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7097,6 +7597,16 @@ class $$SyncCursorsTableOrderingComposer
     column: $table.lastPulledAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get cursorUpdatedAt => $composableBuilder(
+    column: $table.cursorUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cursorId => $composableBuilder(
+    column: $table.cursorId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncCursorsTableAnnotationComposer
@@ -7118,6 +7628,14 @@ class $$SyncCursorsTableAnnotationComposer
     column: $table.lastPulledAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get cursorUpdatedAt => $composableBuilder(
+    column: $table.cursorUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cursorId =>
+      $composableBuilder(column: $table.cursorId, builder: (column) => column);
 }
 
 class $$SyncCursorsTableTableManager
@@ -7154,11 +7672,15 @@ class $$SyncCursorsTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> entity = const Value.absent(),
                 Value<DateTime> lastPulledAt = const Value.absent(),
+                Value<String?> cursorUpdatedAt = const Value.absent(),
+                Value<String?> cursorId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncCursorsCompanion(
                 userId: userId,
                 entity: entity,
                 lastPulledAt: lastPulledAt,
+                cursorUpdatedAt: cursorUpdatedAt,
+                cursorId: cursorId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7166,11 +7688,15 @@ class $$SyncCursorsTableTableManager
                 required String userId,
                 required String entity,
                 required DateTime lastPulledAt,
+                Value<String?> cursorUpdatedAt = const Value.absent(),
+                Value<String?> cursorId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncCursorsCompanion.insert(
                 userId: userId,
                 entity: entity,
                 lastPulledAt: lastPulledAt,
+                cursorUpdatedAt: cursorUpdatedAt,
+                cursorId: cursorId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

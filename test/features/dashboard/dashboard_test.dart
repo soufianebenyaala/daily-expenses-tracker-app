@@ -13,6 +13,7 @@ import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calcu
 import 'package:daily_expenses_tracker/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/pages/home_page.dart';
+import 'package:daily_expenses_tracker/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:daily_expenses_tracker/features/transactions/data/repositories/local_transaction_repository.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/fakes.dart';
 import '../../helpers/test_database.dart';
 
 Money tnd(String s) => Money.tryParse(s, Currency.tnd)!;
@@ -289,8 +291,11 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        home: BlocProvider.value(
-          value: bloc,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider(create: (_) => SyncCubit(FakeSyncController())),
+          ],
           child: HomePage(
             onSeeAll: () => seeAll++,
             onOpenBudgets: () {},
