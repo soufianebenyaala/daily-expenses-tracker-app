@@ -1,22 +1,20 @@
-import 'package:daily_expenses_tracker/screens/home_screen.dart';
+import 'package:daily_expenses_tracker/app/app.dart';
+import 'package:daily_expenses_tracker/app/config_error_app.dart';
+import 'package:daily_expenses_tracker/core/config/app_config.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Bootstrap only: read configuration, then start the app.
+///
+/// Supabase, dependency injection and the database are initialised here in
+/// later tasks (T12, T21).
 void main() {
-  runApp(const ExpensesApp());
-}
-
-class ExpensesApp extends StatelessWidget {
-  const ExpensesApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Daily Expenses',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      ),
-      home: const HomeScreen(),
-    );
+  WidgetsFlutterBinding.ensureInitialized();
+  final AppConfig config;
+  try {
+    config = AppConfig.fromEnvironment();
+  } on ConfigurationException catch (e) {
+    runApp(ConfigErrorApp(problems: e.problems));
+    return;
   }
+  runApp(ExpensesApp(config: config));
 }
