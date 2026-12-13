@@ -52,7 +52,9 @@ dev_dependencies:
   bloc_test: ^10.0.2
   build_runner: ^2.17.1
   drift_dev: ^2.36.0
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -99,3 +101,22 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App icons and splash screen (T71). Regenerate after changing the images:
+#   dart run flutter_launcher_icons && dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/icon.png
+  adaptive_icon_background: "#00897B"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+  remove_alpha_ios: true
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#00897B"
+  image: assets/branding/splash.png
+  android_12:
+    color: "#00897B"
+    image: assets/branding/icon_foreground.png
+  web: false

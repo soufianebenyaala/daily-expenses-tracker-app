@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sync with Supabase (release builds have no INTERNET permission by
+         default) and connectivity hints for sync. No other permissions. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
         android:label="Daily Expenses"
         android:name="${applicationName}"
