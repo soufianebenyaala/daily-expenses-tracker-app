@@ -97,6 +97,7 @@ class CategoryAvatar extends StatelessWidget {
     required this.color,
     this.size = 40,
     this.dimmed = false,
+    this.inverted = false,
     super.key,
   });
 
@@ -105,17 +106,20 @@ class CategoryAvatar extends StatelessWidget {
   final double size;
   final bool dimmed;
 
+  /// Draws the avatar in white, for use on an ink (selected) background.
+  final bool inverted;
+
   @override
   Widget build(BuildContext context) {
-    final base = categoryColor(color);
+    final base = inverted ? Colors.white : categoryColor(color);
     final c = dimmed ? base.withValues(alpha: 0.4) : base;
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.18),
-          shape: BoxShape.circle,
+          color: c.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(size / 3),
         ),
         child: Icon(categoryIcon(icon), color: c, size: size * 0.55),
       ),
@@ -147,6 +151,7 @@ class CategoryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    bool selected(Category c) => c.id == selectedId;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -157,18 +162,18 @@ class CategoryGrid extends StatelessWidget {
             button: true,
             child: InkWell(
               key: Key('category.${c.id}'),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               onTap: () => onSelected(c),
               child: Container(
                 width: 76,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  color: selected(c)
+                      ? scheme.primary
+                      : scheme.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: c.id == selectedId
-                        ? scheme.primary
-                        : Colors.transparent,
-                    width: 2,
+                    color: selected(c) ? scheme.primary : scheme.outlineVariant,
                   ),
                 ),
                 child: Column(
@@ -180,6 +185,7 @@ class CategoryGrid extends StatelessWidget {
                           icon: c.icon,
                           color: c.color,
                           dimmed: !(isEnabled?.call(c) ?? true),
+                          inverted: selected(c),
                         ),
                         if (hasChildren?.call(c) ?? false)
                           PositionedDirectional(
@@ -190,7 +196,9 @@ class CategoryGrid extends StatelessWidget {
                                   ? Icons.chevron_left
                                   : Icons.chevron_right,
                               size: 18,
-                              color: scheme.onSurfaceVariant,
+                              color: selected(c)
+                                  ? scheme.onPrimary
+                                  : scheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -200,7 +208,10 @@ class CategoryGrid extends StatelessWidget {
                       categoryLabel(c, l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: selected(c) ? scheme.onPrimary : null,
+                      ),
                     ),
                   ],
                 ),

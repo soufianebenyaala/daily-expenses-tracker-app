@@ -1,4 +1,5 @@
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
+import 'package:daily_expenses_tracker/core/widgets/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Centered, scrollable, width-limited column used by every auth screen.
@@ -29,6 +30,8 @@ class AuthLayout extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Center(child: AppLogo(size: 72)),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       title,
                       style: theme.textTheme.headlineMedium,

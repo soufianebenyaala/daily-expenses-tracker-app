@@ -19,6 +19,10 @@ dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 ```
 
+The images are the "Ledger receipt" logo (ink `#2F3A8F` tile, saffron coin).
+After regenerating, revert the tool's unrelated rewrites of
+`ios/Runner/Info.plist` and `ios/Runner.xcodeproj/project.pbxproj`.
+
 ## Permissions
 
 Android: `INTERNET` (sync with Supabase) and `ACCESS_NETWORK_STATE`

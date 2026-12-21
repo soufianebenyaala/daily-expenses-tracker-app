@@ -1,4 +1,5 @@
 import 'package:daily_expenses_tracker/app/theme/app_colors.dart';
+import 'package:daily_expenses_tracker/app/theme/app_theme.dart';
 import 'package:daily_expenses_tracker/core/utils/formatters.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
@@ -13,12 +14,16 @@ class TransactionTile extends StatelessWidget {
     required this.transaction,
     required this.category,
     this.onTap,
+    this.contentPadding,
     super.key,
   });
 
   final Transaction transaction;
   final Category? category;
   final VoidCallback? onTap;
+
+  /// Overrides the list tile's horizontal padding.
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +36,27 @@ class TransactionTile extends StatelessWidget {
     final title = t.title.isNotEmpty ? t.title : categoryName;
     final time = DateFormatter(locale).time(t.occurredAt.toLocal());
     final amount = MoneyFormatter(locale).format(t.amount);
-    final amountText = Text(
-      // The sign and colour both carry the direction (not colour alone).
-      '${income ? '+' : '−'}$amount',
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: income ? colors.income : colors.expense,
-        fontWeight: FontWeight.w600,
-      ),
+    final color = income ? colors.income : colors.expense;
+    final amountText = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Icon(
+            income ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+            size: 18,
+            color: color,
+          ),
+        ),
+        Flexible(
+          child: Text(
+            // The sign, arrow and colour all carry the direction.
+            '${income ? '+' : '−'}$amount',
+            style: AppFonts.amount(
+              Theme.of(context).textTheme.titleMedium,
+            ).copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
     final details = Text(
       t.title.isNotEmpty ? '$categoryName · $time' : time,
@@ -49,9 +68,11 @@ class TransactionTile extends StatelessWidget {
     final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
     return ListTile(
       onTap: onTap,
+      contentPadding: contentPadding,
       leading: CategoryAvatar(
         icon: category?.icon ?? 'circle',
         color: category?.color ?? '#808080',
+        size: 42,
       ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: largeText

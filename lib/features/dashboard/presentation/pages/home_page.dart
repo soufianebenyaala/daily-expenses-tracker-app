@@ -1,8 +1,10 @@
 import 'package:daily_expenses_tracker/app/theme/app_colors.dart';
+import 'package:daily_expenses_tracker/app/theme/app_theme.dart';
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/money/money.dart';
 import 'package:daily_expenses_tracker/core/utils/formatters.dart';
 import 'package:daily_expenses_tracker/core/widgets/app_card.dart';
+import 'package:daily_expenses_tracker/core/widgets/brand.dart';
 import 'package:daily_expenses_tracker/core/widgets/empty_state.dart';
 import 'package:daily_expenses_tracker/core/widgets/error_view.dart';
 import 'package:daily_expenses_tracker/core/widgets/loading_view.dart';
@@ -42,8 +44,8 @@ class HomePage extends StatelessWidget {
         final bloc = context.read<DashboardBloc>();
         return Scaffold(
           appBar: AppBar(
-            title: Text(l10n.appTitle),
-            actions: const [SyncStatusButton()],
+            title: AppWordmark.fromTitle(l10n.appTitle),
+            actions: const [SyncStatusButton(), SizedBox(width: 8)],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
               child: MonthSelector(
@@ -104,12 +106,7 @@ class _Content extends StatelessWidget {
         96,
       ),
       children: [
-        _BalanceCard(balance: state.balance, money: money),
-        const SizedBox(height: AppSpacing.md),
-        if (totals == null)
-          const SizedBox(height: 96, child: LoadingView())
-        else
-          _TotalsRow(totals: totals, money: money),
+        _BalanceCard(balance: state.balance, totals: totals, money: money),
         const SizedBox(height: AppSpacing.md),
         _BudgetCard(
           progress: state.budgetProgress,
@@ -142,71 +139,130 @@ class _Content extends StatelessWidget {
             ),
           )
         else
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final t in state.recent)
-                  TransactionTile(
-                    transaction: t,
-                    category: state.categories[t.categoryId],
-                    onTap: () => onOpenTransaction(t),
-                  ),
-              ],
+          for (final t in state.recent) ...[
+            const DashedDivider(),
+            TransactionTile(
+              transaction: t,
+              category: state.categories[t.categoryId],
+              contentPadding: EdgeInsets.zero,
+              onTap: () => onOpenTransaction(t),
             ),
-          ),
+          ],
       ],
     );
   }
 }
 
+/// Ink receipt card: balance with this month's income and expenses, a
+/// saffron coin and a torn edge, as in the "Ledger receipt" logo.
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.balance, required this.money});
+  const _BalanceCard({
+    required this.balance,
+    required this.totals,
+    required this.money,
+  });
 
   final Money? balance;
+  final PeriodTotals? totals;
   final MoneyFormatter money;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = AppSemanticColors.of(context);
     final b = balance;
-    return Card.filled(
-      color: theme.colorScheme.primaryContainer,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.balance,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onPrimaryContainer,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                b == null ? '…' : money.format(b),
-                key: const Key('dashboard.balance'),
-                style: theme.textTheme.headlineLarge?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.w700,
+    final t = totals;
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadii.lg + 4),
+          ),
+          child: ColoredBox(
+            color: colors.brandCard,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  end: -26,
+                  top: -26,
+                  child: ExcludeSemantics(
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.accent.withValues(alpha: 0.95),
+                      ),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colors.accentDeep,
+                            width: 5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.balance,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: colors.onBrandCardMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Padding(
+                        // Keeps the amount clear of the coin.
+                        padding: const EdgeInsetsDirectional.only(end: 56),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            b == null ? '…' : money.format(b),
+                            key: const Key('dashboard.balance'),
+                            style:
+                                AppFonts.amount(theme.textTheme.headlineLarge)
+                                    .copyWith(
+                                      color: colors.onBrandCard,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (t == null)
+                        LinearProgressIndicator(
+                          color: colors.accent,
+                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                        )
+                      else
+                        _Totals(totals: t, money: money),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        ReceiptEdge(color: colors.brandCard),
+      ],
     );
   }
 }
 
-class _TotalsRow extends StatelessWidget {
-  const _TotalsRow({required this.totals, required this.money});
+class _Totals extends StatelessWidget {
+  const _Totals({required this.totals, required this.money});
 
   final PeriodTotals totals;
   final MoneyFormatter money;
@@ -214,51 +270,108 @@ class _TotalsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final colors = AppSemanticColors.of(context);
     final net = totals.net;
-    Widget tile(String label, String value, Color? color, Key key) => Expanded(
-      child: AppCard(
+    Widget tile(
+      String label,
+      String value,
+      Color color,
+      IconData icon,
+      Key key,
+    ) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onBrandCardMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 value,
                 key: key,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppFonts.amount(
+                  theme.textTheme.titleMedium,
+                ).copyWith(color: color, fontWeight: FontWeight.w600),
               ),
             ),
           ],
         ),
       ),
     );
-    return Row(
-      spacing: AppSpacing.sm,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        tile(
-          l10n.monthIncome,
-          money.format(totals.income),
-          colors.income,
-          const Key('dashboard.income'),
+        Row(
+          spacing: 10,
+          children: [
+            tile(
+              l10n.monthIncome,
+              money.format(totals.income),
+              colors.brandIncome,
+              Icons.keyboard_arrow_up,
+              const Key('dashboard.income'),
+            ),
+            tile(
+              l10n.monthExpenses,
+              money.format(totals.expenses),
+              colors.brandExpense,
+              Icons.keyboard_arrow_down,
+              const Key('dashboard.expenses'),
+            ),
+          ],
         ),
-        tile(
-          l10n.monthExpenses,
-          money.format(totals.expenses),
-          colors.expense,
-          const Key('dashboard.expenses'),
-        ),
-        tile(
-          l10n.netCashFlow,
-          money.format(net),
-          net.isNegative ? colors.expense : null,
-          const Key('dashboard.net'),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                l10n.netCashFlow,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onBrandCardMuted,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  money.format(net),
+                  key: const Key('dashboard.net'),
+                  style: AppFonts.amount(theme.textTheme.bodyMedium).copyWith(
+                    color: net.isNegative
+                        ? colors.brandExpense
+                        : colors.onBrandCard,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -303,9 +416,10 @@ class _BudgetCard extends StatelessWidget {
           else ...[
             LinearProgressIndicator(
               value: p.fraction,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-              color: p.isOver ? colors.expense : theme.colorScheme.primary,
+              minHeight: 10,
+              borderRadius: BorderRadius.circular(999),
+              color: p.isOver ? colors.expense : colors.accent,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -444,7 +558,10 @@ class _SectionHeader extends StatelessWidget {
           child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
       ),
-      if (action case final a?) Flexible(child: a),
+      if (action case final a?)
+        Flexible(
+          child: Align(alignment: AlignmentDirectional.centerEnd, child: a),
+        ),
     ],
   );
 }

@@ -1,3 +1,4 @@
+import 'package:daily_expenses_tracker/app/theme/app_theme.dart';
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/features/transactions/presentation/utils/amount_input.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
@@ -42,14 +43,16 @@ class AmountDisplay extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: shown,
-                    style: theme.textTheme.displayMedium?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppFonts.amount(
+                      theme.textTheme.displayMedium,
+                    ).copyWith(color: color, fontWeight: FontWeight.w700),
                   ),
                   TextSpan(
                     text: ' $currencyCode',
-                    style: theme.textTheme.titleLarge?.copyWith(color: color),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -78,6 +81,10 @@ class AmountKeypad extends StatelessWidget {
   final ValueChanged<AmountKey> onKey;
   final bool allowDecimal;
 
+  static TextStyle _digitStyle(BuildContext context) => AppFonts.amount(
+    Theme.of(context).textTheme.headlineSmall,
+  ).copyWith(fontWeight: FontWeight.w500);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -96,6 +103,15 @@ class AmountKeypad extends StatelessWidget {
                 child: TextButton(
                   key: Key('keypad.$id'),
                   onPressed: () => onKey(k),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerLowest,
+                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
                   child: child,
                 ),
               ),
@@ -104,7 +120,7 @@ class AmountKeypad extends StatelessWidget {
         );
     Widget digit(int d) => key(
       '$d',
-      Text('$d', style: Theme.of(context).textTheme.headlineSmall),
+      Text('$d', style: _digitStyle(context)),
       DigitKey(d),
     );
     return Directionality(
@@ -123,7 +139,7 @@ class AmountKeypad extends StatelessWidget {
               if (allowDecimal)
                 key(
                   'decimal',
-                  Text(sep, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(sep, style: _digitStyle(context)),
                   const DecimalKey(),
                   label: l10n.keypadDecimal,
                 )

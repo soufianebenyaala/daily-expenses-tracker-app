@@ -1,5 +1,6 @@
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/utils/formatters.dart';
+import 'package:daily_expenses_tracker/core/widgets/brand.dart';
 import 'package:daily_expenses_tracker/core/widgets/empty_state.dart';
 import 'package:daily_expenses_tracker/core/widgets/error_view.dart';
 import 'package:daily_expenses_tracker/core/widgets/loading_view.dart';
@@ -217,54 +218,62 @@ class _History extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<TransactionsBloc>();
-    final items = <Widget>[];
-    DateTime? currentDay;
+    final theme = Theme.of(context);
+    final paper = theme.colorScheme.surfaceContainerLowest;
+    // Each local day is one receipt: a card with dashed rows and a torn edge.
+    final days = <(DateTime, List<Transaction>)>[];
     for (final t in state.transactions) {
       final local = t.occurredAt.toLocal();
       final day = DateTime(local.year, local.month, local.day);
-      if (day != currentDay) {
-        currentDay = day;
-        items.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.xs,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                _dayLabel(context, day),
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-          ),
-        );
-      }
+      if (days.isEmpty || days.last.$1 != day) days.add((day, []));
+      days.last.$2.add(t);
+    }
+    final items = <Widget>[];
+    for (final (day, transactions) in days) {
       items.add(
-        Dismissible(
-          key: ValueKey('transaction.${t.id}'),
-          direction: DismissDirection.endToStart,
-          background: ColoredBox(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Icon(
-                  Icons.delete_outline,
-                  color: Theme.of(context).colorScheme.onErrorContainer,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            0,
+          ),
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadii.lg),
+                ),
+                child: Material(
+                  color: paper,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          14,
+                          AppSpacing.md,
+                          6,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            _dayLabel(context, day),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                      ),
+                      for (final t in transactions) ...[
+                        const DashedDivider(),
+                        _row(context, bloc, t),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
-          confirmDismiss: (_) => confirmDeleteTransaction(context),
-          onDismissed: (_) => bloc.add(TransactionsDeleteRequested(t.id)),
-          child: TransactionTile(
-            transaction: t,
-            category: state.categories[t.categoryId],
-            onTap: () => onOpen(t),
+              ReceiptEdge(color: paper, height: 10),
+            ],
           ),
         ),
       );
@@ -275,4 +284,30 @@ class _History extends StatelessWidget {
       children: items,
     );
   }
+
+  Widget _row(BuildContext context, TransactionsBloc bloc, Transaction t) =>
+      Dismissible(
+        key: ValueKey('transaction.${t.id}'),
+        direction: DismissDirection.endToStart,
+        background: ColoredBox(
+          color: Theme.of(context).colorScheme.errorContainer,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.onErrorContainer,
+              ),
+            ),
+          ),
+        ),
+        confirmDismiss: (_) => confirmDeleteTransaction(context),
+        onDismissed: (_) => bloc.add(TransactionsDeleteRequested(t.id)),
+        child: TransactionTile(
+          transaction: t,
+          category: state.categories[t.categoryId],
+          onTap: () => onOpen(t),
+        ),
+      );
 }
