@@ -16,10 +16,11 @@ begin
   execute 'set role authenticated';
 end $$;
 
--- Existing categories stay root categories with their ids.
+-- Existing categories stay root categories with their ids (12 original
+-- roots plus 4 new roots from 20261221000100; Bills was reused).
 do $$ begin
-  assert (select count(*) from public.categories where user_id is null and parent_id is null) = 12,
-    'FAIL: system categories are not all roots';
+  assert (select count(*) from public.categories where user_id is null and parent_id is null) = 16,
+    'FAIL: unexpected number of system root categories';
   assert exists (select 1 from public.categories where id = '1453d32b-bcc0-5c64-b44d-474ec117d6f8'),
     'FAIL: Food id changed';
 end $$;

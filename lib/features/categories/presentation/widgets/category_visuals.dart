@@ -1,5 +1,6 @@
 import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/system_category_labels.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +38,27 @@ const _icons = <String, IconData>{
   'add_circle': Icons.add_circle,
   'more_horiz': Icons.more_horiz,
   'circle': Icons.circle,
+  // Default expense hierarchy.
+  'shopping_basket': Icons.shopping_basket,
+  'eco': Icons.eco,
+  'local_florist': Icons.local_florist,
+  'grain': Icons.grain,
+  'set_meal': Icons.set_meal,
+  'bakery_dining': Icons.bakery_dining,
+  'egg': Icons.egg,
+  'lunch_dining': Icons.lunch_dining,
+  'cake': Icons.cake,
+  'cookie': Icons.cookie,
+  'breakfast_dining': Icons.breakfast_dining,
+  'tapas': Icons.tapas,
+  'local_drink': Icons.local_drink,
+  'coffee': Icons.coffee,
+  'emoji_food_beverage': Icons.emoji_food_beverage,
+  'water_drop': Icons.water_drop,
+  'restaurant_menu': Icons.restaurant_menu,
+  'outdoor_grill': Icons.outdoor_grill,
+  'soup_kitchen': Icons.soup_kitchen,
+  'key': Icons.key,
 };
 
 /// Parses `#RRGGBB`; falls back to grey.
@@ -49,6 +71,8 @@ Color categoryColor(String hex) {
 /// shown as the user typed them.
 String categoryLabel(Category category, AppLocalizations l10n) {
   if (!category.isSystem) return category.name;
+  final byId = systemCategoryLabel(category.id, l10n);
+  if (byId != null) return byId;
   return switch (category.name) {
     'Food' => l10n.catFood,
     'Transport' => l10n.catTransport,

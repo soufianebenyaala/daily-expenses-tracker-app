@@ -7,7 +7,10 @@ locally before anything goes to Supabase. Sync runs in the background.
 
 `wallets`, custom `categories`, `transactions` and `budgets` of the signed-in
 user. System categories are seeded locally with the same ids as on the server
-and never uploaded. Profiles (preferences) follow with Settings (T60).
+and never uploaded or pulled: `AppDatabase.seedSystemCategories` upserts the
+bundled list (`seed_data.dart`, parents first) on every open, so app updates
+bring new built-in categories and subcategories to existing installs. User
+rows are never touched by the seed. Profiles (preferences) follow with Settings (T60).
 
 ## Local metadata (Drift, never sent to Supabase)
 

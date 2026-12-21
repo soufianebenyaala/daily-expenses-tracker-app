@@ -254,7 +254,10 @@ void main() {
         delete: DeleteCategory(repo),
       );
       await cubit.stream.firstWhere((s) => s.status == CategoriesStatus.ready);
-      expect(cubit.state.active(TransactionType.expense), hasLength(8));
+      expect(
+        cubit.state.active(TransactionType.expense),
+        hasLength(systemExpenseCount),
+      );
       expect(cubit.state.active(TransactionType.income), hasLength(4));
       expect(cubit.state.inactive(TransactionType.expense).single.id, c.id);
       await cubit.setActive(
@@ -290,7 +293,9 @@ void main() {
       await tester.scrollUntilVisible(save, 300, scrollable: listScrollable);
       await tester.tap(save);
       await tester.pump();
-      expect(find.text('Enter a name.'), findsOneWidget);
+      final error = find.text('Enter a name.');
+      await tester.scrollUntilVisible(error, -300, scrollable: listScrollable);
+      expect(error, findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('categoryForm.name')),

@@ -38,11 +38,13 @@ do $$ begin
 end $$;
 rollback;
 
--- T10: seed is idempotent (re-run the seed file) and categories are distinct.
+-- T10: seeds are idempotent (re-run the seed files in order) and categories
+-- are distinct: 12 original + 52 from the default expense hierarchy.
 \ir ../migrations/20261212000400_seed_system_categories.sql
+\ir ../migrations/20261221000100_default_expense_subcategories.sql
 do $$ begin
-  assert (select count(*) from public.categories where user_id is null) = 12, 'FAIL: seed not idempotent';
-  assert (select count(*) from public.categories where user_id is null and type = 'expense') = 8, 'expense set';
+  assert (select count(*) from public.categories where user_id is null) = 64, 'FAIL: seed not idempotent';
+  assert (select count(*) from public.categories where user_id is null and type = 'expense') = 60, 'expense set';
   assert (select count(*) from public.categories where user_id is null and type = 'income') = 4, 'income set';
 end $$;
 
@@ -78,7 +80,7 @@ from public.wallets w;
 do $$ begin
   assert (select count(*) from public.wallets) = 1, 'A should see only own wallet';
   assert (select count(*) from public.profiles) = 1, 'A should see only own profile';
-  assert (select count(*) from public.categories) = 12, 'A should see system categories';
+  assert (select count(*) from public.categories) = 64, 'A should see system categories';
 end $$;
 
 -- Category type must match transaction type.

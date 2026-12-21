@@ -13,3 +13,4 @@ for f in "$here"/../migrations/*.sql; do
 done
 psql "$url" -q -v ON_ERROR_STOP=1 -f "$here/rls_test.sql"
 psql "$url" -q -v ON_ERROR_STOP=1 -f "$here/category_hierarchy_test.sql"
+psql "$url" -q -v ON_ERROR_STOP=1 -f "$here/default_categories_test.sql"
