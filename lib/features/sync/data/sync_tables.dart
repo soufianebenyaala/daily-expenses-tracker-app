@@ -53,6 +53,11 @@ abstract class SyncTable<T extends Table, R extends DataClass> {
   /// Hook for table-specific clean-up before a server row is applied.
   Future<void> beforeApply(Map<String, dynamic> json) async {}
 
+  /// Rows uploaded after every table's regular rows (for example category
+  /// tombstones, which the server only accepts once the transactions and
+  /// budgets that used the category are gone).
+  bool isLateUpload(R row) => false;
+
   /// Rows with local changes, oldest change first. Rows that failed
   /// [maxAttempts] times wait for a manual retry unless [includeFailed].
   Future<List<R>> pending(
@@ -260,6 +265,7 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
   Map<String, Object?> toRemote(CategoryRow r) => {
     'id': r.id,
     'user_id': r.userId,
+    'parent_id': r.parentId,
     'name': r.name,
     'type': r.type,
     'icon': r.icon,
@@ -267,6 +273,7 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
     'is_default': false,
     'is_active': r.isActive,
     'created_at': toServerTime(r.createdAt),
+    'deleted_at': r.deletedAt == null ? null : toServerTime(r.deletedAt!),
   };
 
   @override
@@ -275,6 +282,7 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
     return CategoriesCompanion.insert(
       id: j['id'] as String,
       userId: Value(j['user_id'] as String?),
+      parentId: Value(j['parent_id'] as String?),
       name: j['name'] as String,
       type: j['type'] as String,
       icon: Value(j['icon'] as String),
@@ -283,6 +291,7 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
       isActive: Value(j['is_active'] as bool? ?? true),
       createdAt: parseServerTime(j['created_at']),
       updatedAt: updatedAt,
+      deletedAt: Value(parseServerTimeOrNull(j['deleted_at'])),
       serverUpdatedAt: Value(updatedAt),
       localUpdatedAt: Value(updatedAt),
       syncStatus: const Value(SyncStatus.synced),
@@ -291,15 +300,176 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
     );
   }
 
+  /// Uploads parents before children, so the server never sees a child
+  /// whose parent it does not know yet: live rows go up in order of their
+  /// depth in the local hierarchy (roots first). Tombstones go up last
+  /// (see [isLateUpload]), children before parents.
+  @override
+  Future<List<CategoryRow>> pending(
+    String userId, {
+    required int maxAttempts,
+    bool includeFailed = false,
+  }) async {
+    final rows = await super.pending(
+      userId,
+      maxAttempts: maxAttempts,
+      includeFailed: includeFailed,
+    );
+    if (rows.length < 2) return rows;
+    final parents = <String, String?>{
+      for (final c in await db.select(db.categories).get()) c.id: c.parentId,
+    };
+    int depth(String id) {
+      final seen = <String>{id};
+      var d = 0;
+      var p = parents[id];
+      while (p != null && seen.add(p)) {
+        d++;
+        p = parents[p];
+      }
+      return d;
+    }
+
+    final depths = {for (final r in rows) r.id: depth(r.id)};
+    final live = rows.where((r) => r.deletedAt == null).toList();
+    final dead = rows.where((r) => r.deletedAt != null).toList();
+    // List.sort is not stable; keep the oldest change first among equals.
+    final order = {for (final (i, r) in rows.indexed) r.id: i};
+    int byDepth(CategoryRow a, CategoryRow b, {required bool reverse}) {
+      final c = reverse
+          ? depths[b.id]!.compareTo(depths[a.id]!)
+          : depths[a.id]!.compareTo(depths[b.id]!);
+      return c != 0 ? c : order[a.id]!.compareTo(order[b.id]!);
+    }
+
+    live.sort((a, b) => byDepth(a, b, reverse: false));
+    dead.sort((a, b) => byDepth(a, b, reverse: true));
+    return [...live, ...dead];
+  }
+
+  @override
+  bool isLateUpload(CategoryRow row) => row.deletedAt != null;
+
+  /// Applies a server category, then repairs what concurrent edits on
+  /// several devices can leave behind:
+  /// - A tombstone for a category that still has live subcategories,
+  ///   transactions or budgets on this device (created here while another
+  ///   device deleted it) is not applied: the category is restored and the
+  ///   restore is uploaded, so no unsynchronized data loses its category.
+  /// - A move that closes a loop with a pending local move (two devices
+  ///   moved categories under each other) is resolved in favour of the
+  ///   server: the pending local category on the loop moves to the top
+  ///   level and that change is uploaded.
+  @override
+  Future<bool> applyRemote(Map<String, dynamic> json) async {
+    if (json['deleted_at'] != null) {
+      final id = json['id'] as String;
+      if (await _hasLiveDependents(id)) {
+        await _restore(json);
+        return false;
+      }
+    }
+    final applied = await super.applyRemote(json);
+    await _breakLocalCycle(json['id'] as String);
+    return applied;
+  }
+
+  Future<bool> _hasLiveDependents(String id) async {
+    final child =
+        await (db.select(db.categories)
+              ..where((c) => c.parentId.equals(id) & c.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    if (child != null) return true;
+    final t =
+        await (db.select(db.transactions)
+              ..where((t) => t.categoryId.equals(id) & t.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    if (t != null) return true;
+    final b =
+        await (db.select(db.budgets)
+              ..where((b) => b.categoryId.equals(id) & b.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    return b != null;
+  }
+
+  Future<void> _restore(Map<String, dynamic> json) async {
+    final remoteUpdatedAt = parseServerTime(json['updated_at']);
+    final local = await (db.select(
+      db.categories,
+    )..where((c) => c.id.equals(json['id'] as String))).getSingleOrNull();
+    // Keep a newer local edit; otherwise take the server values, minus the
+    // tombstone. Either way the row is pending so the restore goes up.
+    final base = local != null && local.deletedAt == null
+        ? local.toCompanion(true)
+        : (fromRemote(json) as CategoriesCompanion);
+    final localTime =
+        local != null && local.localUpdatedAt.isAfter(remoteUpdatedAt)
+        ? local.localUpdatedAt
+        : remoteUpdatedAt.add(const Duration(seconds: 1));
+    await db
+        .into(db.categories)
+        .insertOnConflictUpdate(
+          base.copyWith(
+            deletedAt: const Value(null),
+            serverUpdatedAt: Value(remoteUpdatedAt),
+            localUpdatedAt: Value(localTime),
+            syncStatus: Value(
+              local == null
+                  ? SyncStatus.pendingCreate
+                  : SyncStatus.pendingUpdate,
+            ),
+          ),
+        );
+  }
+
+  Future<void> _breakLocalCycle(String startId) async {
+    final rows = await db.select(db.categories).get();
+    final byId = {for (final r in rows) r.id: r};
+    final path = <String>[];
+    String? id = startId;
+    while (id != null && byId.containsKey(id)) {
+      if (path.contains(id)) {
+        final loop = path.sublist(path.indexOf(id));
+        // The server hierarchy has no cycles, so a pending local row is
+        // part of the loop: that local move gives way.
+        final local = loop
+            .map((i) => byId[i]!)
+            .where((r) => r.syncStatus != SyncStatus.synced)
+            .firstOrNull;
+        if (local == null) return;
+        await (db.update(
+          db.categories,
+        )..where((c) => c.id.equals(local.id))).write(
+          CategoriesCompanion(
+            parentId: const Value(null),
+            localUpdatedAt: Value(
+              local.localUpdatedAt.add(const Duration(seconds: 1)),
+            ),
+          ),
+        );
+        return;
+      }
+      path.add(id);
+      id = byId[id]!.parentId;
+    }
+  }
+
   /// Two devices may create the same custom category offline. When the
-  /// server already has an active category with the same name and type
-  /// under another id, local transactions and budgets move to the server's
-  /// id and the local duplicate is dropped.
+  /// server already has an active category with the same name, type and
+  /// parent under another id, local transactions, budgets and
+  /// subcategories move to the server's id and the local duplicate is
+  /// dropped.
   @override
   Future<void> beforeApply(Map<String, dynamic> j) async {
     final remoteId = j['id'] as String;
     final userId = j['user_id'] as String?;
-    if (userId == null || j['is_active'] != true) return;
+    if (userId == null || j['is_active'] != true || j['deleted_at'] != null) {
+      return;
+    }
+    final parentId = j['parent_id'] as String?;
     final key = (j['name'] as String).trim().toLowerCase();
     final duplicates =
         await (db.select(db.categories)..where(
@@ -307,6 +477,10 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
                   c.userId.equals(userId) &
                   c.type.equals(j['type'] as String) &
                   c.isActive.equals(true) &
+                  c.deletedAt.isNull() &
+                  (parentId == null
+                      ? c.parentId.isNull()
+                      : c.parentId.equals(parentId)) &
                   c.id.equals(remoteId).not(),
             ))
             .get();
@@ -328,6 +502,17 @@ class CategorySyncTable extends SyncTable<$CategoriesTable, CategoryRow> {
       await db.customStatement(
         'UPDATE budgets SET category_id = ? WHERE category_id = ?',
         [remoteId, d.id],
+      );
+      await db.customStatement(
+        'UPDATE categories SET parent_id = ?, sync_status = CASE '
+        'WHEN sync_status = ? THEN ? ELSE sync_status END '
+        'WHERE parent_id = ?',
+        [
+          remoteId,
+          SyncStatus.synced.index,
+          SyncStatus.pendingUpdate.index,
+          d.id,
+        ],
       );
       await (db.delete(db.categories)..where((c) => c.id.equals(d.id))).go();
     }

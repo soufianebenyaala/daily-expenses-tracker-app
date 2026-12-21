@@ -49,7 +49,13 @@ class Wallets extends Table with SyncColumns {
 }
 
 /// Mirrors `public.categories`. A null [userId] is a shared system category.
+///
+/// [parentId] links a subcategory to its parent (v4). It deliberately has no
+/// local foreign key: pulled pages arrive in `updated_at` order, so a child
+/// can land before its parent. The repositories and `CategoryTree` treat a
+/// missing parent as a root until it arrives; the server enforces the link.
 @DataClassName('CategoryRow')
+@TableIndex(name: 'categories_parent_idx', columns: {#parentId})
 class Categories extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get userId => text().nullable()();
@@ -63,6 +69,12 @@ class Categories extends Table with SyncColumns {
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// Parent category; null for a root category (v4).
+  TextColumn get parentId => text().nullable()();
+
+  /// Tombstone so deletions sync to other devices (v4).
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

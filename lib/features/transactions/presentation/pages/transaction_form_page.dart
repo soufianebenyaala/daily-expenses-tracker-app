@@ -156,10 +156,16 @@ class _FormBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         _Label(l10n.transactionCategory),
-        CategoryGrid(
-          categories: state.categories,
+        HierarchicalCategoryPicker(
+          key: const Key('transactionForm.categoryPicker'),
+          categories: state.pickerCategories,
+          browsePath: state.browsePath,
+          selectedPath: state.selectedPath,
           selectedId: state.categoryId,
+          hasChildren: state.hasPickerChildren,
+          isEnabled: state.isSelectable,
           onSelected: (c) => bloc.add(TransactionCategorySelected(c.id)),
+          onBrowse: (id) => bloc.add(TransactionCategoryBrowsed(id)),
         ),
         if (categoryError != null) _ErrorLine(categoryError),
         const SizedBox(height: AppSpacing.lg),

@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:daily_expenses_tracker/core/utils/clock.dart';
 import 'package:daily_expenses_tracker/core/utils/month.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/category_rollup.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period_totals.dart';
 import 'package:daily_expenses_tracker/features/statistics/domain/entities/statistics.dart';
 import 'package:daily_expenses_tracker/features/statistics/domain/usecases/statistics_usecases.dart';
@@ -30,6 +32,13 @@ class StatisticsGranularityChanged extends StatisticsEvent {
   final TrendGranularity granularity;
 }
 
+/// Opens a category's subcategories in the breakdown; null goes back to
+/// the top-level categories.
+class StatisticsCategoryFocused extends StatisticsEvent {
+  const StatisticsCategoryFocused(this.categoryId);
+  final String? categoryId;
+}
+
 class _Updated extends StatisticsEvent {
   const _Updated(this.apply);
   final StatisticsState Function(StatisticsState) apply;
@@ -47,6 +56,7 @@ class StatisticsState extends Equatable {
     this.trend,
     this.comparison,
     this.categories = const {},
+    this.focusedCategoryId,
   });
 
   final StatisticsStatus status;
@@ -60,6 +70,23 @@ class StatisticsState extends Equatable {
   final MonthComparison? comparison;
   final Map<String, Category> categories;
 
+  /// Category whose subcategories the breakdown shows; null = top level.
+  final String? focusedCategoryId;
+
+  CategoryTree get tree => CategoryTree(categories.values);
+
+  /// Breakdown slices for the current level (parents include their
+  /// subcategories), or null while loading.
+  List<CategoryShare>? get levelBreakdown {
+    final b = breakdown;
+    if (b == null) return null;
+    return CategoryRollup.level(b, tree, parentId: focusedCategoryId);
+  }
+
+  /// Root-to-category path of the opened level (empty at the top).
+  List<Category> get focusedPath =>
+      focusedCategoryId == null ? const [] : tree.pathOf(focusedCategoryId!);
+
   StatisticsState copyWith({
     StatisticsStatus? status,
     Month? month,
@@ -69,6 +96,7 @@ class StatisticsState extends Equatable {
     List<TrendPoint>? Function()? trend,
     MonthComparison? Function()? comparison,
     Map<String, Category>? categories,
+    String? Function()? focusedCategoryId,
   }) => StatisticsState(
     status: status ?? this.status,
     month: month ?? this.month,
@@ -78,6 +106,9 @@ class StatisticsState extends Equatable {
     trend: trend == null ? this.trend : trend(),
     comparison: comparison == null ? this.comparison : comparison(),
     categories: categories ?? this.categories,
+    focusedCategoryId: focusedCategoryId == null
+        ? this.focusedCategoryId
+        : focusedCategoryId(),
   );
 
   @override
@@ -90,6 +121,7 @@ class StatisticsState extends Equatable {
     trend,
     comparison,
     categories,
+    focusedCategoryId,
   ];
 }
 
@@ -121,6 +153,9 @@ class StatisticsBloc extends Bloc<StatisticsEvent, StatisticsState> {
       emit(state.copyWith(granularity: e.granularity, trend: () => null));
       await _subscribeTrend();
     });
+    on<StatisticsCategoryFocused>(
+      (e, emit) => emit(state.copyWith(focusedCategoryId: () => e.categoryId)),
+    );
     on<_Updated>((e, emit) => emit(e.apply(state)));
   }
 

@@ -3,6 +3,7 @@ import 'package:daily_expenses_tracker/core/errors/failures.dart';
 import 'package:daily_expenses_tracker/core/money/currency.dart';
 import 'package:daily_expenses_tracker/core/money/money.dart';
 import 'package:daily_expenses_tracker/core/utils/clock.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
@@ -40,9 +41,18 @@ class TransactionAmountKeyPressed extends TransactionFormEvent {
   final AmountKey key;
 }
 
+/// Taps a category in the picker: selects it (when it can be selected) and
+/// opens its subcategories, if any, so the user can go deeper or stop.
 class TransactionCategorySelected extends TransactionFormEvent {
   const TransactionCategorySelected(this.categoryId);
   final String categoryId;
+}
+
+/// Shows the subcategories of [categoryId] in the picker; null shows the
+/// top-level categories (back navigation).
+class TransactionCategoryBrowsed extends TransactionFormEvent {
+  const TransactionCategoryBrowsed(this.categoryId);
+  final String? categoryId;
 }
 
 class TransactionWalletSelected extends TransactionFormEvent {
@@ -102,6 +112,7 @@ class TransactionFormState extends Equatable {
     this.serverErrors = const {},
     this.showErrors = false,
     this.saveFailed = false,
+    this.browseCategoryId,
   });
 
   final TransactionFormStatus status;
@@ -119,9 +130,13 @@ class TransactionFormState extends Equatable {
   final DateTime occurredAt;
   final List<Wallet> wallets;
 
-  /// Active categories of both types, plus the edited record's category
-  /// even when it has since been deactivated.
+  /// Live categories of both types, active or not. Inactive ones only
+  /// appear in the picker to reach active subcategories, or when the
+  /// edited record still uses them.
   final List<Category> allCategories;
+
+  /// Category whose subcategories the picker shows; null = top level.
+  final String? browseCategoryId;
 
   /// Errors reported by the repository on the last submit.
   final Set<TransactionError> serverErrors;
@@ -147,6 +162,45 @@ class TransactionFormState extends Equatable {
   /// Categories offered for the current type.
   List<Category> get categories =>
       allCategories.where((c) => c.type == type).toList();
+
+  /// Hierarchy of the current type's categories.
+  CategoryTree get tree => CategoryTree(categories);
+
+  /// A category can be chosen when active, or when it is the record's
+  /// current category (editing a transaction keeps its category).
+  bool isSelectable(Category c) => c.isActive || c.id == categoryId;
+
+  /// Shown in the picker: selectable, or leading to something selectable.
+  bool isVisibleInPicker(Category c, [CategoryTree? t]) {
+    if (isSelectable(c)) return true;
+    return (t ?? tree).descendantsOf(c.id).any(isSelectable);
+  }
+
+  /// The picker's current level.
+  List<Category> get pickerCategories {
+    final t = tree;
+    final parent = browseCategoryId != null && t.contains(browseCategoryId!)
+        ? browseCategoryId
+        : null;
+    return t
+        .childrenOf(parent)
+        .where((c) => c.type == type && isVisibleInPicker(c, t))
+        .toList();
+  }
+
+  /// True when [c] has subcategories the picker can show.
+  bool hasPickerChildren(Category c) {
+    final t = tree;
+    return t.childrenOf(c.id).any((child) => isVisibleInPicker(child, t));
+  }
+
+  /// Root-to-category path of the browsed level (empty at the top level).
+  List<Category> get browsePath =>
+      browseCategoryId == null ? const [] : tree.pathOf(browseCategoryId!);
+
+  /// Root-to-category path of the selection, for `Food / Fruit / Apple`.
+  List<Category> get selectedPath =>
+      categoryId == null ? const [] : tree.pathOf(categoryId!);
 
   Set<TransactionError> get errors => {
     ...TransactionRules.validate(
@@ -177,6 +231,7 @@ class TransactionFormState extends Equatable {
     Set<TransactionError>? serverErrors,
     bool? showErrors,
     bool? saveFailed,
+    String? Function()? browseCategoryId,
   }) => TransactionFormState(
     status: status ?? this.status,
     editing: editing ?? this.editing,
@@ -192,10 +247,14 @@ class TransactionFormState extends Equatable {
     serverErrors: serverErrors ?? const {},
     showErrors: showErrors ?? this.showErrors,
     saveFailed: saveFailed ?? false,
+    browseCategoryId: browseCategoryId == null
+        ? this.browseCategoryId
+        : browseCategoryId(),
   );
 
   @override
   List<Object?> get props => [
+    browseCategoryId,
     status,
     editing,
     type,
@@ -229,8 +288,9 @@ class TransactionFormBloc
     on<TransactionFormStarted>(_onStarted);
     on<TransactionTypeChanged>(_onTypeChanged);
     on<TransactionAmountKeyPressed>(_onAmountKey);
-    on<TransactionCategorySelected>(
-      (e, emit) => emit(state.copyWith(categoryId: () => e.categoryId)),
+    on<TransactionCategorySelected>(_onCategorySelected);
+    on<TransactionCategoryBrowsed>(
+      (e, emit) => emit(state.copyWith(browseCategoryId: () => e.categoryId)),
     );
     on<TransactionWalletSelected>(
       (e, emit) => emit(state.copyWith(walletId: e.walletId)),
@@ -262,7 +322,7 @@ class TransactionFormBloc
   ) async {
     try {
       final wallets = await _watchWallets().first;
-      final categories = await _watchCategories().first;
+      final categories = await _watchCategories(includeInactive: true).first;
       final id = event.transactionId;
       if (id == null) {
         final wallet =
@@ -284,10 +344,19 @@ class TransactionFormBloc
         return;
       }
       final all = [...categories];
-      if (!all.any((c) => c.id == t.categoryId)) {
-        final inactive = await _watchCategories(includeInactive: true).first;
-        all.addAll(inactive.where((c) => c.id == t.categoryId));
-      }
+      final editingState = state.copyWith(
+        type: t.type,
+        categoryId: () => t.categoryId,
+        allCategories: all,
+      );
+      final tree = editingState.tree;
+      // Open the picker where the selection is visible: inside it when it
+      // has subcategories, otherwise among its siblings.
+      final selected = tree[t.categoryId];
+      final browse =
+          selected != null && editingState.hasPickerChildren(selected)
+          ? t.categoryId
+          : tree.parentOf(t.categoryId)?.id;
       emit(
         state.copyWith(
           status: TransactionFormStatus.ready,
@@ -301,6 +370,7 @@ class TransactionFormBloc
           occurredAt: t.occurredAt.toLocal(),
           wallets: wallets,
           allCategories: all,
+          browseCategoryId: () => browse,
         ),
       );
     } on Failure {
@@ -314,7 +384,31 @@ class TransactionFormBloc
   ) {
     if (event.type == state.type) return;
     // The category must match the type, so a type switch clears it.
-    emit(state.copyWith(type: event.type, categoryId: () => null));
+    emit(
+      state.copyWith(
+        type: event.type,
+        categoryId: () => null,
+        browseCategoryId: () => null,
+      ),
+    );
+  }
+
+  void _onCategorySelected(
+    TransactionCategorySelected event,
+    Emitter<TransactionFormState> emit,
+  ) {
+    final category = state.tree[event.categoryId];
+    if (category == null) {
+      emit(state.copyWith(categoryId: () => event.categoryId));
+      return;
+    }
+    final drillDown = state.hasPickerChildren(category);
+    emit(
+      state.copyWith(
+        categoryId: state.isSelectable(category) ? () => category.id : null,
+        browseCategoryId: drillDown ? () => category.id : null,
+      ),
+    );
   }
 
   void _onAmountKey(

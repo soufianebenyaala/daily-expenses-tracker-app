@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'daily_expenses'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +68,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(syncCursors, syncCursors.cursorUpdatedAt);
         await m.addColumn(syncCursors, syncCursors.cursorId);
       }
+      if (from < 4 && to >= 4) {
+        // v4: hierarchical categories. Existing rows stay roots.
+        await m.addColumn(categories, categories.parentId);
+        await m.addColumn(categories, categories.deletedAt);
+        await m.create(categoriesParentIdx);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -87,6 +93,7 @@ class AppDatabase extends _$AppDatabase {
             type: c.type,
             icon: Value(c.icon),
             color: Value(c.color),
+            parentId: Value(c.parentId),
             isDefault: const Value(true),
             createdAt: epoch,
             updatedAt: epoch,

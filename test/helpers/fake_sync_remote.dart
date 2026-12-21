@@ -13,6 +13,8 @@ class FakeServer {
         'name': c.name,
         'type': c.type,
         'is_active': true,
+        'parent_id': c.parentId,
+        'deleted_at': null,
         'updated_at': _stamp(),
       };
     }
@@ -101,7 +103,15 @@ class FakeSyncRemote implements SyncRemoteDataSource {
       if (category['type'] != row['type']) {
         throw const SyncRemoteException(SyncErrorKind.invalid);
       }
+      final categoryChanged =
+          existing == null || existing['category_id'] != row['category_id'];
+      if (categoryChanged &&
+          row['deleted_at'] == null &&
+          category['deleted_at'] != null) {
+        throw const SyncRemoteException(SyncErrorKind.invalid);
+      }
     }
+    if (table == 'categories') _checkHierarchy(rows, id, row, existing);
     if (table == 'budgets' && row['deleted_at'] == null) {
       final clash = rows.values.any(
         (b) =>
@@ -114,14 +124,18 @@ class FakeSyncRemote implements SyncRemoteDataSource {
       );
       if (clash) throw const SyncRemoteException(SyncErrorKind.duplicate);
     }
-    if (table == 'categories' && row['is_active'] == true) {
+    if (table == 'categories' &&
+        row['is_active'] == true &&
+        row['deleted_at'] == null) {
       final key = (row['name']! as String).toLowerCase();
       final clash = rows.values.any(
         (c) =>
             c['id'] != id &&
             c['user_id'] == userId &&
             c['type'] == row['type'] &&
+            c['parent_id'] == row['parent_id'] &&
             c['is_active'] == true &&
+            c['deleted_at'] == null &&
             (c['name'] as String).toLowerCase() == key,
       );
       if (clash) throw const SyncRemoteException(SyncErrorKind.duplicate);
@@ -129,6 +143,50 @@ class FakeSyncRemote implements SyncRemoteDataSource {
     final stamp = server._stamp();
     rows[id] = {...?existing, ...row, 'updated_at': stamp};
     return stamp;
+  }
+
+  /// Mirrors the `check_category_hierarchy` trigger.
+  void _checkHierarchy(
+    Map<String, Map<String, dynamic>> rows,
+    String id,
+    Map<String, Object?> row,
+    Map<String, dynamic>? existing,
+  ) {
+    const invalid = SyncRemoteException(SyncErrorKind.invalid);
+    final tombstoning =
+        row['deleted_at'] != null &&
+        (existing == null || existing['deleted_at'] == null);
+    if (tombstoning) {
+      final hasChild = rows.values.any(
+        (c) => c['parent_id'] == id && c['deleted_at'] == null,
+      );
+      final used =
+          server.tables['transactions']!.values.any(
+            (t) => t['category_id'] == id && t['deleted_at'] == null,
+          ) ||
+          server.tables['budgets']!.values.any(
+            (b) => b['category_id'] == id && b['deleted_at'] == null,
+          );
+      if (hasChild || used) throw invalid;
+    }
+    final parentId = row['parent_id'] as String?;
+    if (parentId == null) return;
+    if (parentId == id) throw invalid;
+    final parent = rows[parentId];
+    if (parent == null) throw invalid; // foreign key
+    if (parent['user_id'] != null && parent['user_id'] != row['user_id']) {
+      throw const SyncRemoteException(SyncErrorKind.forbidden);
+    }
+    if (parent['type'] != row['type']) throw invalid;
+    if (parent['deleted_at'] != null && row['deleted_at'] == null) {
+      throw invalid;
+    }
+    final seen = <String>{};
+    String? p = parentId;
+    while (p != null && seen.add(p)) {
+      if (p == id) throw invalid; // cycle
+      p = rows[p]?['parent_id'] as String?;
+    }
   }
 
   @override

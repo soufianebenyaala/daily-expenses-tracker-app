@@ -12,6 +12,7 @@ String budgetErrorMessage(AppLocalizations l10n, BudgetError e) => switch (e) {
   BudgetError.amountTooLarge => l10n.errorAmountTooLarge,
   BudgetError.currencyMismatch => l10n.errorCurrencyMismatch,
   BudgetError.invalidMonth => l10n.unexpectedError,
+  BudgetError.categoryInvalid => l10n.errorBudgetCategory,
 };
 
 /// Bottom sheet to set or edit the month's limit (T45). [onSave] returns

@@ -43,6 +43,24 @@ class BudgetsDao extends DatabaseAccessor<AppDatabase> with _$BudgetsDaoMixin {
     budgets,
   )..where((_) => _scope(userId, year, month, categoryId))).getSingleOrNull();
 
+  /// Live category budgets of one month, oldest first.
+  Stream<List<BudgetRow>> watchCategoryBudgets(
+    String userId, {
+    required int year,
+    required int month,
+  }) =>
+      (select(budgets)
+            ..where(
+              (b) =>
+                  b.userId.equals(userId) &
+                  b.year.equals(year) &
+                  b.month.equals(month) &
+                  b.deletedAt.isNull() &
+                  b.categoryId.isNotNull(),
+            )
+            ..orderBy([(b) => OrderingTerm.asc(b.createdAt)]))
+          .watch();
+
   Future<void> insertBudget(BudgetsCompanion row) => into(budgets).insert(row);
 
   Future<int> updateBudget(

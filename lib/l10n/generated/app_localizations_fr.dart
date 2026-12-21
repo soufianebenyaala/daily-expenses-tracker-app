@@ -724,4 +724,168 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Impossible de supprimer votre compte. Vérifiez votre connexion et réessayez. Rien n\'a été supprimé.';
+
+  @override
+  String get addSubcategory => 'Ajouter une sous-catégorie';
+
+  @override
+  String get parentCategory => 'Catégorie parente';
+
+  @override
+  String get subcategory => 'Sous-catégorie';
+
+  @override
+  String get selectParentCategory => 'Choisir la catégorie parente';
+
+  @override
+  String get noParentCategory => 'Aucune (catégorie principale)';
+
+  @override
+  String get noSubcategories => 'Aucune sous-catégorie';
+
+  @override
+  String get moveCategory => 'Déplacer la catégorie';
+
+  @override
+  String get categoryMoved => 'Catégorie déplacée.';
+
+  @override
+  String get deleteCategory => 'Supprimer la catégorie';
+
+  @override
+  String deleteCategoryConfirm(String name) {
+    return 'Supprimer « $name » ? Cette action est irréversible.';
+  }
+
+  @override
+  String get categoryDeleted => 'Catégorie supprimée.';
+
+  @override
+  String get cannotDeleteCategoryTitle =>
+      'Impossible de supprimer cette catégorie';
+
+  @override
+  String deleteBlockedSubcategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Elle contient $count sous-catégories. Déplacez-les ou supprimez-les d\'abord.',
+      one: 'Elle contient 1 sous-catégorie. Déplacez-la ou supprimez-la d\'abord.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions l\'utilisent.',
+      one: '1 transaction l\'utilise.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets l\'utilisent.',
+      one: '1 budget l\'utilise.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteBlockedHint =>
+      'Les transactions et les budgets ne sont jamais supprimés avec une catégorie. Vous pouvez plutôt la désactiver : elle disparaît des nouvelles transactions et garde son historique.';
+
+  @override
+  String get categoryHierarchy => 'Hiérarchie des catégories';
+
+  @override
+  String get categoryPath => 'Chemin de la catégorie';
+
+  @override
+  String expandCategory(String name) {
+    return 'Développer $name';
+  }
+
+  @override
+  String collapseCategory(String name) {
+    return 'Réduire $name';
+  }
+
+  @override
+  String subcategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sous-catégories',
+      one: '1 sous-catégorie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreActions => 'Plus d\'actions';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get errorCategoryParentNotFound =>
+      'La catégorie parente n\'existe plus.';
+
+  @override
+  String get errorCategoryParentType =>
+      'Une sous-catégorie doit avoir le même type que sa catégorie parente.';
+
+  @override
+  String get errorCategoryCircular =>
+      'Une catégorie ne peut pas être placée sous elle-même ou sous une de ses sous-catégories.';
+
+  @override
+  String categoryDirectAmount(String name) {
+    return '$name (hors sous-catégorie)';
+  }
+
+  @override
+  String get statsDrillDownHint =>
+      'Touchez une catégorie pour voir ses sous-catégories.';
+
+  @override
+  String get categoryBudgets => 'Budgets par catégorie';
+
+  @override
+  String get categoryBudgetsHint =>
+      'Le budget d\'une catégorie inclut ses sous-catégories.';
+
+  @override
+  String get addCategoryBudget => 'Ajouter un budget de catégorie';
+
+  @override
+  String get noCategoryBudgets => 'Aucun budget de catégorie ce mois-ci.';
+
+  @override
+  String categoryBudgetTitle(String category, String month) {
+    return 'Budget $category pour $month';
+  }
+
+  @override
+  String get selectCategory => 'Choisir une catégorie';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent sur $limit';
+  }
+
+  @override
+  String get errorBudgetCategory =>
+      'Choisissez une catégorie de dépense active.';
+
+  @override
+  String get gotIt => 'OK';
 }

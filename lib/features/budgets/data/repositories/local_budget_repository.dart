@@ -36,6 +36,46 @@ class LocalBudgetRepository implements BudgetRepository {
     required int year,
     required int month,
     required Money amount,
+  }) => _save(year: year, month: month, amount: amount);
+
+  @override
+  Future<void> deleteMonthlyBudget({required int year, required int month}) =>
+      _delete(year: year, month: month);
+
+  @override
+  Stream<List<Budget>> watchCategoryBudgets({
+    required int year,
+    required int month,
+  }) => _db.budgetsDao
+      .watchCategoryBudgets(_userId, year: year, month: month)
+      .map((rows) => rows.map(_toEntity).toList());
+
+  @override
+  Future<Budget> saveCategoryBudget(CategoryBudgetParams params) {
+    final amount = params.amount;
+    if (amount == null) throw BudgetFailure({BudgetError.amountRequired});
+    return _save(
+      year: params.year,
+      month: params.month,
+      amount: amount,
+      categoryId: params.categoryId,
+    );
+  }
+
+  @override
+  Future<void> deleteCategoryBudget(CategoryBudgetParams params) => _delete(
+    year: params.year,
+    month: params.month,
+    categoryId: params.categoryId,
+  );
+
+  /// Creates or updates the budget of one scope: the overall budget when
+  /// [categoryId] is null, otherwise that category's budget.
+  Future<Budget> _save({
+    required int year,
+    required int month,
+    required Money amount,
+    String? categoryId,
   }) async {
     final errors = BudgetRules.validate(
       amount: amount,
@@ -46,6 +86,15 @@ class LocalBudgetRepository implements BudgetRepository {
     final userId = _userId;
     final now = _clock();
     return _db.transaction(() async {
+      if (categoryId != null) {
+        // Mirrors the server: own or system, live, expense only.
+        final category = await _db.categoriesDao.getById(userId, categoryId);
+        if (category == null ||
+            category.deletedAt != null ||
+            category.type != 'expense') {
+          throw BudgetFailure({BudgetError.categoryInvalid});
+        }
+      }
       final wallets = await _db.walletsDao.watchWallets(userId).first;
       final wallet =
           wallets.where((w) => w.isDefault).firstOrNull ?? wallets.firstOrNull;
@@ -56,6 +105,7 @@ class LocalBudgetRepository implements BudgetRepository {
         userId,
         year: year,
         month: month,
+        categoryId: categoryId,
       );
       if (existing == null) {
         final id = _newId();
@@ -63,6 +113,7 @@ class LocalBudgetRepository implements BudgetRepository {
           BudgetsCompanion.insert(
             id: id,
             userId: userId,
+            categoryId: Value(categoryId),
             amountMinor: amount.minor,
             currency: amount.currency.code,
             month: month,
@@ -94,15 +145,16 @@ class LocalBudgetRepository implements BudgetRepository {
         userId,
         year: year,
         month: month,
+        categoryId: categoryId,
       );
       return _toEntity(saved!);
     });
   }
 
-  @override
-  Future<void> deleteMonthlyBudget({
+  Future<void> _delete({
     required int year,
     required int month,
+    String? categoryId,
   }) async {
     final userId = _userId;
     final now = _clock();
@@ -111,6 +163,7 @@ class LocalBudgetRepository implements BudgetRepository {
         userId,
         year: year,
         month: month,
+        categoryId: categoryId,
       );
       if (existing == null) return;
       if (existing.syncStatus == SyncStatus.pendingCreate) {

@@ -1344,6 +1344,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete your account. Check your connection and try again. Nothing was deleted.'**
   String get deleteAccountFailed;
+
+  /// addSubcategory
+  ///
+  /// In en, this message translates to:
+  /// **'Add subcategory'**
+  String get addSubcategory;
+
+  /// parentCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Parent category'**
+  String get parentCategory;
+
+  /// subcategory
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory'**
+  String get subcategory;
+
+  /// selectParentCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Select parent category'**
+  String get selectParentCategory;
+
+  /// noParentCategory
+  ///
+  /// In en, this message translates to:
+  /// **'None (top-level category)'**
+  String get noParentCategory;
+
+  /// noSubcategories
+  ///
+  /// In en, this message translates to:
+  /// **'No subcategories'**
+  String get noSubcategories;
+
+  /// moveCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Move category'**
+  String get moveCategory;
+
+  /// categoryMoved
+  ///
+  /// In en, this message translates to:
+  /// **'Category moved.'**
+  String get categoryMoved;
+
+  /// deleteCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get deleteCategory;
+
+  /// deleteCategoryConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This can\'t be undone.'**
+  String deleteCategoryConfirm(String name);
+
+  /// categoryDeleted
+  ///
+  /// In en, this message translates to:
+  /// **'Category deleted.'**
+  String get categoryDeleted;
+
+  /// cannotDeleteCategoryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t delete this category'**
+  String get cannotDeleteCategoryTitle;
+
+  /// deleteBlockedSubcategories
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It has 1 subcategory. Move or delete it first.} other{It has {count} subcategories. Move or delete them first.}}'**
+  String deleteBlockedSubcategories(int count);
+
+  /// deleteBlockedTransactions
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction uses it.} other{{count} transactions use it.}}'**
+  String deleteBlockedTransactions(int count);
+
+  /// deleteBlockedBudgets
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget uses it.} other{{count} budgets use it.}}'**
+  String deleteBlockedBudgets(int count);
+
+  /// deleteBlockedHint
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions and budgets are never deleted with a category. You can deactivate it instead: it disappears from new transactions and keeps its history.'**
+  String get deleteBlockedHint;
+
+  /// categoryHierarchy
+  ///
+  /// In en, this message translates to:
+  /// **'Category hierarchy'**
+  String get categoryHierarchy;
+
+  /// categoryPath
+  ///
+  /// In en, this message translates to:
+  /// **'Category path'**
+  String get categoryPath;
+
+  /// expandCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Expand {name}'**
+  String expandCategory(String name);
+
+  /// collapseCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse {name}'**
+  String collapseCategory(String name);
+
+  /// subcategoryCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subcategory} other{{count} subcategories}}'**
+  String subcategoryCount(int count);
+
+  /// moreActions
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// edit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// errorCategoryParentNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'The parent category no longer exists.'**
+  String get errorCategoryParentNotFound;
+
+  /// errorCategoryParentType
+  ///
+  /// In en, this message translates to:
+  /// **'A subcategory must have the same type as its parent.'**
+  String get errorCategoryParentType;
+
+  /// errorCategoryCircular
+  ///
+  /// In en, this message translates to:
+  /// **'A category can\'t be placed under itself or one of its subcategories.'**
+  String get errorCategoryCircular;
+
+  /// categoryDirectAmount
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (no subcategory)'**
+  String categoryDirectAmount(String name);
+
+  /// statsDrillDownHint
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a category to see its subcategories.'**
+  String get statsDrillDownHint;
+
+  /// categoryBudgets
+  ///
+  /// In en, this message translates to:
+  /// **'Category budgets'**
+  String get categoryBudgets;
+
+  /// categoryBudgetsHint
+  ///
+  /// In en, this message translates to:
+  /// **'A category budget also counts its subcategories.'**
+  String get categoryBudgetsHint;
+
+  /// addCategoryBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Add category budget'**
+  String get addCategoryBudget;
+
+  /// noCategoryBudgets
+  ///
+  /// In en, this message translates to:
+  /// **'No category budgets for this month.'**
+  String get noCategoryBudgets;
+
+  /// categoryBudgetTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{category} budget for {month}'**
+  String categoryBudgetTitle(String category, String month);
+
+  /// selectCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category'**
+  String get selectCategory;
+
+  /// spentOfLimit
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit}'**
+  String spentOfLimit(String spent, String limit);
+
+  /// errorBudgetCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an active expense category.'**
+  String get errorBudgetCategory;
+
+  /// gotIt
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get gotIt;
 }
 
 class _AppLocalizationsDelegate

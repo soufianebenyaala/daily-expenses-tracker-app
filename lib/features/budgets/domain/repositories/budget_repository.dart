@@ -1,4 +1,5 @@
 import 'package:daily_expenses_tracker/core/money/money.dart';
+import 'package:daily_expenses_tracker/features/budgets/domain/budget_rules.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/entities/budget.dart';
 
 abstract interface class BudgetRepository {
@@ -15,4 +16,18 @@ abstract interface class BudgetRepository {
 
   /// Soft-deletes the overall budget for a month; no-op when none exists.
   Future<void> deleteMonthlyBudget({required int year, required int month});
+
+  /// Category budgets of a month (any hierarchy level), oldest first.
+  Stream<List<Budget>> watchCategoryBudgets({
+    required int year,
+    required int month,
+  });
+
+  /// Creates or updates the budget of one category for a month. The
+  /// category must be a live expense category visible to the user; the
+  /// currency follows the same rule as the overall budget.
+  Future<Budget> saveCategoryBudget(CategoryBudgetParams params);
+
+  /// Soft-deletes one category budget; no-op when none exists.
+  Future<void> deleteCategoryBudget(CategoryBudgetParams params);
 }

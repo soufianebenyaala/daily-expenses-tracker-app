@@ -1,5 +1,6 @@
 import 'package:daily_expenses_tracker/app/theme/app_tokens.dart';
 import 'package:daily_expenses_tracker/core/utils/formatters.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
 import 'package:daily_expenses_tracker/features/settings/domain/entities/user_preferences.dart';
@@ -49,10 +50,11 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final type = _filter.type;
-    final options = widget.categories
-        .where((c) => type == null || c.type == type)
-        .toList();
-    final selectedCategory = options.any((c) => c.id == _filter.categoryId)
+    // Indented hierarchy; a parent also matches its subcategories.
+    final tree = CategoryTree(widget.categories);
+    final options = tree.flatten(type: type);
+    final selectedCategory =
+        options.any((e) => e.category.id == _filter.categoryId)
         ? _filter.categoryId
         : null;
     return Padding(
@@ -91,12 +93,26 @@ class _FilterSheetState extends State<_FilterSheet> {
             key: ValueKey('filters.category.$type'),
             initialValue: selectedCategory,
             decoration: InputDecoration(labelText: l10n.transactionCategory),
+            isExpanded: true,
+            selectedItemBuilder: (context) => [
+              Text(l10n.allCategories),
+              for (final e in options)
+                Text(
+                  categoryPathLabel(tree, e.category.id, l10n),
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
             items: [
               DropdownMenuItem(child: Text(l10n.allCategories)),
-              for (final c in options)
+              for (final e in options)
                 DropdownMenuItem(
-                  value: c.id,
-                  child: Text(categoryLabel(c, l10n)),
+                  value: e.category.id,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: e.depth * AppSpacing.md,
+                    ),
+                    child: Text(categoryLabel(e.category, l10n)),
+                  ),
                 ),
             ],
             onChanged: (id) => setState(

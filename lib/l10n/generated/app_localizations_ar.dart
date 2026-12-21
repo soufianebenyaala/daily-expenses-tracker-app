@@ -708,4 +708,162 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'تعذّر حذف حسابك. تحقّق من اتصالك وحاول مرة أخرى. لم يُحذف أي شيء.';
+
+  @override
+  String get addSubcategory => 'إضافة فئة فرعية';
+
+  @override
+  String get parentCategory => 'الفئة الأم';
+
+  @override
+  String get subcategory => 'فئة فرعية';
+
+  @override
+  String get selectParentCategory => 'اختر الفئة الأم';
+
+  @override
+  String get noParentCategory => 'لا شيء (فئة رئيسية)';
+
+  @override
+  String get noSubcategories => 'لا توجد فئات فرعية';
+
+  @override
+  String get moveCategory => 'نقل الفئة';
+
+  @override
+  String get categoryMoved => 'تم نقل الفئة.';
+
+  @override
+  String get deleteCategory => 'حذف الفئة';
+
+  @override
+  String deleteCategoryConfirm(String name) {
+    return 'حذف \"$name\"؟ لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get categoryDeleted => 'تم حذف الفئة.';
+
+  @override
+  String get cannotDeleteCategoryTitle => 'لا يمكن حذف هذه الفئة';
+
+  @override
+  String deleteBlockedSubcategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تحتوي على $count فئات فرعية. انقلها أو احذفها أولاً.',
+      one: 'تحتوي على فئة فرعية واحدة. انقلها أو احذفها أولاً.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معاملات تستخدمها.',
+      one: 'معاملة واحدة تستخدمها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ميزانيات تستخدمها.',
+      one: 'ميزانية واحدة تستخدمها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteBlockedHint =>
+      'لا تُحذف المعاملات والميزانيات أبداً مع الفئة. يمكنك تعطيلها بدلاً من ذلك: تختفي من المعاملات الجديدة وتحتفظ بسجلها.';
+
+  @override
+  String get categoryHierarchy => 'تسلسل الفئات';
+
+  @override
+  String get categoryPath => 'مسار الفئة';
+
+  @override
+  String expandCategory(String name) {
+    return 'توسيع $name';
+  }
+
+  @override
+  String collapseCategory(String name) {
+    return 'طي $name';
+  }
+
+  @override
+  String subcategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فئات فرعية',
+      one: 'فئة فرعية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreActions => 'إجراءات أخرى';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get errorCategoryParentNotFound => 'الفئة الأم لم تعد موجودة.';
+
+  @override
+  String get errorCategoryParentType =>
+      'يجب أن تكون الفئة الفرعية من نفس نوع الفئة الأم.';
+
+  @override
+  String get errorCategoryCircular =>
+      'لا يمكن وضع الفئة تحت نفسها أو تحت إحدى فئاتها الفرعية.';
+
+  @override
+  String categoryDirectAmount(String name) {
+    return '$name (بدون فئة فرعية)';
+  }
+
+  @override
+  String get statsDrillDownHint => 'اضغط على فئة لعرض فئاتها الفرعية.';
+
+  @override
+  String get categoryBudgets => 'ميزانيات الفئات';
+
+  @override
+  String get categoryBudgetsHint => 'ميزانية الفئة تشمل فئاتها الفرعية أيضاً.';
+
+  @override
+  String get addCategoryBudget => 'إضافة ميزانية لفئة';
+
+  @override
+  String get noCategoryBudgets => 'لا توجد ميزانيات للفئات هذا الشهر.';
+
+  @override
+  String categoryBudgetTitle(String category, String month) {
+    return 'ميزانية $category لشهر $month';
+  }
+
+  @override
+  String get selectCategory => 'اختر فئة';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent من $limit';
+  }
+
+  @override
+  String get errorBudgetCategory => 'اختر فئة مصروفات نشطة.';
+
+  @override
+  String get gotIt => 'حسناً';
 }

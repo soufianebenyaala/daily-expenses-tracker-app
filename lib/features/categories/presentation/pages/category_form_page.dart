@@ -7,6 +7,7 @@ import 'package:daily_expenses_tracker/features/categories/domain/category_rules
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/cubit/category_form_cubit.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_error_text.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_tree_sheet.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
@@ -62,7 +63,10 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
                   .where(
                     (e) =>
                         e == CategoryError.systemCategoryReadOnly ||
-                        e == CategoryError.typeChangeNotAllowed,
+                        e == CategoryError.typeChangeNotAllowed ||
+                        e == CategoryError.parentNotFound ||
+                        e == CategoryError.parentTypeMismatch ||
+                        e == CategoryError.circularParent,
                   )
                   .firstOrNull
             : null;
@@ -115,6 +119,10 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
+              if (state.categories != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                _ParentField(state: state),
+              ],
               const SizedBox(height: AppSpacing.lg),
               _SectionTitle(l10n.categoryIcon),
               Wrap(
@@ -168,6 +176,51 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shows the parent path (or "top level") and opens the hierarchical
+/// parent picker.
+class _ParentField extends StatelessWidget {
+  const _ParentField({required this.state});
+
+  final CategoryFormState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<CategoryFormCubit>();
+    final parentId = state.draft.parentId;
+    final parent = parentId == null ? null : state.tree[parentId];
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: l10n.parentCategory,
+        contentPadding: EdgeInsets.zero,
+      ),
+      child: ListTile(
+        key: const Key('categoryForm.parent'),
+        contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+        leading: parent == null
+            ? const Icon(Icons.vertical_align_top)
+            : CategoryAvatar(icon: parent.icon, color: parent.color, size: 32),
+        title: Text(
+          parentId == null
+              ? l10n.noParentCategory
+              : categoryPathLabel(state.tree, parentId, l10n),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () async {
+          final choice = await showCategoryTreeSheet(
+            context,
+            title: l10n.selectParentCategory,
+            entries: state.parentOptions,
+            selectedId: parentId,
+            noneLabel: l10n.noParentCategory,
+          );
+          if (choice != null) cubit.parentChanged(choice.categoryId);
+        },
+      ),
     );
   }
 }

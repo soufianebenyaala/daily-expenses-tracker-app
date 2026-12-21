@@ -1,5 +1,6 @@
 import 'package:daily_expenses_tracker/core/errors/failures.dart';
 import 'package:daily_expenses_tracker/core/money/money.dart';
+import 'package:equatable/equatable.dart';
 
 enum BudgetError {
   amountRequired,
@@ -7,6 +8,9 @@ enum BudgetError {
   amountTooLarge,
   invalidMonth,
   currencyMismatch,
+
+  /// A category budget needs a live expense category.
+  categoryInvalid,
 }
 
 class BudgetFailure extends ValidationFailure {
@@ -15,7 +19,28 @@ class BudgetFailure extends ValidationFailure {
   final Set<BudgetError> errors;
 }
 
-/// Overall monthly budget rules (T44).
+/// Input of `SaveCategoryBudget`: the month, the category (any level of
+/// the hierarchy) and the limit.
+class CategoryBudgetParams extends Equatable {
+  const CategoryBudgetParams({
+    required this.year,
+    required this.month,
+    required this.categoryId,
+    this.amount,
+  });
+
+  final int year;
+  final int month;
+  final String categoryId;
+
+  /// Null when removing, or when the user left the field empty.
+  final Money? amount;
+
+  @override
+  List<Object?> get props => [year, month, categoryId, amount];
+}
+
+/// Overall and category monthly budget rules (T44).
 abstract final class BudgetRules {
   static const maxAmountMinor = 1000000000000;
 
