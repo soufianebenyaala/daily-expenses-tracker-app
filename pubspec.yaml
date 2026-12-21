@@ -71,6 +71,26 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Brand typefaces (SIL Open Font License, see assets/fonts/OFL-*.txt).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -108,15 +128,15 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/branding/icon.png
-  adaptive_icon_background: "#00897B"
+  adaptive_icon_background: "#2F3A8F"
   adaptive_icon_foreground: assets/branding/icon_foreground.png
   remove_alpha_ios: true
   min_sdk_android: 21
 
 flutter_native_splash:
-  color: "#00897B"
+  color: "#2F3A8F"
   image: assets/branding/splash.png
   android_12:
-    color: "#00897B"
+    color: "#2F3A8F"
     image: assets/branding/icon_foreground.png
   web: false

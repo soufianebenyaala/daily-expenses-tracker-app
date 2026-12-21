@@ -191,39 +191,63 @@ class _ComparisonCard extends StatelessWidget {
       ChangeDirection.increased => (
         l10n.comparisonIncreased(percent, diff),
         Icons.trending_up,
-        colors.expense,
+        colors.brandExpense,
       ),
       ChangeDirection.decreased => (
         l10n.comparisonDecreased(percent, diff),
         Icons.trending_down,
-        colors.income,
+        colors.brandIncome,
       ),
       ChangeDirection.unchanged => (
         l10n.comparisonUnchanged,
         Icons.trending_flat,
-        null,
+        colors.accent,
       ),
       ChangeDirection.noPrevious => (
         l10n.comparisonNoPrevious,
         Icons.info_outline,
-        null,
+        colors.accent,
       ),
     };
-    return AppCard(
+    final theme = Theme.of(context);
+    // Ink highlight card, like the balance card on Home.
+    return Container(
       key: const Key('stats.comparison'),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(
+        color: colors.brandCard,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 32),
-          const SizedBox(width: AppSpacing.md),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l10n.statsVsLastMonth,
-                  style: Theme.of(context).textTheme.labelLarge,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onBrandCardMuted,
+                  ),
                 ),
-                Text(text, key: const Key('stats.comparisonText')),
+                const SizedBox(height: 2),
+                Text(
+                  text,
+                  key: const Key('stats.comparisonText'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.onBrandCard,
+                  ),
+                ),
               ],
             ),
           ),

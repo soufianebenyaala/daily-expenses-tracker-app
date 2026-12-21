@@ -120,19 +120,21 @@ class _FormBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Center(
+        SizedBox(
+          width: double.infinity,
           child: SegmentedButton<TransactionType>(
             key: const Key('transactionForm.type'),
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(
                 value: TransactionType.expense,
                 label: Text(l10n.expense),
-                icon: const Icon(Icons.arrow_upward),
+                icon: Icon(Icons.keyboard_arrow_down, color: colors.expense),
               ),
               ButtonSegment(
                 value: TransactionType.income,
                 label: Text(l10n.income),
-                icon: const Icon(Icons.arrow_downward),
+                icon: Icon(Icons.keyboard_arrow_up, color: colors.income),
               ),
             ],
             selected: {state.type},
