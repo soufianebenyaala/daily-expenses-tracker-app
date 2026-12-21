@@ -10,6 +10,7 @@ import 'package:daily_expenses_tracker/core/widgets/month_selector.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/budget_progress.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/category_rollup.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period_totals.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calculator.dart';
 import 'package:daily_expenses_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -118,7 +119,7 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _SpendingCard(
-          spending: state.spending,
+          spending: state.spendingByTopCategory,
           total: totals?.expenses,
           categories: state.categories,
           money: money,
@@ -339,7 +340,7 @@ class _SpendingCard extends StatelessWidget {
 
   static const _shown = 5;
 
-  final List<CategoryAmount> spending;
+  final List<CategoryShare> spending;
   final Money? total;
   final Map<String, Category> categories;
   final MoneyFormatter money;
@@ -377,7 +378,7 @@ class _SpendingRow extends StatelessWidget {
     required this.money,
   });
 
-  final CategoryAmount item;
+  final CategoryShare item;
   final Category? category;
   final int basisPoints;
   final MoneyFormatter money;

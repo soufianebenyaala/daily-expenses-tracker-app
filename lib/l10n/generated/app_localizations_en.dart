@@ -714,4 +714,164 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Couldn\'t delete your account. Check your connection and try again. Nothing was deleted.';
+
+  @override
+  String get addSubcategory => 'Add subcategory';
+
+  @override
+  String get parentCategory => 'Parent category';
+
+  @override
+  String get subcategory => 'Subcategory';
+
+  @override
+  String get selectParentCategory => 'Select parent category';
+
+  @override
+  String get noParentCategory => 'None (top-level category)';
+
+  @override
+  String get noSubcategories => 'No subcategories';
+
+  @override
+  String get moveCategory => 'Move category';
+
+  @override
+  String get categoryMoved => 'Category moved.';
+
+  @override
+  String get deleteCategory => 'Delete category';
+
+  @override
+  String deleteCategoryConfirm(String name) {
+    return 'Delete \"$name\"? This can\'t be undone.';
+  }
+
+  @override
+  String get categoryDeleted => 'Category deleted.';
+
+  @override
+  String get cannotDeleteCategoryTitle => 'Can\'t delete this category';
+
+  @override
+  String deleteBlockedSubcategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It has $count subcategories. Move or delete them first.',
+      one: 'It has 1 subcategory. Move or delete it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions use it.',
+      one: '1 transaction uses it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteBlockedBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets use it.',
+      one: '1 budget uses it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteBlockedHint =>
+      'Transactions and budgets are never deleted with a category. You can deactivate it instead: it disappears from new transactions and keeps its history.';
+
+  @override
+  String get categoryHierarchy => 'Category hierarchy';
+
+  @override
+  String get categoryPath => 'Category path';
+
+  @override
+  String expandCategory(String name) {
+    return 'Expand $name';
+  }
+
+  @override
+  String collapseCategory(String name) {
+    return 'Collapse $name';
+  }
+
+  @override
+  String subcategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subcategories',
+      one: '1 subcategory',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get errorCategoryParentNotFound =>
+      'The parent category no longer exists.';
+
+  @override
+  String get errorCategoryParentType =>
+      'A subcategory must have the same type as its parent.';
+
+  @override
+  String get errorCategoryCircular =>
+      'A category can\'t be placed under itself or one of its subcategories.';
+
+  @override
+  String categoryDirectAmount(String name) {
+    return '$name (no subcategory)';
+  }
+
+  @override
+  String get statsDrillDownHint => 'Tap a category to see its subcategories.';
+
+  @override
+  String get categoryBudgets => 'Category budgets';
+
+  @override
+  String get categoryBudgetsHint =>
+      'A category budget also counts its subcategories.';
+
+  @override
+  String get addCategoryBudget => 'Add category budget';
+
+  @override
+  String get noCategoryBudgets => 'No category budgets for this month.';
+
+  @override
+  String categoryBudgetTitle(String category, String month) {
+    return '$category budget for $month';
+  }
+
+  @override
+  String get selectCategory => 'Select a category';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent of $limit';
+  }
+
+  @override
+  String get errorBudgetCategory => 'Choose an active expense category.';
+
+  @override
+  String get gotIt => 'OK';
 }

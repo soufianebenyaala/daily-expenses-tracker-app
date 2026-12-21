@@ -73,22 +73,34 @@ class SyncEngine {
       for (final t in tables) {
         pulled += await _pull(t, userId);
       }
+      // Regular rows in table order, then late rows (category tombstones
+      // must follow the transactions and budgets that stopped using them).
+      final lateRows = <(SyncTable<Table, DataClass>, DataClass)>[];
+      Future<void> upload(SyncTable<Table, DataClass> t, DataClass row) async {
+        try {
+          final serverTime = await _withRetry(() => t.upsert(_remote, row));
+          await t.markSynced(row, parseServerTime(serverTime));
+          uploaded++;
+        } on SyncRemoteException catch (e) {
+          if (e.kind.isTransient) rethrow;
+          await t.markFailed(row, e.kind.code);
+          refused++;
+        }
+      }
+
       for (final t in tables) {
         if (retryFailed) await t.resetAttempts(userId);
         final rows = await t.pending(userId, maxAttempts: maxAttempts);
         for (final row in rows) {
-          try {
-            final serverTime = await _withRetry(
-              () => t.upsert(_remote, row),
-            );
-            await t.markSynced(row, parseServerTime(serverTime));
-            uploaded++;
-          } on SyncRemoteException catch (e) {
-            if (e.kind.isTransient) rethrow;
-            await t.markFailed(row, e.kind.code);
-            refused++;
+          if (t.isLateUpload(row)) {
+            lateRows.add((t, row));
+          } else {
+            await upload(t, row);
           }
         }
+      }
+      for (final (t, row) in lateRows) {
+        await upload(t, row);
       }
     } on SyncRemoteException catch (e) {
       if (!e.kind.isTransient) rethrow;

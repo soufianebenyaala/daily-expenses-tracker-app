@@ -1,3 +1,4 @@
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,17 +101,23 @@ class CategoryAvatar extends StatelessWidget {
 
 /// Compact selectable grid of categories, used by the transaction form.
 /// Shows only what it is given; callers pass active categories (T27).
+/// Categories with subcategories ([hasChildren]) show a small chevron;
+/// [isEnabled] dims categories that only lead to subcategories.
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
     required this.categories,
     required this.onSelected,
     this.selectedId,
+    this.hasChildren,
+    this.isEnabled,
     super.key,
   });
 
   final List<Category> categories;
   final String? selectedId;
   final ValueChanged<Category> onSelected;
+  final bool Function(Category category)? hasChildren;
+  final bool Function(Category category)? isEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +149,28 @@ class CategoryGrid extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    CategoryAvatar(icon: c.icon, color: c.color),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        CategoryAvatar(
+                          icon: c.icon,
+                          color: c.color,
+                          dimmed: !(isEnabled?.call(c) ?? true),
+                        ),
+                        if (hasChildren?.call(c) ?? false)
+                          PositionedDirectional(
+                            end: -6,
+                            bottom: -4,
+                            child: Icon(
+                              Directionality.of(context) == TextDirection.rtl
+                                  ? Icons.chevron_left
+                                  : Icons.chevron_right,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       categoryLabel(c, l10n),
@@ -158,4 +186,117 @@ class CategoryGrid extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Hierarchical category picker: one level at a time, with the selected
+/// `Food / Fruit / Apple` path and back navigation. Tapping a category
+/// selects it; when it has subcategories the picker also opens them, so the
+/// user can stop at the parent or go deeper.
+class HierarchicalCategoryPicker extends StatelessWidget {
+  const HierarchicalCategoryPicker({
+    required this.categories,
+    required this.browsePath,
+    required this.selectedPath,
+    required this.onSelected,
+    required this.onBrowse,
+    this.selectedId,
+    this.hasChildren,
+    this.isEnabled,
+    super.key,
+  });
+
+  /// The current level.
+  final List<Category> categories;
+
+  /// Root-to-category path of the open level; empty at the top level.
+  final List<Category> browsePath;
+
+  /// Root-to-category path of the selection; empty when none.
+  final List<Category> selectedPath;
+  final String? selectedId;
+  final ValueChanged<Category> onSelected;
+
+  /// Opens another level; null is the top level.
+  final ValueChanged<String?> onBrowse;
+  final bool Function(Category category)? hasChildren;
+  final bool Function(Category category)? isEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    String path(List<Category> p) =>
+        p.map((c) => categoryLabel(c, l10n)).join(' / ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selectedPath.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Semantics(
+              label: l10n.categoryPath,
+              child: Text(
+                path(selectedPath),
+                key: const Key('categoryPicker.path'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        if (browsePath.isNotEmpty)
+          Row(
+            children: [
+              IconButton(
+                key: const Key('categoryPicker.back'),
+                tooltip: l10n.back,
+                icon: const BackButtonIcon(),
+                onPressed: () => onBrowse(
+                  browsePath.length > 1
+                      ? browsePath[browsePath.length - 2].id
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  path(browsePath),
+                  key: const Key('categoryPicker.level'),
+                  style: theme.textTheme.labelLarge,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        if (categories.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(l10n.noSubcategories),
+          )
+        else
+          CategoryGrid(
+            categories: categories,
+            selectedId: selectedId,
+            onSelected: onSelected,
+            hasChildren: hasChildren,
+            isEnabled: isEnabled,
+          ),
+      ],
+    );
+  }
+}
+
+/// Localized `Food / Fruit / Apple` path of [id] in [tree]; falls back to
+/// [fallback]'s label (or an empty string) when the id is not in the tree.
+String categoryPathLabel(
+  CategoryTree tree,
+  String id,
+  AppLocalizations l10n, {
+  Category? fallback,
+}) {
+  final path = tree.pathOf(id);
+  if (path.isEmpty) {
+    return fallback == null ? '' : categoryLabel(fallback, l10n);
+  }
+  return path.map((c) => categoryLabel(c, l10n)).join(' / ');
 }

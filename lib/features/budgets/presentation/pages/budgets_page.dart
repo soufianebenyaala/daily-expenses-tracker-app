@@ -11,6 +11,9 @@ import 'package:daily_expenses_tracker/core/widgets/month_selector.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/budget_progress.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/widgets/budget_amount_sheet.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_tree_sheet.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
 import 'package:daily_expenses_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,14 +105,25 @@ class BudgetsPage extends StatelessWidget {
               message: l10n.noWalletMessage,
             ),
             BudgetsStatus.ready when overview == null => const LoadingView(),
-            BudgetsStatus.ready when overview!.progress == null => _NoBudget(
-              spent: overview.spent,
-              onSet: () => _edit(context, state),
-            ),
-            BudgetsStatus.ready => _BudgetDetails(
-              progress: overview!.progress!,
-              onEdit: () => _edit(context, state),
-              onRemove: () => _remove(context),
+            BudgetsStatus.ready => ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                if (overview!.progress == null)
+                  _NoBudget(
+                    spent: overview.spent,
+                    onSet: () => _edit(context, state),
+                  )
+                else
+                  _BudgetDetails(
+                    progress: overview.progress!,
+                    onEdit: () => _edit(context, state),
+                    onRemove: () => _remove(context),
+                  ),
+                if (cubit.supportsCategoryBudgets) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  _CategoryBudgets(state: state),
+                ],
+              ],
             ),
           },
         );
@@ -128,17 +142,39 @@ class _NoBudget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final money = MoneyFormatter.of(context);
-    return EmptyState(
-      icon: Icons.savings_outlined,
-      title: l10n.noBudgetTitle,
-      message:
-          '${l10n.noBudgetMessage}\n\n'
-          '${l10n.spentThisMonth(money.format(spent))}',
-      action: AppButton(
-        key: const Key('budget.set'),
-        label: l10n.setBudget,
-        expand: false,
-        onPressed: onSet,
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: Icon(
+              Icons.savings_outlined,
+              size: 56,
+              color: theme.colorScheme.outline,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.noBudgetTitle,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            '${l10n.noBudgetMessage}\n\n'
+            '${l10n.spentThisMonth(money.format(spent))}',
+            style: theme.textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            key: const Key('budget.set'),
+            label: l10n.setBudget,
+            expand: false,
+            onPressed: onSet,
+          ),
+        ],
       ),
     );
   }
@@ -184,8 +220,8 @@ class _BudgetDetails extends StatelessWidget {
             ],
           ),
         );
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppCard(
           child: Column(
@@ -245,6 +281,180 @@ class _BudgetDetails extends StatelessWidget {
           icon: Icons.delete_outline,
           variant: AppButtonVariant.text,
           onPressed: onRemove,
+        ),
+      ],
+    );
+  }
+}
+
+/// Category budgets of the month (any hierarchy level). A parent's budget
+/// counts its subcategories too.
+class _CategoryBudgets extends StatelessWidget {
+  const _CategoryBudgets({required this.state});
+
+  final BudgetsState state;
+
+  String _monthLabel(BuildContext context) => DateFormatter(
+    Localizations.localeOf(context).toString(),
+  ).monthYear(state.month.start);
+
+  Future<void> _editAmount(
+    BuildContext context,
+    String categoryId,
+    Money? initial,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<BudgetsCubit>();
+    final tree = CategoryTree(state.categories);
+    return showBudgetAmountSheet(
+      context,
+      title: l10n.categoryBudgetTitle(
+        categoryPathLabel(tree, categoryId, l10n),
+        _monthLabel(context),
+      ),
+      currency: state.wallet!.currency,
+      initial: initial,
+      onSave: (amount) => cubit.saveCategoryBudget(categoryId, amount),
+    );
+  }
+
+  Future<void> _add(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final options = state.budgetCategoryOptions;
+    final choice = await showCategoryTreeSheet(
+      context,
+      title: l10n.selectCategory,
+      entries: options,
+    );
+    final id = choice?.categoryId;
+    if (id == null || !context.mounted) return;
+    final category = options
+        .where((e) => e.category.id == id)
+        .firstOrNull
+        ?.category;
+    if (category == null || !category.isActive) return;
+    await _editAmount(context, id, null);
+  }
+
+  Future<void> _remove(BuildContext context, String categoryId) async {
+    final cubit = context.read<BudgetsCubit>();
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.removeBudget),
+        content: Text(l10n.removeBudgetMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('categoryBudget.confirmRemove'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.remove),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) await cubit.removeCategoryBudget(categoryId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = AppSemanticColors.of(context);
+    final money = MoneyFormatter.of(context);
+    final budgets = state.categoryBudgets;
+    final tree = CategoryTree(state.categories);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.categoryBudgets, style: theme.textTheme.titleMedium),
+        ),
+        Text(l10n.categoryBudgetsHint, style: theme.textTheme.bodySmall),
+        const SizedBox(height: AppSpacing.sm),
+        if (budgets == null)
+          const SizedBox(height: 80, child: LoadingView())
+        else if (budgets.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Text(l10n.noCategoryBudgets),
+          )
+        else
+          for (final p in budgets)
+            AppCard(
+              key: Key('categoryBudget.${p.budget.categoryId}'),
+              child: InkWell(
+                onTap: () =>
+                    _editAmount(context, p.budget.categoryId!, p.limit),
+                child: Row(
+                  children: [
+                    CategoryAvatar(
+                      icon: p.category?.icon ?? 'circle',
+                      color: p.category?.color ?? '#808080',
+                      size: 32,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            categoryPathLabel(
+                              tree,
+                              p.budget.categoryId!,
+                              l10n,
+                              fallback: p.category,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          LinearProgressIndicator(
+                            value: p.fraction,
+                            color: p.isOver
+                                ? colors.expense
+                                : theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            l10n.spentOfLimit(
+                              money.format(p.spent),
+                              money.format(p.limit),
+                            ),
+                            key: Key(
+                              'categoryBudget.${p.budget.categoryId}.spent',
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: p.isOver ? colors.expense : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('categoryBudget.${p.budget.categoryId}.remove'),
+                      tooltip: l10n.removeBudget,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _remove(context, p.budget.categoryId!),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          key: const Key('budget.addCategory'),
+          label: l10n.addCategoryBudget,
+          icon: Icons.add,
+          variant: AppButtonVariant.text,
+          onPressed: state.budgetCategoryOptions.isEmpty
+              ? null
+              : () => _add(context),
         ),
       ],
     );

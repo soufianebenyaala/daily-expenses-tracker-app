@@ -28,6 +28,7 @@ Applied in order (file name = order):
 | `20261212000400_seed_system_categories.sql` | T10 | 12 system categories (8 expense, 4 income) with fixed UUIDs; idempotent upsert |
 | `20261212000500_default_wallet.sql` | T25 | `wallets.is_default` + one default per user; signup trigger creates the Cash wallet; `ensure_user_defaults()` RPC repairs older accounts idempotently |
 | `20261212000600_category_rules.sql` | T26-T29 | Active custom names unique per user and type (case-insensitive); trigger blocks type changes and reuse of a default category name |
+| `20261221000000_category_hierarchy.sql` | Subcategories | `categories.parent_id` (self FK, `ON DELETE RESTRICT`) and `deleted_at` tombstone; trigger refuses self-parenting, cycles, type mismatch, cross-user parents and deleting a category that still has live subcategories, transactions or budgets; duplicate names now unique per parent; new transactions/budgets cannot target a deleted category. Additive: existing rows become roots, ids unchanged. RLS policies unchanged |
 
 Money is stored in minor units: TND has 3 decimals, so `12.500 TND` = `12500`.
 
@@ -38,6 +39,10 @@ To apply to a new project, run the files in order in the SQL editor, or with
 the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
 ## Tests
+
+`tests/category_hierarchy_test.sql` checks nested categories (system and
+custom parents), self-parenting, cycles, type mismatches, cross-user parents,
+sibling-scoped names, safe deletion and account deletion with nested rows.
 
 `tests/rls_test.sql` checks, with two users and the anon role: profile
 provisioning (including rollback when it fails), owner-only reads/updates/

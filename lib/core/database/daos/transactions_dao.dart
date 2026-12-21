@@ -28,6 +28,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Newest first. [search] matches title or notes, case-insensitively.
+  /// [categoryId] matches the category and all of its subcategories.
   Stream<List<TransactionRow>> watchTransactions(
     String userId, {
     DateTime? start,
@@ -41,7 +42,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
       ..where((t) {
         var e = _visible(userId) & _period(start, end);
         if (type != null) e = e & t.type.equals(type);
-        if (categoryId != null) e = e & t.categoryId.equals(categoryId);
+        if (categoryId != null) e = e & _inCategorySubtree(categoryId);
         final term = search?.trim();
         if (term != null && term.isNotEmpty) {
           final pattern = '%${_escapeLike(term.toLowerCase())}%';
@@ -58,6 +59,23 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
       ]);
     if (limit != null) query.limit(limit);
     return query.watch();
+  }
+
+  /// `category_id` is [categoryId] or one of its descendants, at any depth.
+  /// A recursive CTE so a parent filter never double-counts or misses
+  /// nested levels; watched queries also refresh when categories move.
+  Expression<bool> _inCategorySubtree(String categoryId) {
+    final quoted = "'${categoryId.replaceAll("'", "''")}'";
+    return CustomExpression<bool>(
+      'transactions.category_id IN ('
+      'WITH RECURSIVE subtree(id) AS ('
+      'SELECT $quoted '
+      'UNION SELECT c.id FROM categories c '
+      'JOIN subtree s ON c.parent_id = s.id'
+      ') SELECT id FROM subtree)',
+      watchedTables: [attachedDatabase.categories],
+      precedence: Precedence.comparisonEq,
+    );
   }
 
   Future<TransactionRow?> getById(String userId, String id) => (select(

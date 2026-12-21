@@ -1,13 +1,24 @@
 /// Shared system categories. IDs and values must match
 /// `supabase/migrations/20261212000100_seed_system_categories.sql`.
+///
+/// Built-in subcategories are supported: give them the [parentId] of another
+/// system category (and list the parent first).
 class SystemCategory {
-  const SystemCategory(this.id, this.name, this.type, this.icon, this.color);
+  const SystemCategory(
+    this.id,
+    this.name,
+    this.type,
+    this.icon,
+    this.color, {
+    this.parentId,
+  });
 
   final String id;
   final String name;
   final String type;
   final String icon;
   final String color;
+  final String? parentId;
 }
 
 const systemCategories = <SystemCategory>[

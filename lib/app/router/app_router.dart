@@ -19,7 +19,9 @@ import 'package:daily_expenses_tracker/features/budgets/domain/usecases/budget_u
 import 'package:daily_expenses_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/pages/budgets_page.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/create_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/delete_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/get_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/move_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/set_category_active.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/update_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
@@ -216,6 +218,14 @@ GoRouter createAppRouter({
                       watchOverview: WatchBudgetOverview(getIt(), getIt()),
                       save: SaveMonthlyBudget(getIt()),
                       delete: DeleteMonthlyBudget(getIt()),
+                      watchCategoryBudgets: WatchCategoryBudgets(
+                        getIt(),
+                        getIt(),
+                        getIt(),
+                      ),
+                      saveCategoryBudget: SaveCategoryBudget(getIt()),
+                      deleteCategoryBudget: DeleteCategoryBudget(getIt()),
+                      watchCategories: WatchCategories(getIt()),
                     );
                     unawaited(cubit.start());
                     return cubit;
@@ -244,11 +254,21 @@ GoRouter createAppRouter({
                       create: (_) => CategoriesCubit(
                         WatchCategories(getIt()),
                         SetCategoryActive(getIt()),
+                        move: MoveCategory(getIt()),
+                        impact: GetCategoryDeletionImpact(getIt()),
+                        delete: DeleteCategory(getIt()),
                       ),
                       child: CategoriesPage(
                         onCreate: (type) => context.pushNamed(
                           AppRouteNames.newCategory,
                           queryParameters: {'type': type.name},
+                        ),
+                        onAddSubcategory: (parent) => context.pushNamed(
+                          AppRouteNames.newCategory,
+                          queryParameters: {
+                            'type': parent.type.name,
+                            'parent': parent.id,
+                          },
                         ),
                         onEdit: (c) => context.pushNamed(
                           AppRouteNames.editCategory,
@@ -265,6 +285,9 @@ GoRouter createAppRouter({
                           create: (_) => CategoryFormCubit(
                             create: CreateCategory(getIt()),
                             update: UpdateCategory(getIt()),
+                            watchCategories: WatchCategories(getIt()),
+                            initialParentId:
+                                state.uri.queryParameters['parent'],
                             initialType:
                                 state.uri.queryParameters['type'] ==
                                     TransactionType.income.name
@@ -285,6 +308,7 @@ GoRouter createAppRouter({
                             create: (_) => CategoryFormCubit(
                               create: CreateCategory(getIt()),
                               update: UpdateCategory(getIt()),
+                              watchCategories: WatchCategories(getIt()),
                               existing: category,
                             ),
                             child: CategoryFormPage(onDone: context.pop),

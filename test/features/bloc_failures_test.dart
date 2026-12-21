@@ -4,6 +4,8 @@ import 'package:daily_expenses_tracker/features/budgets/data/repositories/local_
 import 'package:daily_expenses_tracker/features/budgets/domain/usecases/budget_usecases.dart';
 import 'package:daily_expenses_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:daily_expenses_tracker/features/categories/data/repositories/local_category_repository.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/delete_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/move_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/set_category_active.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/cubit/categories_cubit.dart';
@@ -103,6 +105,9 @@ void main() {
     final cubit = CategoriesCubit(
       WatchCategories(repo),
       SetCategoryActive(repo),
+      move: MoveCategory(repo),
+      impact: GetCategoryDeletionImpact(repo),
+      delete: DeleteCategory(repo),
     );
     final s = await settle(cubit, (s) => s.status == CategoriesStatus.failure);
     expect(s.status, CategoriesStatus.failure);

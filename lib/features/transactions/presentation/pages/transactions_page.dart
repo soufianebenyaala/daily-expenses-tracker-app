@@ -3,6 +3,7 @@ import 'package:daily_expenses_tracker/core/utils/formatters.dart';
 import 'package:daily_expenses_tracker/core/widgets/empty_state.dart';
 import 'package:daily_expenses_tracker/core/widgets/error_view.dart';
 import 'package:daily_expenses_tracker/core/widgets/loading_view.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
@@ -170,7 +171,16 @@ class _ActiveFilters extends StatelessWidget {
               ),
             ),
           if (category != null)
-            Chip(label: Text(categoryLabel(category, l10n))),
+            Chip(
+              label: Text(
+                categoryPathLabel(
+                  CategoryTree(state.categories.values),
+                  category.id,
+                  l10n,
+                  fallback: category,
+                ),
+              ),
+            ),
           if (f.hasDateRange) Chip(label: Text(dateRangeLabel(context, f))),
           ActionChip(
             key: const Key('transactions.clearFilters'),

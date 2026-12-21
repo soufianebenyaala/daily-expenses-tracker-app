@@ -1,4 +1,5 @@
 import 'package:daily_expenses_tracker/core/errors/failures.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction_type.dart';
 import 'package:equatable/equatable.dart';
 
@@ -9,6 +10,7 @@ class CategoryDraft extends Equatable {
     required this.type,
     required this.icon,
     required this.color,
+    this.parentId,
   });
 
   final String name;
@@ -16,8 +18,25 @@ class CategoryDraft extends Equatable {
   final String icon;
   final String color;
 
+  /// Parent category; null creates (or keeps) a root category.
+  final String? parentId;
+
+  CategoryDraft copyWith({
+    String? name,
+    TransactionType? type,
+    String? icon,
+    String? color,
+    String? Function()? parentId,
+  }) => CategoryDraft(
+    name: name ?? this.name,
+    type: type ?? this.type,
+    icon: icon ?? this.icon,
+    color: color ?? this.color,
+    parentId: parentId == null ? this.parentId : parentId(),
+  );
+
   @override
-  List<Object?> get props => [name, type, icon, color];
+  List<Object?> get props => [name, type, icon, color, parentId];
 }
 
 /// Reasons a category cannot be saved.
@@ -29,6 +48,67 @@ enum CategoryError {
   invalidColor,
   systemCategoryReadOnly,
   typeChangeNotAllowed,
+
+  /// The chosen parent does not exist, was deleted or is not visible.
+  parentNotFound,
+
+  /// Parent and child must both be income or both be expense.
+  parentTypeMismatch,
+
+  /// The category itself or one of its descendants was chosen as parent.
+  circularParent,
+
+  /// Deletion refused: live subcategories depend on the category.
+  hasSubcategories,
+
+  /// Deletion refused: transactions use the category.
+  hasTransactions,
+
+  /// Deletion refused: budgets use the category.
+  hasBudgets,
+}
+
+/// What depends on a category, checked before it can be deleted.
+class CategoryDeletionImpact extends Equatable {
+  const CategoryDeletionImpact({
+    required this.subcategories,
+    required this.transactions,
+    required this.budgets,
+  });
+
+  /// Live direct subcategories (active or inactive).
+  final int subcategories;
+
+  /// Non-deleted transactions assigned directly to the category.
+  final int transactions;
+
+  /// Non-deleted budgets on the category.
+  final int budgets;
+
+  /// Nothing depends on the category: it can be deleted.
+  bool get canDelete => subcategories == 0 && transactions == 0 && budgets == 0;
+
+  Set<CategoryError> get blockers => {
+    if (subcategories > 0) CategoryError.hasSubcategories,
+    if (transactions > 0) CategoryError.hasTransactions,
+    if (budgets > 0) CategoryError.hasBudgets,
+  };
+
+  @override
+  List<Object?> get props => [subcategories, transactions, budgets];
+}
+
+/// Input of `MoveCategory`.
+class MoveCategoryParams extends Equatable {
+  const MoveCategoryParams({required this.categoryId, this.newParentId});
+
+  final String categoryId;
+
+  /// Null moves the category to the top level.
+  final String? newParentId;
+
+  @override
+  List<Object?> get props => [categoryId, newParentId];
 }
 
 class CategoryFailure extends ValidationFailure {
@@ -105,6 +185,25 @@ abstract final class CategoryRules {
   /// Key used for the duplicate-name policy: same type, case-insensitive,
   /// ignoring extra spaces. Matches the server's unique index.
   static String nameKey(String name) => normalizeName(name).toLowerCase();
+
+  /// Hierarchy checks for placing [categoryId] (null when creating) of
+  /// [type] under [parentId], given the current [tree]. Mirrors the server
+  /// trigger `check_category_hierarchy`.
+  static Set<CategoryError> validateParent({
+    required CategoryTree tree,
+    required TransactionType type,
+    required String? parentId,
+    String? categoryId,
+  }) {
+    if (parentId == null) return const {};
+    if (categoryId != null && tree.isInSubtree(parentId, categoryId)) {
+      return {CategoryError.circularParent};
+    }
+    final parent = tree[parentId];
+    if (parent == null) return {CategoryError.parentNotFound};
+    if (parent.type != type) return {CategoryError.parentTypeMismatch};
+    return const {};
+  }
 
   /// Field checks that need no data. Duplicates are checked by the
   /// repository against existing active categories.

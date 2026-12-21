@@ -940,5 +940,209 @@
   "deleteAccountFailed": "Couldn't delete your account. Check your connection and try again. Nothing was deleted.",
   "@deleteAccountFailed": {
     "description": "deleteAccountFailed"
+  },
+  "addSubcategory": "Add subcategory",
+  "@addSubcategory": {
+    "description": "addSubcategory"
+  },
+  "parentCategory": "Parent category",
+  "@parentCategory": {
+    "description": "parentCategory"
+  },
+  "subcategory": "Subcategory",
+  "@subcategory": {
+    "description": "subcategory"
+  },
+  "selectParentCategory": "Select parent category",
+  "@selectParentCategory": {
+    "description": "selectParentCategory"
+  },
+  "noParentCategory": "None (top-level category)",
+  "@noParentCategory": {
+    "description": "noParentCategory"
+  },
+  "noSubcategories": "No subcategories",
+  "@noSubcategories": {
+    "description": "noSubcategories"
+  },
+  "moveCategory": "Move category",
+  "@moveCategory": {
+    "description": "moveCategory"
+  },
+  "categoryMoved": "Category moved.",
+  "@categoryMoved": {
+    "description": "categoryMoved"
+  },
+  "deleteCategory": "Delete category",
+  "@deleteCategory": {
+    "description": "deleteCategory"
+  },
+  "deleteCategoryConfirm": "Delete \"{name}\"? This can't be undone.",
+  "@deleteCategoryConfirm": {
+    "description": "deleteCategoryConfirm",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryDeleted": "Category deleted.",
+  "@categoryDeleted": {
+    "description": "categoryDeleted"
+  },
+  "cannotDeleteCategoryTitle": "Can't delete this category",
+  "@cannotDeleteCategoryTitle": {
+    "description": "cannotDeleteCategoryTitle"
+  },
+  "deleteBlockedSubcategories": "{count, plural, =1{It has 1 subcategory. Move or delete it first.} other{It has {count} subcategories. Move or delete them first.}}",
+  "@deleteBlockedSubcategories": {
+    "description": "deleteBlockedSubcategories",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteBlockedTransactions": "{count, plural, =1{1 transaction uses it.} other{{count} transactions use it.}}",
+  "@deleteBlockedTransactions": {
+    "description": "deleteBlockedTransactions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteBlockedBudgets": "{count, plural, =1{1 budget uses it.} other{{count} budgets use it.}}",
+  "@deleteBlockedBudgets": {
+    "description": "deleteBlockedBudgets",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteBlockedHint": "Transactions and budgets are never deleted with a category. You can deactivate it instead: it disappears from new transactions and keeps its history.",
+  "@deleteBlockedHint": {
+    "description": "deleteBlockedHint"
+  },
+  "categoryHierarchy": "Category hierarchy",
+  "@categoryHierarchy": {
+    "description": "categoryHierarchy"
+  },
+  "categoryPath": "Category path",
+  "@categoryPath": {
+    "description": "categoryPath"
+  },
+  "expandCategory": "Expand {name}",
+  "@expandCategory": {
+    "description": "expandCategory",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collapseCategory": "Collapse {name}",
+  "@collapseCategory": {
+    "description": "collapseCategory",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subcategoryCount": "{count, plural, =1{1 subcategory} other{{count} subcategories}}",
+  "@subcategoryCount": {
+    "description": "subcategoryCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "@moreActions": {
+    "description": "moreActions"
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "edit"
+  },
+  "errorCategoryParentNotFound": "The parent category no longer exists.",
+  "@errorCategoryParentNotFound": {
+    "description": "errorCategoryParentNotFound"
+  },
+  "errorCategoryParentType": "A subcategory must have the same type as its parent.",
+  "@errorCategoryParentType": {
+    "description": "errorCategoryParentType"
+  },
+  "errorCategoryCircular": "A category can't be placed under itself or one of its subcategories.",
+  "@errorCategoryCircular": {
+    "description": "errorCategoryCircular"
+  },
+  "categoryDirectAmount": "{name} (no subcategory)",
+  "@categoryDirectAmount": {
+    "description": "categoryDirectAmount",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDrillDownHint": "Tap a category to see its subcategories.",
+  "@statsDrillDownHint": {
+    "description": "statsDrillDownHint"
+  },
+  "categoryBudgets": "Category budgets",
+  "@categoryBudgets": {
+    "description": "categoryBudgets"
+  },
+  "categoryBudgetsHint": "A category budget also counts its subcategories.",
+  "@categoryBudgetsHint": {
+    "description": "categoryBudgetsHint"
+  },
+  "addCategoryBudget": "Add category budget",
+  "@addCategoryBudget": {
+    "description": "addCategoryBudget"
+  },
+  "noCategoryBudgets": "No category budgets for this month.",
+  "@noCategoryBudgets": {
+    "description": "noCategoryBudgets"
+  },
+  "categoryBudgetTitle": "{category} budget for {month}",
+  "@categoryBudgetTitle": {
+    "description": "categoryBudgetTitle",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "selectCategory": "Select a category",
+  "@selectCategory": {
+    "description": "selectCategory"
+  },
+  "spentOfLimit": "{spent} of {limit}",
+  "@spentOfLimit": {
+    "description": "spentOfLimit",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBudgetCategory": "Choose an active expense category.",
+  "@errorBudgetCategory": {
+    "description": "errorBudgetCategory"
+  },
+  "gotIt": "OK",
+  "@gotIt": {
+    "description": "gotIt"
   }
 }

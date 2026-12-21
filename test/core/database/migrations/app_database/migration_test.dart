@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -120,6 +121,52 @@ void main() {
         final cursor = await newDb.select(newDb.syncCursors).getSingle();
         expect(cursor.entity, 'transactions');
         expect(cursor.cursorUpdatedAt, equals(null));
+      },
+    );
+  });
+
+  // v3 -> v4 adds parent_id and deleted_at: existing categories stay roots
+  // with the same ids and their transactions keep pointing at them.
+  test('migration from v3 to v4 keeps categories as roots', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..customStatement(
+            'INSERT INTO categories (id, user_id, name, type, icon, color, '
+            'is_default, is_active, created_at, updated_at, sync_status, '
+            'local_updated_at, sync_attempts) VALUES '
+            "('c1', 'u1', 'Coffee', 'expense', 'local_cafe', '#E57373', 0, "
+            '1, 100, 100, 1, 100, 0)',
+          )
+          ..customStatement(
+            'INSERT INTO wallets (id, user_id, name, currency, '
+            'opening_balance_minor, created_at, updated_at, archived_at, '
+            'sync_status, local_updated_at, is_default, sync_attempts) '
+            "VALUES ('w1', 'u1', 'Cash', 'TND', 0, 100, 100, NULL, 3, 100, "
+            '1, 0)',
+          )
+          ..customStatement(
+            'INSERT INTO transactions (id, user_id, wallet_id, category_id, '
+            'amount_minor, currency, type, title, occurred_at, created_at, '
+            'updated_at, sync_status, local_updated_at, sync_attempts) '
+            "VALUES ('t1', 'u1', 'w1', 'c1', 2500, 'TND', 'expense', '', "
+            '100, 100, 100, 0, 100, 0)',
+          );
+      },
+      validateItems: (newDb) async {
+        final category = await (newDb.select(
+          newDb.categories,
+        )..where((c) => c.id.equals('c1'))).getSingle();
+        expect(category.parentId, equals(null));
+        expect(category.deletedAt, equals(null));
+        expect(category.syncStatus, SyncStatus.pendingUpdate.index);
+        final t = await newDb.select(newDb.transactions).getSingle();
+        expect(t.categoryId, 'c1');
       },
     );
   });

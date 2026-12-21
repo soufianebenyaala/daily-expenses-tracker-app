@@ -9,6 +9,12 @@ String categoryErrorMessage(AppLocalizations l10n, CategoryError error) =>
       CategoryError.duplicateName => l10n.errorCategoryDuplicate,
       CategoryError.systemCategoryReadOnly => l10n.errorCategoryReadOnly,
       CategoryError.typeChangeNotAllowed => l10n.categoryTypeLocked,
+      CategoryError.parentNotFound => l10n.errorCategoryParentNotFound,
+      CategoryError.parentTypeMismatch => l10n.errorCategoryParentType,
+      CategoryError.circularParent => l10n.errorCategoryCircular,
+      CategoryError.hasSubcategories ||
+      CategoryError.hasTransactions ||
+      CategoryError.hasBudgets => l10n.cannotDeleteCategoryTitle,
       CategoryError.invalidIcon ||
       CategoryError.invalidColor => l10n.unexpectedError,
     };

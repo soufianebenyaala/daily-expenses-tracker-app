@@ -6,6 +6,7 @@ import 'package:daily_expenses_tracker/core/widgets/empty_state.dart';
 import 'package:daily_expenses_tracker/core/widgets/error_view.dart';
 import 'package:daily_expenses_tracker/core/widgets/loading_view.dart';
 import 'package:daily_expenses_tracker/core/widgets/month_selector.dart';
+import 'package:daily_expenses_tracker/features/categories/presentation/widgets/category_visuals.dart';
 import 'package:daily_expenses_tracker/features/statistics/domain/entities/statistics.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/bloc/statistics_bloc.dart';
 import 'package:daily_expenses_tracker/features/statistics/presentation/widgets/category_pie.dart';
@@ -65,7 +66,8 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<StatisticsBloc>();
-    final breakdown = state.breakdown;
+    final breakdown = state.levelBreakdown;
+    final focusedPath = state.focusedPath;
     final trend = state.trend;
     final title = Theme.of(context).textTheme.titleMedium;
     return ListView(
@@ -82,16 +84,52 @@ class _Content extends StatelessWidget {
                 header: true,
                 child: Text(l10n.statsCategoryDistribution, style: title),
               ),
+              if (focusedPath.isNotEmpty)
+                Row(
+                  children: [
+                    IconButton(
+                      key: const Key('stats.drillUp'),
+                      tooltip: l10n.back,
+                      icon: const BackButtonIcon(),
+                      onPressed: () => bloc.add(
+                        StatisticsCategoryFocused(
+                          focusedPath.length > 1
+                              ? focusedPath[focusedPath.length - 2].id
+                              : null,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        focusedPath
+                            .map((c) => categoryLabel(c, l10n))
+                            .join(' / '),
+                        key: const Key('stats.drillPath'),
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                    ),
+                  ],
+                ),
               const SizedBox(height: AppSpacing.md),
               if (breakdown == null)
                 const SizedBox(height: 120, child: LoadingView())
               else if (breakdown.isEmpty)
                 Text(l10n.noSpending)
-              else
+              else ...[
                 CategoryPie(
                   breakdown: breakdown,
                   categories: state.categories,
+                  onDrillDown: (id) => bloc.add(StatisticsCategoryFocused(id)),
                 ),
+                if (breakdown.any((s) => s.canDrillDown))
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      l10n.statsDrillDownHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+              ],
             ],
           ),
         ),

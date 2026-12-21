@@ -6,6 +6,8 @@ import 'package:daily_expenses_tracker/features/categories/data/repositories/loc
 import 'package:daily_expenses_tracker/features/categories/domain/category_rules.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/create_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/delete_category.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/usecases/move_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/set_category_active.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/update_category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
@@ -247,6 +249,9 @@ void main() {
       final cubit = CategoriesCubit(
         WatchCategories(repo),
         SetCategoryActive(repo),
+        move: MoveCategory(repo),
+        impact: GetCategoryDeletionImpact(repo),
+        delete: DeleteCategory(repo),
       );
       await cubit.stream.firstWhere((s) => s.status == CategoriesStatus.ready);
       expect(cubit.state.active(TransactionType.expense), hasLength(8));
@@ -315,6 +320,9 @@ void main() {
       final cubit = CategoriesCubit(
         WatchCategories(repo),
         SetCategoryActive(repo),
+        move: MoveCategory(repo),
+        impact: GetCategoryDeletionImpact(repo),
+        delete: DeleteCategory(repo),
       );
       await tester.runAsync(
         () => cubit.stream.firstWhere(

@@ -32,6 +32,13 @@ id of the last pulled row (keyset cursor).
    `updated_at`; the row is then marked synced, unless it was edited again
    during the upload, in which case it stays pending.
 
+Categories upload **parents before children** (ordered by depth in the local
+hierarchy), so the server never sees a subcategory before its parent. Category
+tombstones upload **last**, after the transactions and budgets that stopped
+using them. Pulled pages can deliver a child before its parent; locally
+`parent_id` has no foreign key and a missing parent is treated as a root until
+it arrives.
+
 Network errors are retried 3 times (1 s, 2 s backoff), then the run stops and
 reports "offline". Nothing local is discarded. Server refusals mark only that
 row as failed and the run continues.
@@ -59,6 +66,18 @@ When a pulled server row meets a local row:
   local transactions and budgets move to the server's category id and the
   local duplicate is removed.
 
+- **Category hierarchy** (`parent_id` is part of the row, so moves follow
+  the same last-write-wins rule):
+  - a parent **deleted** on one device while another device still has live
+    subcategories, transactions or budgets under it: the second device
+    restores the category and uploads the restore, so nothing unsynced
+    loses its category;
+  - two devices **moving categories under each other** offline: the move
+    already on the server wins and the other device's crossing category moves
+    to the top level (the server refuses cycles in any case);
+  - duplicate custom categories are merged only between siblings (same
+    parent); their subcategories move to the kept id.
+
 **Known limitations.** Device clocks are compared with the server clock, so a
 phone whose clock is far off can win or lose a real conflict unfairly. Local
 timestamps have one-second precision. Whole rows win, not individual fields.
@@ -69,4 +88,6 @@ timestamps have one-second precision. Whole rows win, not individual fields.
 server (`test/helpers/fake_sync_remote.dart`) that mimics RLS, unique indexes,
 integrity checks and server timestamps: offline create/edit/delete, restart
 with pending changes, pagination, user isolation, conflicts, retries and
-duplicate budgets/categories.
+duplicate budgets/categories. `category_hierarchy_sync_test.dart` covers nested
+categories created offline, parent-first upload, moves, deleted parents with
+new children elsewhere, crossed moves and tombstone ordering.

@@ -5,8 +5,10 @@ import 'package:daily_expenses_tracker/core/utils/clock.dart';
 import 'package:daily_expenses_tracker/core/utils/month.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/budget_progress.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/entities/budget.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/category_tree.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/categories/domain/usecases/watch_categories.dart';
+import 'package:daily_expenses_tracker/features/dashboard/domain/category_rollup.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/entities/period_totals.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:daily_expenses_tracker/features/transactions/domain/entities/transaction.dart';
@@ -79,6 +81,11 @@ class DashboardState extends Equatable {
     if (b == null || t == null) return null;
     return BudgetProgress(budget: b, spent: t.expenses);
   }
+
+  /// Expenses per top-level category (subcategories rolled up), largest
+  /// first.
+  List<CategoryShare> get spendingByTopCategory =>
+      CategoryRollup.level(spending, CategoryTree(categories.values));
 
   /// True until the first values for the current month arrive.
   bool get isLoadingMonth => totals == null || balance == null;

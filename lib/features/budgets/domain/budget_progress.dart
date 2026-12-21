@@ -1,5 +1,6 @@
 import 'package:daily_expenses_tracker/core/money/money.dart';
 import 'package:daily_expenses_tracker/features/budgets/domain/entities/budget.dart';
+import 'package:daily_expenses_tracker/features/categories/domain/entities/category.dart';
 import 'package:daily_expenses_tracker/features/dashboard/domain/financial_calculator.dart';
 import 'package:equatable/equatable.dart';
 
@@ -27,4 +28,20 @@ class BudgetProgress extends Equatable {
 
   @override
   List<Object?> get props => [budget, spent];
+}
+
+/// Spending against a category budget. [spent] covers the category and
+/// all of its subcategories, each expense counted once.
+class CategoryBudgetProgress extends BudgetProgress {
+  const CategoryBudgetProgress({
+    required super.budget,
+    required super.spent,
+    this.category,
+  });
+
+  /// Null when the category is not known on this device yet.
+  final Category? category;
+
+  @override
+  List<Object?> get props => [budget, spent, category];
 }
