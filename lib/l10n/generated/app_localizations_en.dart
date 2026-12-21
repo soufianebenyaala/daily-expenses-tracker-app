@@ -874,4 +874,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gotIt => 'OK';
+
+  @override
+  String get catFoodGroceries => 'Food & Groceries';
+
+  @override
+  String get catVegetables => 'Vegetables';
+
+  @override
+  String get catTomato => 'Tomato';
+
+  @override
+  String get catPotato => 'Potato';
+
+  @override
+  String get catOnion => 'Onion';
+
+  @override
+  String get catPepper => 'Pepper';
+
+  @override
+  String get catFruits => 'Fruits';
+
+  @override
+  String get catApple => 'Apple';
+
+  @override
+  String get catBanana => 'Banana';
+
+  @override
+  String get catOrange => 'Orange';
+
+  @override
+  String get catDates => 'Dates';
+
+  @override
+  String get catDryFruits => 'Dry Fruits';
+
+  @override
+  String get catAlmonds => 'Almonds';
+
+  @override
+  String get catWalnuts => 'Walnuts';
+
+  @override
+  String get catPistachios => 'Pistachios';
+
+  @override
+  String get catPeanuts => 'Peanuts';
+
+  @override
+  String get catRaisins => 'Raisins';
+
+  @override
+  String get catMeatPoultry => 'Meat & Poultry';
+
+  @override
+  String get catEscalope => 'Escalope';
+
+  @override
+  String get catChicken => 'Chicken';
+
+  @override
+  String get catBakery => 'Bakery';
+
+  @override
+  String get catBread => 'Bread';
+
+  @override
+  String get catOtherGroceries => 'Other Groceries';
+
+  @override
+  String get catEggs => 'Eggs';
+
+  @override
+  String get catFastFoodSnacks => 'Fast Food & Snacks';
+
+  @override
+  String get catSweetSnacks => 'Sweet Snacks';
+
+  @override
+  String get catGaufre => 'Waffle';
+
+  @override
+  String get catCrepes => 'Crêpes';
+
+  @override
+  String get catCookies => 'Cookies';
+
+  @override
+  String get catSandwiches => 'Sandwiches';
+
+  @override
+  String get catTunaSandwich => 'Tuna Sandwich';
+
+  @override
+  String get catSandwichAyari => 'Ayari Sandwich';
+
+  @override
+  String get catLocalSnacks => 'Local Snacks';
+
+  @override
+  String get catJwajim => 'Jwajim';
+
+  @override
+  String get catDrinks => 'Drinks';
+
+  @override
+  String get catCoffee => 'Coffee';
+
+  @override
+  String get catDirectCoffee => 'Direct Coffee';
+
+  @override
+  String get catEspresso => 'Espresso';
+
+  @override
+  String get catTea => 'Tea';
+
+  @override
+  String get catThe => 'Tea (Thé)';
+
+  @override
+  String get catWater => 'Water';
+
+  @override
+  String get catBottledWater => 'Bottled Water';
+
+  @override
+  String get catRestaurantsTraditional => 'Restaurants & Traditional Food';
+
+  @override
+  String get catGrilledChicken => 'Grilled Chicken';
+
+  @override
+  String get catQuarterChicken => 'Quarter Chicken';
+
+  @override
+  String get catTunisianDishes => 'Tunisian Dishes';
+
+  @override
+  String get catOjjaEscalope => 'Ojja Escalope';
+
+  @override
+  String get catPlatTunisien => 'Tunisian Dish';
+
+  @override
+  String get catHouseholdBills => 'Household Bills';
+
+  @override
+  String get catHouseRent => 'House Rent';
+
+  @override
+  String get catElectricityBill => 'Electricity Bill';
+
+  @override
+  String get catWaterBill => 'Water Bill';
+
+  @override
+  String get catInternetBill => 'Internet Bill';
 }

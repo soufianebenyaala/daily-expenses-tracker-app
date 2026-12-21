@@ -29,6 +29,7 @@ Applied in order (file name = order):
 | `20261212000500_default_wallet.sql` | T25 | `wallets.is_default` + one default per user; signup trigger creates the Cash wallet; `ensure_user_defaults()` RPC repairs older accounts idempotently |
 | `20261212000600_category_rules.sql` | T26-T29 | Active custom names unique per user and type (case-insensitive); trigger blocks type changes and reuse of a default category name |
 | `20261221000000_category_hierarchy.sql` | Subcategories | `categories.parent_id` (self FK, `ON DELETE RESTRICT`) and `deleted_at` tombstone; trigger refuses self-parenting, cycles, type mismatch, cross-user parents and deleting a category that still has live subcategories, transactions or budgets; duplicate names now unique per parent; new transactions/budgets cannot target a deleted category. Additive: existing rows become roots, ids unchanged. RLS policies unchanged |
+| `20261221000100_default_expense_subcategories.sql` | Default hierarchy | 52 built-in expense rows in 3 levels (Food & Groceries, Fast Food & Snacks, Drinks, Restaurants & Traditional Food, Household Bills) with fixed UUIDv5 ids matching `lib/core/database/seed_data.dart`. Reuses the existing Bills id as Household Bills. Idempotent upsert by id, parents first; new partial unique index keeps built-in names unique per type and parent (user categories unaffected). RLS unchanged |
 
 Money is stored in minor units: TND has 3 decimals, so `12.500 TND` = `12500`.
 
@@ -39,6 +40,14 @@ To apply to a new project, run the files in order in the SQL editor, or with
 the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
 ## Tests
+
+`tests/default_categories_test.sql` checks the default expense hierarchy:
+roots, parents, flags, no duplicates, idempotent re-run with stable ids,
+custom subcategories under defaults, read-only defaults, cross-user isolation
+and transaction type matching.
+
+`queries/default_category_tree.sql` is a read-only query for the SQL Editor
+that prints the built-in tree and integrity counters.
 
 `tests/category_hierarchy_test.sql` checks nested categories (system and
 custom parents), self-parenting, cycles, type mismatches, cross-user parents,

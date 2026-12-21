@@ -1566,6 +1566,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get gotIt;
+
+  /// Built-in category: Food & Groceries
+  ///
+  /// In en, this message translates to:
+  /// **'Food & Groceries'**
+  String get catFoodGroceries;
+
+  /// Built-in category: Vegetables
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get catVegetables;
+
+  /// Built-in category: Tomato
+  ///
+  /// In en, this message translates to:
+  /// **'Tomato'**
+  String get catTomato;
+
+  /// Built-in category: Potato
+  ///
+  /// In en, this message translates to:
+  /// **'Potato'**
+  String get catPotato;
+
+  /// Built-in category: Onion
+  ///
+  /// In en, this message translates to:
+  /// **'Onion'**
+  String get catOnion;
+
+  /// Built-in category: Pepper
+  ///
+  /// In en, this message translates to:
+  /// **'Pepper'**
+  String get catPepper;
+
+  /// Built-in category: Fruits
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get catFruits;
+
+  /// Built-in category: Apple
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get catApple;
+
+  /// Built-in category: Banana
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
+  String get catBanana;
+
+  /// Built-in category: Orange
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get catOrange;
+
+  /// Built-in category: Dates
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get catDates;
+
+  /// Built-in category: Dry Fruits
+  ///
+  /// In en, this message translates to:
+  /// **'Dry Fruits'**
+  String get catDryFruits;
+
+  /// Built-in category: Almonds
+  ///
+  /// In en, this message translates to:
+  /// **'Almonds'**
+  String get catAlmonds;
+
+  /// Built-in category: Walnuts
+  ///
+  /// In en, this message translates to:
+  /// **'Walnuts'**
+  String get catWalnuts;
+
+  /// Built-in category: Pistachios
+  ///
+  /// In en, this message translates to:
+  /// **'Pistachios'**
+  String get catPistachios;
+
+  /// Built-in category: Peanuts
+  ///
+  /// In en, this message translates to:
+  /// **'Peanuts'**
+  String get catPeanuts;
+
+  /// Built-in category: Raisins
+  ///
+  /// In en, this message translates to:
+  /// **'Raisins'**
+  String get catRaisins;
+
+  /// Built-in category: Meat & Poultry
+  ///
+  /// In en, this message translates to:
+  /// **'Meat & Poultry'**
+  String get catMeatPoultry;
+
+  /// Built-in category: Escalope
+  ///
+  /// In en, this message translates to:
+  /// **'Escalope'**
+  String get catEscalope;
+
+  /// Built-in category: Chicken
+  ///
+  /// In en, this message translates to:
+  /// **'Chicken'**
+  String get catChicken;
+
+  /// Built-in category: Bakery
+  ///
+  /// In en, this message translates to:
+  /// **'Bakery'**
+  String get catBakery;
+
+  /// Built-in category: Bread
+  ///
+  /// In en, this message translates to:
+  /// **'Bread'**
+  String get catBread;
+
+  /// Built-in category: Other Groceries
+  ///
+  /// In en, this message translates to:
+  /// **'Other Groceries'**
+  String get catOtherGroceries;
+
+  /// Built-in category: Eggs
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get catEggs;
+
+  /// Built-in category: Fast Food & Snacks
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Food & Snacks'**
+  String get catFastFoodSnacks;
+
+  /// Built-in category: Sweet Snacks
+  ///
+  /// In en, this message translates to:
+  /// **'Sweet Snacks'**
+  String get catSweetSnacks;
+
+  /// Built-in category: Gaufre
+  ///
+  /// In en, this message translates to:
+  /// **'Waffle'**
+  String get catGaufre;
+
+  /// Built-in category: Crêpes
+  ///
+  /// In en, this message translates to:
+  /// **'Crêpes'**
+  String get catCrepes;
+
+  /// Built-in category: Cookies
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies'**
+  String get catCookies;
+
+  /// Built-in category: Sandwiches
+  ///
+  /// In en, this message translates to:
+  /// **'Sandwiches'**
+  String get catSandwiches;
+
+  /// Built-in category: Tuna Sandwich
+  ///
+  /// In en, this message translates to:
+  /// **'Tuna Sandwich'**
+  String get catTunaSandwich;
+
+  /// Built-in category: Sandwich Ayari
+  ///
+  /// In en, this message translates to:
+  /// **'Ayari Sandwich'**
+  String get catSandwichAyari;
+
+  /// Built-in category: Local Snacks
+  ///
+  /// In en, this message translates to:
+  /// **'Local Snacks'**
+  String get catLocalSnacks;
+
+  /// Built-in category: Jwajim
+  ///
+  /// In en, this message translates to:
+  /// **'Jwajim'**
+  String get catJwajim;
+
+  /// Built-in category: Drinks
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get catDrinks;
+
+  /// Built-in category: Coffee
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get catCoffee;
+
+  /// Built-in category: Direct Coffee
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Coffee'**
+  String get catDirectCoffee;
+
+  /// Built-in category: Espresso
+  ///
+  /// In en, this message translates to:
+  /// **'Espresso'**
+  String get catEspresso;
+
+  /// Built-in category: Tea
+  ///
+  /// In en, this message translates to:
+  /// **'Tea'**
+  String get catTea;
+
+  /// Built-in category: Thé
+  ///
+  /// In en, this message translates to:
+  /// **'Tea (Thé)'**
+  String get catThe;
+
+  /// Built-in category: Water
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get catWater;
+
+  /// Built-in category: Bottled Water
+  ///
+  /// In en, this message translates to:
+  /// **'Bottled Water'**
+  String get catBottledWater;
+
+  /// Built-in category: Restaurants & Traditional Food
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants & Traditional Food'**
+  String get catRestaurantsTraditional;
+
+  /// Built-in category: Grilled Chicken
+  ///
+  /// In en, this message translates to:
+  /// **'Grilled Chicken'**
+  String get catGrilledChicken;
+
+  /// Built-in category: Quarter Chicken
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter Chicken'**
+  String get catQuarterChicken;
+
+  /// Built-in category: Tunisian Dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Tunisian Dishes'**
+  String get catTunisianDishes;
+
+  /// Built-in category: Ojja Escalope
+  ///
+  /// In en, this message translates to:
+  /// **'Ojja Escalope'**
+  String get catOjjaEscalope;
+
+  /// Built-in category: Plat Tunisien
+  ///
+  /// In en, this message translates to:
+  /// **'Tunisian Dish'**
+  String get catPlatTunisien;
+
+  /// Built-in category: Household Bills
+  ///
+  /// In en, this message translates to:
+  /// **'Household Bills'**
+  String get catHouseholdBills;
+
+  /// Built-in category: House Rent
+  ///
+  /// In en, this message translates to:
+  /// **'House Rent'**
+  String get catHouseRent;
+
+  /// Built-in category: Electricity Bill
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity Bill'**
+  String get catElectricityBill;
+
+  /// Built-in category: Water Bill
+  ///
+  /// In en, this message translates to:
+  /// **'Water Bill'**
+  String get catWaterBill;
+
+  /// Built-in category: Internet Bill
+  ///
+  /// In en, this message translates to:
+  /// **'Internet Bill'**
+  String get catInternetBill;
 }
 
 class _AppLocalizationsDelegate

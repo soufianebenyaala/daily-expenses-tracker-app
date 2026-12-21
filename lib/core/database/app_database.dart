@@ -77,16 +77,26 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // Existing installs pick up new or changed built-in categories (sync
+      // never pulls system rows). Cheap and idempotent. Skipped for
+      // intermediate versions (migration tests), whose schema is older.
+      if (!details.wasCreated && details.versionNow == schemaVersion) {
+        await seedSystemCategories();
+      }
     },
   );
 
   /// Inserts the shared system categories so the app works before the first
-  /// sync. Idempotent: existing rows are left alone.
+  /// sync, and brings existing system rows up to date with [systemCategories]
+  /// (name, icon, colour, parent). Idempotent and id-stable: rows are matched
+  /// by their fixed id, a row owned by a user is never touched, and system
+  /// rows that are no longer listed are left alone.
   Future<void> seedSystemCategories() async {
     final epoch = DateTime.utc(2026, 12, 12);
-    await batch((b) {
-      b.insertAll(categories, [
-        for (final c in systemCategories)
+    await transaction(() async {
+      // Parents are listed before their children.
+      for (final c in systemCategories) {
+        await into(categories).insert(
           CategoriesCompanion.insert(
             id: c.id,
             name: c.name,
@@ -98,7 +108,18 @@ class AppDatabase extends _$AppDatabase {
             createdAt: epoch,
             updatedAt: epoch,
           ),
-      ], mode: InsertMode.insertOrIgnore);
+          onConflict: DoUpdate(
+            (old) => CategoriesCompanion(
+              name: Value(c.name),
+              icon: Value(c.icon),
+              color: Value(c.color),
+              parentId: Value(c.parentId),
+              isDefault: const Value(true),
+            ),
+            where: (old) => old.userId.isNull(),
+          ),
+        );
+      }
     });
   }
 

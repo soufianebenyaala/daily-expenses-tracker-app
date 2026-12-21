@@ -14,6 +14,11 @@ final transportId = systemCategories
     .id;
 final salaryId = systemCategories.firstWhere((c) => c.name == 'Salary').id;
 
+/// Number of seeded expense categories (all levels).
+final systemExpenseCount = systemCategories
+    .where((c) => c.type == 'expense')
+    .length;
+
 AppDatabase openTestDatabase() => AppDatabase(NativeDatabase.memory());
 
 Future<void> insertWallet(

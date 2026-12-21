@@ -1144,5 +1144,217 @@
   "gotIt": "OK",
   "@gotIt": {
     "description": "gotIt"
+  },
+  "catFoodGroceries": "Food & Groceries",
+  "@catFoodGroceries": {
+    "description": "Built-in category: Food & Groceries"
+  },
+  "catVegetables": "Vegetables",
+  "@catVegetables": {
+    "description": "Built-in category: Vegetables"
+  },
+  "catTomato": "Tomato",
+  "@catTomato": {
+    "description": "Built-in category: Tomato"
+  },
+  "catPotato": "Potato",
+  "@catPotato": {
+    "description": "Built-in category: Potato"
+  },
+  "catOnion": "Onion",
+  "@catOnion": {
+    "description": "Built-in category: Onion"
+  },
+  "catPepper": "Pepper",
+  "@catPepper": {
+    "description": "Built-in category: Pepper"
+  },
+  "catFruits": "Fruits",
+  "@catFruits": {
+    "description": "Built-in category: Fruits"
+  },
+  "catApple": "Apple",
+  "@catApple": {
+    "description": "Built-in category: Apple"
+  },
+  "catBanana": "Banana",
+  "@catBanana": {
+    "description": "Built-in category: Banana"
+  },
+  "catOrange": "Orange",
+  "@catOrange": {
+    "description": "Built-in category: Orange"
+  },
+  "catDates": "Dates",
+  "@catDates": {
+    "description": "Built-in category: Dates"
+  },
+  "catDryFruits": "Dry Fruits",
+  "@catDryFruits": {
+    "description": "Built-in category: Dry Fruits"
+  },
+  "catAlmonds": "Almonds",
+  "@catAlmonds": {
+    "description": "Built-in category: Almonds"
+  },
+  "catWalnuts": "Walnuts",
+  "@catWalnuts": {
+    "description": "Built-in category: Walnuts"
+  },
+  "catPistachios": "Pistachios",
+  "@catPistachios": {
+    "description": "Built-in category: Pistachios"
+  },
+  "catPeanuts": "Peanuts",
+  "@catPeanuts": {
+    "description": "Built-in category: Peanuts"
+  },
+  "catRaisins": "Raisins",
+  "@catRaisins": {
+    "description": "Built-in category: Raisins"
+  },
+  "catMeatPoultry": "Meat & Poultry",
+  "@catMeatPoultry": {
+    "description": "Built-in category: Meat & Poultry"
+  },
+  "catEscalope": "Escalope",
+  "@catEscalope": {
+    "description": "Built-in category: Escalope"
+  },
+  "catChicken": "Chicken",
+  "@catChicken": {
+    "description": "Built-in category: Chicken"
+  },
+  "catBakery": "Bakery",
+  "@catBakery": {
+    "description": "Built-in category: Bakery"
+  },
+  "catBread": "Bread",
+  "@catBread": {
+    "description": "Built-in category: Bread"
+  },
+  "catOtherGroceries": "Other Groceries",
+  "@catOtherGroceries": {
+    "description": "Built-in category: Other Groceries"
+  },
+  "catEggs": "Eggs",
+  "@catEggs": {
+    "description": "Built-in category: Eggs"
+  },
+  "catFastFoodSnacks": "Fast Food & Snacks",
+  "@catFastFoodSnacks": {
+    "description": "Built-in category: Fast Food & Snacks"
+  },
+  "catSweetSnacks": "Sweet Snacks",
+  "@catSweetSnacks": {
+    "description": "Built-in category: Sweet Snacks"
+  },
+  "catGaufre": "Waffle",
+  "@catGaufre": {
+    "description": "Built-in category: Gaufre"
+  },
+  "catCrepes": "Crêpes",
+  "@catCrepes": {
+    "description": "Built-in category: Crêpes"
+  },
+  "catCookies": "Cookies",
+  "@catCookies": {
+    "description": "Built-in category: Cookies"
+  },
+  "catSandwiches": "Sandwiches",
+  "@catSandwiches": {
+    "description": "Built-in category: Sandwiches"
+  },
+  "catTunaSandwich": "Tuna Sandwich",
+  "@catTunaSandwich": {
+    "description": "Built-in category: Tuna Sandwich"
+  },
+  "catSandwichAyari": "Ayari Sandwich",
+  "@catSandwichAyari": {
+    "description": "Built-in category: Sandwich Ayari"
+  },
+  "catLocalSnacks": "Local Snacks",
+  "@catLocalSnacks": {
+    "description": "Built-in category: Local Snacks"
+  },
+  "catJwajim": "Jwajim",
+  "@catJwajim": {
+    "description": "Built-in category: Jwajim"
+  },
+  "catDrinks": "Drinks",
+  "@catDrinks": {
+    "description": "Built-in category: Drinks"
+  },
+  "catCoffee": "Coffee",
+  "@catCoffee": {
+    "description": "Built-in category: Coffee"
+  },
+  "catDirectCoffee": "Direct Coffee",
+  "@catDirectCoffee": {
+    "description": "Built-in category: Direct Coffee"
+  },
+  "catEspresso": "Espresso",
+  "@catEspresso": {
+    "description": "Built-in category: Espresso"
+  },
+  "catTea": "Tea",
+  "@catTea": {
+    "description": "Built-in category: Tea"
+  },
+  "catThe": "Tea (Thé)",
+  "@catThe": {
+    "description": "Built-in category: Thé"
+  },
+  "catWater": "Water",
+  "@catWater": {
+    "description": "Built-in category: Water"
+  },
+  "catBottledWater": "Bottled Water",
+  "@catBottledWater": {
+    "description": "Built-in category: Bottled Water"
+  },
+  "catRestaurantsTraditional": "Restaurants & Traditional Food",
+  "@catRestaurantsTraditional": {
+    "description": "Built-in category: Restaurants & Traditional Food"
+  },
+  "catGrilledChicken": "Grilled Chicken",
+  "@catGrilledChicken": {
+    "description": "Built-in category: Grilled Chicken"
+  },
+  "catQuarterChicken": "Quarter Chicken",
+  "@catQuarterChicken": {
+    "description": "Built-in category: Quarter Chicken"
+  },
+  "catTunisianDishes": "Tunisian Dishes",
+  "@catTunisianDishes": {
+    "description": "Built-in category: Tunisian Dishes"
+  },
+  "catOjjaEscalope": "Ojja Escalope",
+  "@catOjjaEscalope": {
+    "description": "Built-in category: Ojja Escalope"
+  },
+  "catPlatTunisien": "Tunisian Dish",
+  "@catPlatTunisien": {
+    "description": "Built-in category: Plat Tunisien"
+  },
+  "catHouseholdBills": "Household Bills",
+  "@catHouseholdBills": {
+    "description": "Built-in category: Household Bills"
+  },
+  "catHouseRent": "House Rent",
+  "@catHouseRent": {
+    "description": "Built-in category: House Rent"
+  },
+  "catElectricityBill": "Electricity Bill",
+  "@catElectricityBill": {
+    "description": "Built-in category: Electricity Bill"
+  },
+  "catWaterBill": "Water Bill",
+  "@catWaterBill": {
+    "description": "Built-in category: Water Bill"
+  },
+  "catInternetBill": "Internet Bill",
+  "@catInternetBill": {
+    "description": "Built-in category: Internet Bill"
   }
 }

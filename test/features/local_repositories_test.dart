@@ -206,7 +206,7 @@ void main() {
         final expenses = await repo
             .watchCategories(type: TransactionType.expense)
             .first;
-        expect(expenses, hasLength(8));
+        expect(expenses, hasLength(systemExpenseCount));
         expect(expenses.every((c) => c.isSystem), isTrue);
 
         await (db.update(db.categories)..where((c) => c.id.equals(foodId)))
@@ -214,7 +214,7 @@ void main() {
         final active = await repo
             .watchCategories(type: TransactionType.expense)
             .first;
-        expect(active, hasLength(7));
+        expect(active, hasLength(systemExpenseCount - 1));
         expect((await repo.getById(foodId))!.isActive, isFalse);
       },
     );

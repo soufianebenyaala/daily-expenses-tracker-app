@@ -866,4 +866,163 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gotIt => 'حسناً';
+
+  @override
+  String get catFoodGroceries => 'الطعام والبقالة';
+
+  @override
+  String get catVegetables => 'الخضروات';
+
+  @override
+  String get catTomato => 'طماطم';
+
+  @override
+  String get catPotato => 'بطاطا';
+
+  @override
+  String get catOnion => 'بصل';
+
+  @override
+  String get catPepper => 'فلفل';
+
+  @override
+  String get catFruits => 'الفواكه';
+
+  @override
+  String get catApple => 'تفاح';
+
+  @override
+  String get catBanana => 'موز';
+
+  @override
+  String get catOrange => 'برتقال';
+
+  @override
+  String get catDates => 'تمر';
+
+  @override
+  String get catDryFruits => 'الفواكه المجففة';
+
+  @override
+  String get catAlmonds => 'لوز';
+
+  @override
+  String get catWalnuts => 'جوز';
+
+  @override
+  String get catPistachios => 'فستق';
+
+  @override
+  String get catPeanuts => 'فول سوداني';
+
+  @override
+  String get catRaisins => 'زبيب';
+
+  @override
+  String get catMeatPoultry => 'اللحوم والدواجن';
+
+  @override
+  String get catEscalope => 'إسكالوب';
+
+  @override
+  String get catChicken => 'دجاج';
+
+  @override
+  String get catBakery => 'المخبوزات';
+
+  @override
+  String get catBread => 'خبز';
+
+  @override
+  String get catOtherGroceries => 'مواد غذائية أخرى';
+
+  @override
+  String get catEggs => 'بيض';
+
+  @override
+  String get catFastFoodSnacks => 'الوجبات السريعة';
+
+  @override
+  String get catSweetSnacks => 'حلويات خفيفة';
+
+  @override
+  String get catGaufre => 'وافل';
+
+  @override
+  String get catCrepes => 'كريب';
+
+  @override
+  String get catCookies => 'كوكيز';
+
+  @override
+  String get catSandwiches => 'السندويتشات';
+
+  @override
+  String get catTunaSandwich => 'سندويتش تن';
+
+  @override
+  String get catSandwichAyari => 'سندويتش عياري';
+
+  @override
+  String get catLocalSnacks => 'مأكولات محلية';
+
+  @override
+  String get catJwajim => 'جواجم';
+
+  @override
+  String get catDrinks => 'المشروبات';
+
+  @override
+  String get catCoffee => 'القهوة';
+
+  @override
+  String get catDirectCoffee => 'قهوة ديراكت';
+
+  @override
+  String get catEspresso => 'إسبريسو';
+
+  @override
+  String get catTea => 'الشاي';
+
+  @override
+  String get catThe => 'شاي';
+
+  @override
+  String get catWater => 'الماء';
+
+  @override
+  String get catBottledWater => 'مياه معدنية';
+
+  @override
+  String get catRestaurantsTraditional => 'المطاعم والأكلات التقليدية';
+
+  @override
+  String get catGrilledChicken => 'دجاج مشوي';
+
+  @override
+  String get catQuarterChicken => 'ربع دجاجة';
+
+  @override
+  String get catTunisianDishes => 'أطباق تونسية';
+
+  @override
+  String get catOjjaEscalope => 'عجة إسكالوب';
+
+  @override
+  String get catPlatTunisien => 'طبق تونسي';
+
+  @override
+  String get catHouseholdBills => 'فواتير المنزل';
+
+  @override
+  String get catHouseRent => 'إيجار المنزل';
+
+  @override
+  String get catElectricityBill => 'فاتورة الكهرباء';
+
+  @override
+  String get catWaterBill => 'فاتورة الماء';
+
+  @override
+  String get catInternetBill => 'فاتورة الإنترنت';
 }

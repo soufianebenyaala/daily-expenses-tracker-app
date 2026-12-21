@@ -146,7 +146,14 @@ void main() {
   testWidgets('category tree expands and collapses', (tester) async {
     final (w, cubit) = await pumpCategories(tester);
     expect(find.text('Food'), findsOneWidget);
-    expect(find.textContaining('2 subcategories'), findsOneWidget);
+    // Scoped to Food: built-in roots have subcategories too.
+    expect(
+      find.descendant(
+        of: find.byKey(Key('categoryTile.$foodId')),
+        matching: find.textContaining('2 subcategories'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Fruit'), findsNothing);
 
     await tester.tap(find.byKey(Key('categoryTile.$foodId.expand')));
@@ -249,7 +256,19 @@ void main() {
     // Fruit itself and its subtree are not offered.
     expect(find.byKey(Key('categoryTree.${w.apple.id}')), findsNothing);
     expect(find.byKey(Key('categoryTree.${w.fruit.id}')), findsNothing);
-    await tester.tap(find.byKey(Key('categoryTree.${w.veg.id}')));
+    // The sheet lists the built-in hierarchy too: scroll to Vegetables.
+    final veg = find.byKey(Key('categoryTree.${w.veg.id}'));
+    await tester.scrollUntilVisible(
+      veg,
+      200,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const Key('categoryTree.none')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(veg);
     await pumpUntil(
       tester,
       () => cubit.state.categories.any(

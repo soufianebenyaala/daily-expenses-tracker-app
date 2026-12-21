@@ -15,7 +15,9 @@ class FakeServer {
         'is_active': true,
         'parent_id': c.parentId,
         'deleted_at': null,
-        'updated_at': _stamp(),
+        // Seeded before any client write; does not advance the clock, so
+        // the clock-sensitive tests do not depend on how many exist.
+        'updated_at': DateTime.utc(2026, 12, 12).toIso8601String(),
       };
     }
   }
